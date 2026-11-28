@@ -1,0 +1,421 @@
+(() => {
+  const SEASONS = ["spring", "summer", "monsoon", "autumn"];
+  const SEASON_AUDIO = {
+    spring: {
+      pad: [146.83, 220.00],
+      notes: [293.66, 329.63, 369.99, 440.00, 493.88, 587.33],
+      filterType: "lowpass",
+      cutoff: 340,
+      q: 0.5,
+      airGain: 0.022,
+      padGain: 0.022,
+      chimeMin: 2400,
+      chimeMax: 4600,
+    },
+    summer: {
+      pad: [130.81, 196.00],
+      notes: [261.63, 329.63, 392.00, 493.88, 587.33],
+      filterType: "lowpass",
+      cutoff: 480,
+      q: 0.6,
+      airGain: 0.032,
+      padGain: 0.024,
+      chimeMin: 2900,
+      chimeMax: 5400,
+    },
+    monsoon: {
+      pad: [110.00, 164.81],
+      notes: [220.00, 261.63, 293.66, 329.63, 392.00, 440.00],
+      filterType: "bandpass",
+      cutoff: 760,
+      q: 0.65,
+      airGain: 0.088,
+      padGain: 0.020,
+      chimeMin: 2100,
+      chimeMax: 4200,
+    },
+    autumn: {
+      pad: [174.61, 261.63],
+      notes: [349.23, 392.00, 440.00, 523.25, 587.33],
+      filterType: "bandpass",
+      cutoff: 520,
+      q: 1.05,
+      airGain: 0.044,
+      padGain: 0.022,
+      chimeMin: 2700,
+      chimeMax: 5000,
+    },
+  };
+
+  let currentSeason = document.documentElement.getAttribute("data-season");
+  if (!SEASONS.includes(currentSeason)) currentSeason = "spring";
+
+  let soundOn = false;
+  try {
+    soundOn = localStorage.getItem("sound") === "on";
+  } catch (_) {}
+
+  let audioCtx = null;
+  let masterGain = null;
+  let airFilter = null;
+  let airGain = null;
+  let padOscA = null;
+  let padOscB = null;
+  let padGain = null;
+  let noiseBuffer = null;
+  let chimeDelay = null;
+  let chimeTimer = null;
+  let introChimeTimer = null;
+  let suspendTimer = null;
+  let lastTickAt = 0;
+  let lastSpeedNorm = 0;
+
+  const btn = document.getElementById("sound-toggle");
+
+  function makePinkNoise(ctx) {
+    const len = ctx.sampleRate * 3;
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const out = buf.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+    for (let i = 0; i < len; i++) {
+      const w = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + w * 0.0555179;
+      b1 = 0.99332 * b1 + w * 0.0750759;
+      b2 = 0.96900 * b2 + w * 0.1538520;
+      b3 = 0.86650 * b3 + w * 0.3104856;
+      b4 = 0.55000 * b4 + w * 0.5329522;
+      b5 = -0.7616 * b5 - w * 0.0168980;
+      out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.045;
+      b6 = w * 0.115926;
+    }
+    return buf;
+  }
+
+  function ensureAudio() {
+    if (audioCtx) return audioCtx;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    audioCtx = new Ctx();
+    noiseBuffer = makePinkNoise(audioCtx);
+
+    const comp = audioCtx.createDynamicsCompressor();
+    comp.threshold.value = -10;
+    comp.ratio.value = 3;
+    comp.connect(audioCtx.destination);
+
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = 0.0001;
+    masterGain.connect(comp);
+
+    chimeDelay = audioCtx.createDelay(1.0);
+    chimeDelay.delayTime.value = 0.38;
+    const delayFilter = audioCtx.createBiquadFilter();
+    delayFilter.type = "lowpass";
+    delayFilter.frequency.value = 920;
+    const delayFeedback = audioCtx.createGain();
+    delayFeedback.gain.value = 0.28;
+    const delayWet = audioCtx.createGain();
+    delayWet.gain.value = 0.36;
+    chimeDelay.connect(delayFilter);
+    delayFilter.connect(delayFeedback);
+    delayFeedback.connect(chimeDelay);
+    delayFilter.connect(delayWet);
+    delayWet.connect(masterGain);
+
+    const noiseSrc = audioCtx.createBufferSource();
+    noiseSrc.buffer = noiseBuffer;
+    noiseSrc.loop = true;
+    airFilter = audioCtx.createBiquadFilter();
+    airGain = audioCtx.createGain();
+    airGain.gain.value = 0.02;
+    noiseSrc.connect(airFilter);
+    airFilter.connect(airGain);
+    airGain.connect(masterGain);
+    noiseSrc.start();
+
+    const padFilter = audioCtx.createBiquadFilter();
+    padFilter.type = "lowpass";
+    padFilter.frequency.value = 380;
+    padGain = audioCtx.createGain();
+    padGain.gain.value = 0.02;
+    padOscA = audioCtx.createOscillator();
+    padOscB = audioCtx.createOscillator();
+    padOscA.type = "sine";
+    padOscB.type = "triangle";
+    const oscBGain = audioCtx.createGain();
+    oscBGain.gain.value = 0.32;
+    padOscA.connect(padFilter);
+    padOscB.connect(oscBGain);
+    oscBGain.connect(padFilter);
+    padFilter.connect(padGain);
+    padGain.connect(masterGain);
+    padOscA.start();
+    padOscB.start();
+
+    syncSoundSeason(true);
+    return audioCtx;
+  }
+
+  function syncSoundSeason(immediate) {
+    if (!audioCtx) return;
+    const cfg = SEASON_AUDIO[currentSeason] || SEASON_AUDIO.spring;
+    const now = audioCtx.currentTime;
+    const tc = immediate ? 0.02 : 0.7;
+    airFilter.type = cfg.filterType;
+    airFilter.frequency.setTargetAtTime(cfg.cutoff + lastSpeedNorm * 160, now, tc);
+    airFilter.Q.setTargetAtTime(cfg.q, now, tc);
+    airGain.gain.setTargetAtTime(cfg.airGain + lastSpeedNorm * 0.026, now, tc);
+    padOscA.frequency.setTargetAtTime(cfg.pad[0], now, tc);
+    padOscB.frequency.setTargetAtTime(cfg.pad[1], now, tc);
+    padGain.gain.setTargetAtTime(cfg.padGain, now, tc);
+  }
+
+  function setSpeed(speedNorm) {
+    if (!audioCtx || !soundOn) return;
+    if (Math.abs(speedNorm - lastSpeedNorm) < 0.03 && speedNorm !== 0) return;
+    lastSpeedNorm = speedNorm;
+    const cfg = SEASON_AUDIO[currentSeason] || SEASON_AUDIO.spring;
+    const now = audioCtx.currentTime;
+    airFilter.frequency.setTargetAtTime(cfg.cutoff + speedNorm * 160, now, 0.18);
+    airGain.gain.setTargetAtTime(cfg.airGain + speedNorm * 0.026, now, 0.18);
+  }
+
+  function triggerChime() {
+    if (!audioCtx || !soundOn || document.hidden) return;
+    const cfg = SEASON_AUDIO[currentSeason] || SEASON_AUDIO.spring;
+    const freq = cfg.notes[Math.floor(Math.random() * cfg.notes.length)];
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const overtone = audioCtx.createOscillator();
+    const hammerFilter = audioCtx.createBiquadFilter();
+    const g = audioCtx.createGain();
+    const og = audioCtx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, now);
+    overtone.type = "sine";
+    overtone.frequency.setValueAtTime(freq * 2, now);
+    og.gain.value = 0.22;
+    hammerFilter.type = "lowpass";
+    hammerFilter.frequency.setValueAtTime(1450, now);
+    hammerFilter.frequency.exponentialRampToValueAtTime(420, now + 0.55);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.034, now + 0.025);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
+    osc.connect(hammerFilter);
+    overtone.connect(og);
+    og.connect(hammerFilter);
+    hammerFilter.connect(g);
+    g.connect(masterGain);
+    if (chimeDelay) g.connect(chimeDelay);
+    osc.start(now);
+    overtone.start(now);
+    osc.stop(now + 2.9);
+    overtone.stop(now + 2.9);
+  }
+
+  function scheduleChime() {
+    clearTimeout(chimeTimer);
+    if (!soundOn) return;
+    const cfg = SEASON_AUDIO[currentSeason] || SEASON_AUDIO.spring;
+    const wait = cfg.chimeMin + Math.random() * (cfg.chimeMax - cfg.chimeMin);
+    chimeTimer = setTimeout(() => {
+      triggerChime();
+      scheduleChime();
+    }, wait);
+  }
+
+  function startPlayback(playImmediateChime) {
+    clearTimeout(suspendTimer);
+    const ctx = ensureAudio();
+    if (!ctx) {
+      soundOn = false;
+      syncSoundBtn();
+      return false;
+    }
+    if (ctx.state === "suspended") {
+      ctx.resume().catch(() => {});
+    }
+    syncSoundSeason(false);
+    masterGain.gain.setTargetAtTime(0.88, ctx.currentTime, 0.35);
+    scheduleChime();
+    if (playImmediateChime) {
+      clearTimeout(introChimeTimer);
+      introChimeTimer = setTimeout(triggerChime, 450);
+    }
+    return true;
+  }
+
+  function stopPlayback() {
+    clearTimeout(chimeTimer);
+    clearTimeout(introChimeTimer);
+    if (audioCtx && masterGain) {
+      masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.12);
+      suspendTimer = setTimeout(() => {
+        if (!soundOn && audioCtx && audioCtx.state === "running") {
+          audioCtx.suspend().catch(() => {});
+        }
+      }, 450);
+    }
+  }
+
+  function playBell() {
+    if (!audioCtx || !soundOn) return;
+    const now = audioCtx.currentTime;
+    [1174.66, 2349.32].forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(idx === 0 ? 0.026 : 0.01, now + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + (idx === 0 ? 0.55 : 0.3));
+      osc.connect(g);
+      g.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + 0.6);
+    });
+  }
+
+  function playSpokeTick() {
+    if (!audioCtx || !soundOn || !noiseBuffer) return;
+    const nowMs = performance.now();
+    if (nowMs - lastTickAt < 45) return;
+    lastTickAt = nowMs;
+    const now = audioCtx.currentTime;
+    const src = audioCtx.createBufferSource();
+    src.buffer = noiseBuffer;
+    const hp = audioCtx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 1500;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.03, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
+    src.connect(hp);
+    hp.connect(g);
+    g.connect(masterGain);
+    src.start(now, Math.random() * 1.5, 0.025);
+  }
+
+  function playRipple() {
+    if (!audioCtx || !soundOn) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(460, now);
+    osc.frequency.exponentialRampToValueAtTime(810, now + 0.065);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.02, now + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+    osc.connect(g);
+    g.connect(masterGain);
+    osc.start(now);
+    osc.stop(now + 0.1);
+  }
+
+  function playKiteFlutter() {
+    if (!audioCtx || !soundOn || !noiseBuffer) return;
+    const now = audioCtx.currentTime;
+    const src = audioCtx.createBufferSource();
+    src.buffer = noiseBuffer;
+    const bp = audioCtx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = 1150;
+    bp.Q.value = 1.6;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.045, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(masterGain);
+    src.start(now, Math.random() * 1.5, 0.12);
+  }
+
+  function syncSoundBtn() {
+    if (!btn) return;
+    btn.classList.toggle("is-on", soundOn);
+    btn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    btn.title = soundOn ? "Mute seasonal soundscape (M)" : "Play seasonal soundscape (M)";
+  }
+
+  function persistSound() {
+    try {
+      localStorage.setItem("sound", soundOn ? "on" : "off");
+    } catch (_) {}
+  }
+
+  let waitingForGesture = false;
+  function clearGestureArm() {
+    if (!waitingForGesture) return;
+    waitingForGesture = false;
+    window.removeEventListener("pointerdown", onFirstGesture, true);
+    window.removeEventListener("keydown", onFirstGesture, true);
+  }
+  function onFirstGesture(e) {
+    clearGestureArm();
+    if (!soundOn) return;
+    if (btn && btn.contains(e.target)) return;
+    if (e.type === "keydown" && (e.key === "m" || e.key === "M")) return;
+    startPlayback(false);
+  }
+
+  function toggle() {
+    clearGestureArm();
+    soundOn = !soundOn;
+    persistSound();
+    if (soundOn) {
+      startPlayback(true);
+    } else {
+      stopPlayback();
+    }
+    syncSoundBtn();
+  }
+
+  function setSeason(name) {
+    if (!SEASONS.includes(name)) return;
+    currentSeason = name;
+    syncSoundSeason(false);
+  }
+
+  syncSoundBtn();
+  if (soundOn) {
+    waitingForGesture = true;
+    window.addEventListener("pointerdown", onFirstGesture, true);
+    window.addEventListener("keydown", onFirstGesture, true);
+  }
+
+  if (btn) {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggle();
+    });
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!audioCtx || !soundOn) return;
+    if (document.hidden) {
+      clearTimeout(chimeTimer);
+      if (audioCtx.state === "running") audioCtx.suspend().catch(() => {});
+    } else {
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      scheduleChime();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.isContentEditable)) return;
+    if (e.key === "m" || e.key === "M") toggle();
+  });
+
+  window.SiteSound = {
+    toggle,
+    isOn: () => soundOn,
+    setSeason,
+    setSpeed,
+    playBell,
+    playSpokeTick,
+    playRipple,
+    playKiteFlutter,
+  };
+})();
