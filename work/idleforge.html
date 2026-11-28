@@ -92,6 +92,47 @@ Express API ────── PostgreSQL
   │
   └── Worker       ├─ drain outbox · batch bonuses
                    └─ verify ledger · rebuild rank</pre>
+    <div class="state-diagram">
+      <svg viewBox="55 0 610 206" role="img" aria-labelledby="idle-title">
+        <title id="idle-title">IdleForge mutation pipeline: idempotent command, Postgres row lock, atomic ledger and outbox, BullMQ worker and Redis rebuild</title>
+        <defs>
+          <marker id="idle-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0 0 10 5 0 10Z" class="diagram-edge-head"/>
+          </marker>
+        </defs>
+        <g font-family="IBM Plex Mono, monospace" font-size="13" text-anchor="middle">
+          <g class="diagram-step" data-node="command" data-note="command: client retries hit persisted purchase_commands idempotency keys before any balance mutates." tabindex="0" role="button" aria-pressed="false">
+            <rect x="70" y="30" width="140" height="44" rx="4" class="diagram-node"/>
+            <text x="140" y="56" class="diagram-label">command</text>
+          </g>
+          <g class="diagram-step" data-node="row-lock" data-note="row lock: Postgres SELECT FOR UPDATE guards preconditions and settles offline collection deltas." tabindex="0" role="button" aria-pressed="false">
+            <rect x="290" y="30" width="140" height="44" rx="4" class="diagram-node"/>
+            <text x="360" y="56" class="diagram-label">row lock</text>
+          </g>
+          <g class="diagram-step" data-node="ledger" data-note="ledger + outbox: player balance update, append-only ledger_entries row, and event_outbox commit atomically." tabindex="0" role="button" aria-pressed="false">
+            <rect x="510" y="30" width="140" height="44" rx="4" class="diagram-node-active"/>
+            <text x="580" y="56" class="diagram-label-strong">ledger + outbox</text>
+          </g>
+          <g class="diagram-step" data-node="worker" data-note="worker + redis: BullMQ drains outbox via last_player_id cursor and rebuilds exact ZSET/hash leaderboard ranks." tabindex="0" role="button" aria-pressed="false">
+            <rect x="290" y="130" width="140" height="44" rx="4" class="diagram-node"/>
+            <text x="360" y="156" class="diagram-label">worker + redis</text>
+          </g>
+
+          <g class="diagram-edge" fill="none" marker-end="url(#idle-arrow)">
+            <line data-nodes="command row-lock" x1="210" y1="52" x2="284" y2="52"/>
+            <line data-nodes="row-lock ledger" x1="430" y1="52" x2="504" y2="52"/>
+            <path data-nodes="ledger worker" d="M580 74 580 152 436 152" stroke-dasharray="4 4"/>
+          </g>
+          <g class="diagram-callout" font-size="9" letter-spacing=".08em">
+            <text x="247" y="22">IDEMPOTENT</text>
+            <text x="467" y="22">SINGLE TX</text>
+            <text x="510" y="144">OUTBOX · CURSOR</text>
+          </g>
+          <text x="360" y="194" class="diagram-edge-head" font-size="9" letter-spacing=".08em">POSTGRES OWNS TRUTH · REDIS SERVES FAST RANKS</text>
+        </g>
+      </svg>
+      <p class="diagram-caption">Every mutation settles inside one PostgreSQL transaction; BullMQ workers drain outbox batches and rebuild Redis ranks from Postgres.</p>
+    </div>
   </section>
 
   <section class="case-section">
@@ -131,7 +172,7 @@ Express API ────── PostgreSQL
 
   <footer class="case-footer">
     <a class="back" href="../index.html#work"><span aria-hidden="true">&larr;</span> Back to portfolio</a>
-    <a class="next" href="keel.html">Next case study: Keel <span aria-hidden="true">&rarr;</span></a>
+    <span class="footer-nav"><a class="prev" href="gatekeep.html"><span aria-hidden="true">&larr;</span> GateKeep</a><span class="footer-sep" aria-hidden="true">&middot;</span><a class="next" href="keel.html">Keel <span aria-hidden="true">&rarr;</span></a></span>
   </footer>
 </main>
 </body>

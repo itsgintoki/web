@@ -658,6 +658,7 @@ def build_svg():
 
     # Seamless Water Ripples & Sailboats (2880px parallax loop)
     water_paths = []
+    water_boats = []
     sky_drift_clouds = []
     sky_drift_birds = []
 
@@ -669,13 +670,16 @@ def build_svg():
             water_paths.append(wobble_line(x, row_y, min(TILE_W - 6, x + seg_len), row_y, step=10, amp=0.45))
             x += seg_len + gap
 
-    for bx_w, by_w, sc in [
+    for idx_b, (bx_w, by_w, sc) in enumerate([
         (165, 262, 1.0), (508, 265, 0.95), (972, 261, 1.05),
         (1580, 263, 1.0), (2010, 266, 0.92), (2490, 261, 1.05),
-    ]:
-        water_paths.append(wobble_poly([(bx_w - 10 * sc, by_w), (bx_w + 10 * sc, by_w), (bx_w + 6 * sc, by_w + 4 * sc), (bx_w - 6 * sc, by_w + 4 * sc)], closed=True, step=6, amp=0.25))
-        water_paths.append(wobble_line(bx_w, by_w, bx_w, by_w - 14 * sc, step=6, amp=0.2))
-        water_paths.append(wobble_poly([(bx_w, by_w - 13 * sc), (bx_w + 8 * sc, by_w - 2 * sc), (bx_w, by_w - 2 * sc)], closed=True, step=6, amp=0.25))
+    ]):
+        b_paths = [
+            wobble_poly([(bx_w - 10 * sc, by_w), (bx_w + 10 * sc, by_w), (bx_w + 6 * sc, by_w + 4 * sc), (bx_w - 6 * sc, by_w + 4 * sc)], closed=True, step=6, amp=0.25),
+            wobble_line(bx_w, by_w, bx_w, by_w - 14 * sc, step=6, amp=0.2),
+            wobble_poly([(bx_w, by_w - 13 * sc), (bx_w + 8 * sc, by_w - 2 * sc), (bx_w, by_w - 2 * sc)], closed=True, step=6, amp=0.25),
+        ]
+        water_boats.append(f'<g class="yamuna-boat" style="transform-origin:{bx_w}px {by_w}px;animation-delay:{-(idx_b * 1.1):.1f}s">{"".join(f"<path d=\"{p}\"/>" for p in b_paths)}</g>')
 
     birds = [
         (412, 94, 1.0), (434, 85, 0.85), (456, 98, 0.95), (932, 88, 0.8),
@@ -776,7 +780,7 @@ def build_svg():
         '    </g>',
         seg_defs,
         '    <g id="water-tile">',
-        f'      <g class="illus-water" stroke-width="1.15" stroke-opacity=".85">{"".join(f"<path d=\"{p}\"/>" for p in water_paths)}</g>',
+        f'      <g class="illus-water" stroke-width="1.15" stroke-opacity=".85">{"".join(f"<path d=\"{p}\"/>" for p in water_paths)}{"".join(water_boats)}</g>',
         '    </g>',
         '  </defs>',
         '  <g fill="none" stroke-linecap="round" stroke-linejoin="round">',
@@ -854,6 +858,7 @@ html_doc = f'''<!DOCTYPE html>
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="application/rss+xml" title="Ankit Sinha — Notes" href="https://anki.site/rss.xml">
+<script type="application/ld+json">{{"@context":"https://schema.org","@type":"Person","name":"Ankit Sinha","url":"https://anki.site/","jobTitle":"Backend and AI Infrastructure Engineer","homeLocation":{{"@type":"Place","name":"New Delhi, India"}},"sameAs":["https://github.com/itsgintoki","https://www.linkedin.com/in/ank1202/"]}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='10'%20fill='%23c84b31'/%3E%3Ctext%20x='32'%20y='42'%20text-anchor='middle'%20font-family='Georgia,serif'%20font-size='26'%20fill='white'%3EA%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1454,6 +1459,44 @@ html_doc = f'''<!DOCTYPE html>
     color: inherit;
   }}
 
+  .entry-email {{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }}
+  .entry-email .entry-link {{
+    flex: 1;
+    min-width: 0;
+  }}
+  .copy-btn {{
+    flex: none;
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--badge-border);
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1.3;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+    opacity: 0.78;
+    cursor: pointer;
+    transition: opacity 0.16s ease, color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+  }}
+  .copy-btn:hover,
+  .copy-btn:focus-visible {{
+    opacity: 1;
+    color: var(--ink);
+    background: var(--toggle-hover);
+    outline: none;
+  }}
+  .copy-btn.is-copied {{
+    color: var(--illus-red);
+    border-color: var(--illus-red);
+    opacity: 1;
+  }}
+
   .entry-link:hover .entry-name,
   .entry-link:focus-visible .entry-name {{
     text-decoration-color: var(--ink);
@@ -1834,6 +1877,17 @@ html_doc = f'''<!DOCTYPE html>
     animation-play-state: paused;
   }}
 
+  .yamuna-boat {{
+    animation: boat-bob 6.5s ease-in-out infinite;
+  }}
+  @keyframes boat-bob {{
+    0%, 100% {{ transform: translateY(0) rotate(0deg); }}
+    50% {{ transform: translateY(-1.2px) rotate(1.4deg); }}
+  }}
+  :root:not(.is-cycling) .yamuna-boat {{
+    animation-duration: 9s;
+  }}
+
   .water-ripple {{
     stroke: var(--illus-water);
     stroke-width: 1;
@@ -1935,7 +1989,7 @@ html_doc = f'''<!DOCTYPE html>
   }}
 
   @media (prefers-reduced-motion: reduce) {{
-    body, a, .theme-toggle, .sound-toggle, .keys-toggle, .whisper, .section, #sky-layer, .kite, .wx, .petal-drift, .leaf-drift, .rain-a, .rain-b, .night-star, .firefly {{
+    body, a, .theme-toggle, .sound-toggle, .keys-toggle, .whisper, .section, #sky-layer, .kite, .wx, .petal-drift, .leaf-drift, .rain-a, .rain-b, .night-star, .firefly, .yamuna-boat {{
       transition: none;
       animation: none;
     }}
@@ -2134,11 +2188,12 @@ html_doc = f'''<!DOCTYPE html>
             <span class="entry-tag">PDF</span>
           </a>
         </li>
-        <li class="entry-row">
+        <li class="entry-row entry-email">
           <a class="entry-link" href="mailto:sinhaankit12jan@gmail.com">
             <span class="entry-main"><span class="entry-name">Email</span></span>
             <span class="entry-tag">sinhaankit12jan@gmail.com</span>
           </a>
+          <button class="copy-btn" id="copy-email" type="button" aria-label="Copy email address" title="Copy email address">copy</button>
         </li>
       </ul>
     </section>
@@ -2543,12 +2598,32 @@ html_doc = f'''<!DOCTYPE html>
     return null;
   }}
 
+  var LANDMARK_FACTS = {{
+    qutub: {{ tag: "qutub minar \u00b7 1199", note: "Qutub Minar (1199) \u2014 fluted red sandstone & marble minaret, Mehrauli." }},
+    india_gate: {{ tag: "india gate \u00b7 1931", note: "India Gate (1931) \u2014 42m sandstone memorial arch on Kartavya Path." }},
+    safdarjung: {{ tag: "safdarjung \u00b7 1754", note: "Safdarjung's Tomb (1754) \u2014 last monumental Mughal garden tomb in Delhi." }},
+    lotus: {{ tag: "lotus temple \u00b7 1986", note: "Lotus Temple (1986) \u2014 27 marble-clad petals along Kalkaji." }},
+    humayun: {{ tag: "humayun's tomb \u00b7 1570", note: "Humayun's Tomb (1570) \u2014 red sandstone charbagh precursor to the Taj." }},
+    red_fort: {{ tag: "red fort \u00b7 1648", note: "Red Fort (1648) \u2014 Lahori Gate & sandstone walls of Shahjahanabad." }},
+    jama_masjid: {{ tag: "jama masjid \u00b7 1656", note: "Jama Masjid (1656) \u2014 triple marble domes & striped minarets, Old Delhi." }},
+    jantar_mantar: {{ tag: "jantar mantar \u00b7 1724", note: "Jantar Mantar (1724) \u2014 Samrat Yantra masonry sundial observatory." }},
+    signature_bridge: {{ tag: "sig. bridge \u00b7 2018", note: "Signature Bridge (2018) \u2014 asymmetric steel pylon spanning the Yamuna." }},
+    purana_qila: {{ tag: "purana qila \u00b7 1538", note: "Purana Qila (1538) \u2014 Sher Mandal observatory & sixteenth-century ramparts." }},
+    baoli: {{ tag: "baoli \u00b7 14th c.", note: "Agrasen ki Baoli (14th c.) \u2014 108 descending stone steps off Hailey Road." }},
+    rashtrapati: {{ tag: "raisina hill \u00b7 1929", note: "Raisina Hill (1929) \u2014 sandstone colonnades & copper dome at Central Vista." }},
+    hauz_khas: {{ tag: "hauz khas \u00b7 1354", note: "Hauz Khas (1354) \u2014 riverside madrasa arches & Firoz Shah's dome." }},
+    connaught: {{ tag: "connaught pl. \u00b7 1933", note: "Connaught Place (1933) \u2014 concentric Georgian colonnade around Central Park." }}
+  }};
+  var BOAT_XS = [165, 508, 972, 1580, 2010, 2490];
   var hoverCue = "";
   var rideCue = "";
+  var clickCue = "";
+  var clickCueTimer = null;
+  var whisperTimer = null;
 
   function syncLandmarkCue(){{
     if(!landmarkCue) return;
-    var text = hoverCue || rideCue;
+    var text = clickCue || hoverCue || rideCue;
     if(text){{
       if(rideHint && !rideHint.classList.contains("faded")) rideHint.classList.add("faded");
       if(landmarkCue.textContent !== text) landmarkCue.textContent = text;
@@ -2558,13 +2633,44 @@ html_doc = f'''<!DOCTYPE html>
     }}
   }}
 
-  function landmarkAtWorldX(wx){{
+  function flashLandmarkClick(tag, note){{
+    clearTimeout(clickCueTimer);
+    clickCue = tag || "";
+    syncLandmarkCue();
+    clickCueTimer = setTimeout(function(){{
+      clickCue = "";
+      syncLandmarkCue();
+    }}, 2600);
+    if(whisper && note && activeSecIdx === 0){{
+      clearTimeout(whisperTimer);
+      whisper.textContent = note;
+      whisper.classList.add("visible");
+      whisperTimer = setTimeout(function(){{
+        whisper.classList.remove("visible");
+      }}, 3200);
+    }}
+  }}
+
+  function monumentAtWorldX(wx){{
     var ch = chunkAtWorldX(wx);
-    if(!ch) return "";
+    if(!ch) return null;
     var meta = SEGMENTS[ch.id];
-    if(!meta || !meta.name) return "";
+    if(!meta || !meta.name) return null;
     var lx = wx - ch.x0;
-    return (lx >= meta.a && lx <= meta.b) ? meta.name : "";
+    return (lx >= meta.a && lx <= meta.b) ? {{ id: ch.id, meta: meta }} : null;
+  }}
+
+  function landmarkAtWorldX(wx){{
+    var hit = monumentAtWorldX(wx);
+    return hit ? hit.meta.name : "";
+  }}
+
+  function boatNearScreenX(sx){{
+    var wx = wrapMod(sx + waterX, TILE_W);
+    for(var i = 0; i < BOAT_XS.length; i++){{
+      if(Math.abs(wx - BOAT_XS[i]) <= 22) return BOAT_XS[i];
+    }}
+    return null;
   }}
 
   var TILE_W = 2880;
@@ -2918,7 +3024,7 @@ html_doc = f'''<!DOCTYPE html>
           var pt = svgCoords(e);
           var nextHover = "";
           if(pt && pt.sy >= 242){{
-            nextHover = "yamuna river";
+            nextHover = boatNearScreenX(pt.sx) !== null ? "yamuna sailboat" : "yamuna river";
           }}else if(pt && pt.sy >= 66 && pt.sy <= 240){{
             if(pt.sx >= 100 && pt.sx <= 165 && pt.sy <= 132) nextHover = (effectiveTheme() === "dark" ? "moon" : "sun") + " · season";
             else if(pt.sx >= 1250 && pt.sx <= 1340 && pt.sy <= 135) nextHover = "patang · tug";
@@ -2982,13 +3088,55 @@ html_doc = f'''<!DOCTYPE html>
       var sx = pt.sx, sy = pt.sy;
 
       if(sy >= 242){{
-        spawnRipple(sx, Math.min(273, Math.max(248, sy)));
+        var ry = Math.min(273, Math.max(248, sy));
+        spawnRipple(sx, ry);
+        if(boatNearScreenX(sx) !== null){{
+          setTimeout(function(){{ spawnRipple(sx + 6, Math.min(274, ry + 2), true); }}, 180);
+          flashLandmarkClick("yamuna boat \u00b7 okhla", "Wooden skiff drifting along the Yamuna embankment.");
+        }}
       }}else if(sx >= 100 && sx <= 165 && sy >= 68 && sy <= 132){{
         nextSeason();
       }}else if(sx >= 1250 && sx <= 1340 && sy <= 135){{
         tugKite();
       }}else{{
-        hop();
+        var mon = Math.abs(sx - BASE_X) > 26 ? monumentAtWorldX(sx + worldX) : null;
+        if(mon && LANDMARK_FACTS[mon.id]){{
+          var fact = LANDMARK_FACTS[mon.id];
+          playSpokeTick();
+          flashLandmarkClick(fact.tag, fact.note);
+        }}else{{
+          hop();
+        }}
+      }}
+    }});
+  }}
+
+  var copyEmailBtn = document.getElementById("copy-email");
+  if(copyEmailBtn){{
+    var copyTimer = null;
+    copyEmailBtn.addEventListener("click", function(e){{
+      e.stopPropagation();
+      var addr = "sinhaankit12jan@gmail.com";
+      function markCopied(){{
+        clearTimeout(copyTimer);
+        copyEmailBtn.textContent = "copied";
+        copyEmailBtn.classList.add("is-copied");
+        copyTimer = setTimeout(function(){{
+          copyEmailBtn.textContent = "copy";
+          copyEmailBtn.classList.remove("is-copied");
+        }}, 1800);
+      }}
+      if(navigator.clipboard && navigator.clipboard.writeText){{
+        navigator.clipboard.writeText(addr).then(markCopied).catch(function(){{}});
+      }}else{{
+        var ta = document.createElement("textarea");
+        ta.value = addr;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try{{ if(document.execCommand("copy")) markCopied(); }}catch(err){{}}
+        document.body.removeChild(ta);
       }}
     }});
   }}
