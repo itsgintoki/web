@@ -31,8 +31,9 @@
 <script src="../assets/sound.js?v=1" defer></script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="read-progress" id="read-progress" aria-hidden="true"></div>
-<main class="page">
+<main class="page" id="main">
   <div class="topbar">
     <a class="back" href="../index.html#work"><span aria-hidden="true">&larr;</span> Ankit Sinha</a>
     <div class="top-actions">
@@ -71,12 +72,12 @@
   </header>
 
   <section class="case-section">
-    <h2>The problem</h2>
+    <h2 id="problem">The problem <a class="h-anchor" href="#problem" aria-label="Link to section">#</a></h2>
     <p>Payment settlements arrive batched, late, fee-adjusted, or duplicated. Plain code should handle the clear matches; the model is only useful for reading messy exceptions—and should never be trusted to move money directly or guarantee once-only execution.</p>
   </section>
 
   <section class="case-section">
-    <h2>Architecture</h2>
+    <h2 id="architecture">Architecture <a class="h-anchor" href="#architecture" aria-label="Link to section">#</a></h2>
     <pre class="diagram" aria-label="Keel architecture">settlement files
       │
       ▼
@@ -167,7 +168,7 @@ side path       agent parser ──▶ sealed container
   </section>
 
   <section class="case-section">
-    <h2>Key decisions</h2>
+    <h2 id="decisions">Key decisions <a class="h-anchor" href="#decisions" aria-label="Link to section">#</a></h2>
 
     <div class="decision">
       <h3>Code reconciles; the model sees leftovers</h3>
@@ -196,7 +197,7 @@ side path       agent parser ──▶ sealed container
   </section>
 
   <section class="case-section">
-    <h2>Status</h2>
+    <h2 id="status">Status <a class="h-anchor" href="#status" aria-label="Link to section">#</a></h2>
     <div class="metrics">
       <div class="metric"><strong>6</strong><span>exception<br>classes</span></div>
       <div class="metric"><strong>1</strong><span>path that<br>moves money</span></div>

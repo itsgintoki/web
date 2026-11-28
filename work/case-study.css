@@ -84,9 +84,21 @@ h1{
 .case-section{padding:24px 0;border-bottom:1px solid var(--line);}
 .case-section:last-of-type{border-bottom:0;padding-bottom:10px;}
 h2{
+  display:flex;align-items:center;gap:8px;scroll-margin-top:24px;
   color:var(--dim);font-family:var(--mono);font-size:10px;font-weight:500;
   letter-spacing:.09em;text-transform:uppercase;margin-bottom:15px;
 }
+.h-anchor{
+  color:var(--dim);text-decoration:none;opacity:0;
+  font-weight:400;padding:1px 4px;border-radius:3px;
+  transition:opacity .15s ease,color .15s ease;
+}
+h2:hover .h-anchor,
+h2:focus-within .h-anchor,
+.h-anchor:focus-visible{
+  opacity:.85;color:var(--text);
+}
+.h-anchor:hover{opacity:1;color:var(--accent);}
 h3{
   font-family:var(--display);font-size:1.05rem;font-weight:600;
   line-height:1.38;letter-spacing:-.01em;margin-bottom:4px;color:var(--text);
@@ -218,7 +230,7 @@ code{
     --diagram-text-strong:#000;--diagram-accent:#111;--diagram-surface:#fafafa;--diagram-code:#111;
   }
   body{background:#fff !important;color:#111 !important;font-size:11.5pt;line-height:1.58;transition:none !important;}
-  .read-progress,.topbar,.case-footer{display:none !important;}
+  .read-progress,.topbar,.case-footer,.skip-link,.h-anchor{display:none !important;}
   .page{max-width:100%;padding:0;}
   .case-section{padding:16px 0;}
   .decision,.metric,.state-diagram,.diagram,.callout{break-inside:avoid;page-break-inside:avoid;}

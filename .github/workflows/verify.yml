@@ -1,0 +1,21 @@
+name: Verify static site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Check index generation, links, anchors, JSON-LD, RSS, and sitemap
+        run: python3 scripts/check_site.py

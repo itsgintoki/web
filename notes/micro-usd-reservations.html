@@ -32,8 +32,9 @@
 <script src="../assets/sound.js?v=1" defer></script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="read-progress" id="read-progress" aria-hidden="true"></div>
-<main class="page">
+<main class="page" id="main">
   <div class="topbar">
     <a class="back" href="../index.html#work"><span aria-hidden="true">&larr;</span> Ankit Sinha</a>
     <div class="top-actions">
@@ -69,7 +70,7 @@
   </header>
 
   <section class="case-section">
-    <h2>Lock the check, never the socket</h2>
+    <h2 id="lock-the-check">Lock the check, never the socket <a class="h-anchor" href="#lock-the-check" aria-label="Link to section">#</a></h2>
     <p>A naive fix wraps the entire upstream LLM call in a database transaction. Under slow responses or stalled streams, that pins PostgreSQL row locks for ten seconds per caller and serializes every request sharing a key.</p>
     <p>The clean split treats budgets like a two-phase ledger in integer <code>bigint</code> micro-USD:</p>
     <ul>
@@ -84,14 +85,14 @@
   </section>
 
   <section class="case-section">
-    <h2>Integers outlive rounding</h2>
+    <h2 id="integers">Integers outlive rounding <a class="h-anchor" href="#integers" aria-label="Link to section">#</a></h2>
     <p>Storing fractional dollars as floats introduces subtle cent-boundary drift after thousands of tiny settlements. Storing micro-USD (1 USD = 1,000,000 units) as PostgreSQL <code>bigint</code> makes every reservation, partial refund, and daily reconciliation sum exact.</p>
     <p class="callout">Concurrency bugs rarely show up in single-caller benchmarks; they live in the second parallel request that sneaks past an unlocked read.</p>
   </section>
 
   <footer class="case-footer">
     <a class="back" href="../work/llm-gateway.html"><span aria-hidden="true">&larr;</span> LLM Gateway case study</a>
-    <a class="next" href="reconcile-before-llm.html">Previous note: Reconcile before the LLM <span aria-hidden="true">&rarr;</span></a>
+    <a class="next" href="verify-before-consume.html">Next note: Verify before consume <span aria-hidden="true">&rarr;</span></a>
   </footer>
 </main>
 </body>

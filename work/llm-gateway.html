@@ -31,8 +31,9 @@
 <script src="../assets/sound.js?v=1" defer></script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="read-progress" id="read-progress" aria-hidden="true"></div>
-<main class="page">
+<main class="page" id="main">
   <div class="topbar">
     <a class="back" href="../index.html#work"><span aria-hidden="true">&larr;</span> Ankit Sinha</a>
     <div class="top-actions">
@@ -73,12 +74,12 @@
   </header>
 
   <section class="case-section">
-    <h2>The problem</h2>
+    <h2 id="problem">The problem <a class="h-anchor" href="#problem" aria-label="Link to section">#</a></h2>
     <p>Counters break when concurrent LLM requests share a virtual key: callers race past budget caps, time out mid-flight, or switch providers after already reserving spend. LLM Gateway treats every budget as a two-phase PostgreSQL ledger.</p>
   </section>
 
   <section class="case-section">
-    <h2>Architecture</h2>
+    <h2 id="architecture">Architecture <a class="h-anchor" href="#architecture" aria-label="Link to section">#</a></h2>
     <pre class="diagram" aria-label="LLM Gateway architecture diagram">Client
   │  Bearer virtual key
   ▼
@@ -136,7 +137,7 @@ Express gateway ─────── PostgreSQL
   </section>
 
   <section class="case-section">
-    <h2>Key decisions</h2>
+    <h2 id="decisions">Key decisions <a class="h-anchor" href="#decisions" aria-label="Link to section">#</a></h2>
 
     <div class="decision">
       <h3>Reserve first, settle on provider usage</h3>
@@ -160,7 +161,7 @@ Express gateway ─────── PostgreSQL
   </section>
 
   <section class="case-section">
-    <h2>Numbers</h2>
+    <h2 id="numbers">Numbers <a class="h-anchor" href="#numbers" aria-label="Link to section">#</a></h2>
     <div class="metrics">
       <div class="metric"><strong>2</strong><span>phase budget<br>reservation</span></div>
       <div class="metric"><strong>&micro;USD</strong><span>integer money<br>accounting</span></div>

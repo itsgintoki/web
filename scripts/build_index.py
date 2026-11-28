@@ -1,5 +1,6 @@
 import math
 import random
+import sys
 from pathlib import Path
 
 rng = random.Random(42)
@@ -1153,6 +1154,29 @@ html_doc = f'''<!DOCTYPE html>
     transition-duration: 0.2s;
   }}
 
+  .skip-link {{
+    position: fixed;
+    left: -9999px;
+    top: max(14px, env(safe-area-inset-top, 14px));
+    z-index: 40;
+    padding: 6px 12px;
+    border: 1px solid var(--badge-border);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+  }}
+  .skip-link:focus,
+  .skip-link:focus-visible {{
+    left: max(16px, env(safe-area-inset-left, 16px));
+    outline: 1.5px solid var(--illus-red);
+    outline-offset: 2px;
+  }}
+
   .top-controls {{
     position: fixed;
     top: max(14px, env(safe-area-inset-top, 14px));
@@ -1998,6 +2022,7 @@ html_doc = f'''<!DOCTYPE html>
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 
 <div class="top-controls">
   <button class="keys-toggle" id="keys-toggle" type="button" aria-label="Keyboard shortcuts" aria-pressed="false" title="Keyboard shortcuts (?)">?</button>
@@ -2025,7 +2050,7 @@ html_doc = f'''<!DOCTYPE html>
 </div>
 <div class="keys-whisper" id="keys-whisper" aria-live="polite"></div>
 
-<main class="wrap">
+<main class="wrap" id="main">
   <div class="sections" id="sections">
     <section class="section active" data-section="0" aria-label="Intro">
       <h1>Hey, I'm Ankit.</h1>
@@ -2118,7 +2143,7 @@ html_doc = f'''<!DOCTYPE html>
           </a>
         </li>
       </ul>
-      <p class="sec-notes">Notes — <a href="notes/reconcile-before-llm.html">Reconcile before the LLM</a> · <a href="notes/micro-usd-reservations.html">Micro-USD reservations</a> · <a href="rss.xml">RSS</a></p>
+      <p class="sec-notes">Notes — <a href="notes/reconcile-before-llm.html">Reconcile before the LLM</a> · <a href="notes/micro-usd-reservations.html">Micro-USD reservations</a> · <a href="notes/verify-before-consume.html">Verify before consume</a> · <a href="notes/cursor-outbox-leaderboards.html">Cursor outboxes</a> · <a href="rss.xml">RSS</a></p>
     </section>
 
     <section class="section" data-section="2" aria-label="Open source" aria-hidden="true">
@@ -3244,5 +3269,11 @@ html_doc = f'''<!DOCTYPE html>
 '''
 
 out = Path(__file__).resolve().parent.parent / "index.html"
-out.write_text(html_doc, encoding="utf-8")
-print("Wrote", out, len(html_doc), "bytes")
+if "--check" in sys.argv[1:]:
+    current = out.read_text(encoding="utf-8") if out.exists() else None
+    if current != html_doc:
+        raise SystemExit(f"Drift detected: {out} is out of date. Run python3 scripts/build_index.py")
+    print("OK", out, len(html_doc), "bytes")
+else:
+    out.write_text(html_doc, encoding="utf-8")
+    print("Wrote", out, len(html_doc), "bytes")

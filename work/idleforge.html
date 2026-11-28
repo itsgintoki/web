@@ -31,8 +31,9 @@
 <script src="../assets/sound.js?v=1" defer></script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="read-progress" id="read-progress" aria-hidden="true"></div>
-<main class="page">
+<main class="page" id="main">
   <div class="topbar">
     <a class="back" href="../index.html#work"><span aria-hidden="true">&larr;</span> Ankit Sinha</a>
     <div class="top-actions">
@@ -68,16 +69,17 @@
     <div class="links">
       <a href="https://github.com/itsgintoki/idleforge#readme" target="_blank" rel="noopener">README <span aria-hidden="true">&nearr;</span><span class="sr-only"> (opens in a new tab)</span></a>
       <a href="https://github.com/itsgintoki/idleforge" target="_blank" rel="noopener">Source <span aria-hidden="true">&nearr;</span><span class="sr-only"> (opens in a new tab)</span></a>
+      <a href="../notes/cursor-outbox-leaderboards.html">Field note <span aria-hidden="true">&rarr;</span></a>
     </div>
   </header>
 
   <section class="case-section">
-    <h2>The problem</h2>
+    <h2 id="problem">The problem <a class="h-anchor" href="#problem" aria-label="Link to section">#</a></h2>
     <p>Economy mutations—collecting offline earnings, buying upgrades, awarding world bonuses—break under client retries and parallel requests. IdleForge keeps PostgreSQL as the single source of truth and treats Redis and BullMQ purely as speed and scheduling layers.</p>
   </section>
 
   <section class="case-section">
-    <h2>Architecture</h2>
+    <h2 id="architecture">Architecture <a class="h-anchor" href="#architecture" aria-label="Link to section">#</a></h2>
     <pre class="diagram" aria-label="IdleForge architecture diagram">Client
   │  authenticated requests
   ▼
@@ -136,7 +138,7 @@ Express API ────── PostgreSQL
   </section>
 
   <section class="case-section">
-    <h2>Key decisions</h2>
+    <h2 id="decisions">Key decisions <a class="h-anchor" href="#decisions" aria-label="Link to section">#</a></h2>
 
     <div class="decision">
       <h3>Locked balance mutations + persisted idempotency</h3>
@@ -160,7 +162,7 @@ Express API ────── PostgreSQL
   </section>
 
   <section class="case-section">
-    <h2>Numbers</h2>
+    <h2 id="numbers">Numbers <a class="h-anchor" href="#numbers" aria-label="Link to section">#</a></h2>
     <div class="metrics">
       <div class="metric"><strong>72</strong><span>tests against real<br>Postgres + Redis</span></div>
       <div class="metric"><strong>28.5 ms</strong><span>p95, 300-request<br>mixed run</span></div>

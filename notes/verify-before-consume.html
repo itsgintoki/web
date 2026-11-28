@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verify passphrases before consuming a view — Ankit Sinha</title>
+<meta name="description" content="Keeping self-destructing secrets atomic in PostgreSQL so bad passphrase guesses never burn reads and files expire with the note.">
+<meta name="author" content="Ankit Sinha">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0d0c" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Verify passphrases before consuming a view — Ankit Sinha">
+<meta property="og:description" content="Keeping self-destructing secrets atomic in PostgreSQL so bad passphrase guesses never burn reads and files expire with the note.">
+<link rel="canonical" href="https://anki.site/notes/verify-before-consume.html">
+<meta property="og:url" content="https://anki.site/notes/verify-before-consume.html">
+<meta property="og:site_name" content="Ankit Sinha">
+<meta property="og:image" content="https://anki.site/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="application/rss+xml" title="Ankit Sinha — Notes" href="https://anki.site/rss.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Verify passphrases before consuming a view","author":{"@type":"Person","name":"Ankit Sinha","url":"https://anki.site/"},"url":"https://anki.site/notes/verify-before-consume.html","datePublished":"2026-11-28","description":"Keeping self-destructing secrets atomic in PostgreSQL so bad passphrase guesses never burn reads and files expire with the note."}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='10'%20fill='%23c84b31'/%3E%3Ctext%20x='32'%20y='42'%20text-anchor='middle'%20font-family='Georgia,serif'%20font-size='26'%20fill='white'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/base.css?v=4">
+<link rel="stylesheet" href="../work/case-study.css?v=4">
+<script>
+(function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var s=localStorage.getItem("season");if(s==="spring"||s==="summer"||s==="monsoon"||s==="autumn")document.documentElement.setAttribute("data-season",s);}catch(e){}})();
+</script>
+<script src="../assets/theme.js?v=4" defer></script>
+<script src="../assets/sound.js?v=1" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="read-progress" id="read-progress" aria-hidden="true"></div>
+<main class="page" id="main">
+  <div class="topbar">
+    <a class="back" href="../index.html#work"><span aria-hidden="true">&larr;</span> Ankit Sinha</a>
+    <div class="top-actions">
+      <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Toggle ambient sound" aria-pressed="false" title="Play seasonal soundscape (M)">
+        <svg class="icon-sound-off" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <line x1="22" y1="9" x2="16" y2="15"/>
+          <line x1="16" y1="9" x2="22" y2="15"/>
+        </svg>
+        <svg class="icon-sound-on" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+          <path d="M18.8 5.8a9 9 0 0 1 0 12.4"/>
+        </svg>
+      </button>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Switch light / dark mode (D)">
+        <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+        </svg>
+        <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <header class="case-header">
+    <p class="eyebrow">Field note / 03</p>
+    <h1>Verify passphrases before consuming a view</h1>
+    <p class="summary">Two viewers racing for the last read—or one script guessing passphrases—will break a self-destructing note store unless verification runs before consumption inside a conditional SQL gate.</p>
+    <p class="stack-line">Nov 2026 · 3 min read · from <a href="../work/gatekeep.html">GateKeep</a></p>
+  </header>
+
+  <section class="case-section">
+    <h2 id="gate-order">Gate ordering matters <a class="h-anchor" href="#gate-order" aria-label="Link to section">#</a></h2>
+    <p>When a link caps out after one view, the intuitive implementation reads the note row, decrypts or checks the passphrase in memory, and decrements the counter at the end. Under concurrent requests, two callers both read <code>views_left = 1</code> and both unlock the payload.</p>
+    <p>Flipping the mistake naively—decrementing <code>views_left</code> up front—introduces a worse bug: anyone sending bad guesses can intentionally burn every remaining view before the real recipient opens the link.</p>
+    <pre class="diagram" aria-label="Resolve and consume sequence">GET /notes/:id
+  └─ exists ─▶ not burned ─▶ not expired ─▶ verify passphrase ─▶ conditional UPDATE (views_left &gt; 0)
+                                                                     └─ last read ─▶ erase ciphertext + queue HMAC webhook</pre>
+  </section>
+
+  <section class="case-section">
+    <h2 id="files-and-outbox">Files and webhooks follow the lock <a class="h-anchor" href="#files-and-outbox" aria-label="Link to section">#</a></h2>
+    <ul>
+      <li><strong>Conditional atomic consume:</strong> only after the passphrase hash verifies does PostgreSQL execute a single guarded <code>UPDATE</code> requiring <code>views_left &gt; 0</code> and <code>expires_at &gt; now()</code>. The losing request receives zero rows and sees the note as burned.</li>
+      <li><strong>Ciphertext erasure &amp; private buckets:</strong> AES-256-GCM note bodies are wiped on the final read. Attachments remain in a private Supabase bucket and mint short-lived signed URLs only after every Postgres gate clears.</li>
+      <li><strong>Transactional webhook outbox:</strong> burn events insert into <code>webhook_deliveries</code> in the same transaction and drain via <code>FOR UPDATE SKIP LOCKED</code> workers with HMAC signatures.</li>
+    </ul>
+    <p class="callout">If a wrong passphrase can mutate the counter, an unauthenticated loop can destroy every unread secret without reading a single byte.</p>
+  </section>
+
+  <footer class="case-footer">
+    <a class="back" href="../work/gatekeep.html"><span aria-hidden="true">&larr;</span> GateKeep case study</a>
+    <a class="next" href="cursor-outbox-leaderboards.html">Next note: Cursor outboxes &amp; rebuilds <span aria-hidden="true">&rarr;</span></a>
+  </footer>
+</main>
+</body>
+</html>
