@@ -28,7 +28,8 @@
 (function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var s=localStorage.getItem("season");if(s==="spring"||s==="summer"||s==="monsoon"||s==="autumn")document.documentElement.setAttribute("data-season",s);}catch(e){}})();
 </script>
 <script src="../assets/theme.js?v=4" defer></script>
-<script src="../assets/sound.js?v=1" defer></script>
+<script src="../assets/sound.js?v=3" defer></script>
+<script src="../assets/cmd.js?v=1" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -164,6 +165,12 @@ side path       agent parser ──▶ sealed container
         </g>
       </svg>
       <p class="diagram-caption">A timeout lands in <code>unknown</code>—not failed—until the executor queries the provider by its own idempotency key.</p>
+      <div class="sim-bar" data-sim="keel">
+        <button class="sim-btn" type="button" data-trace='[{"node":"proposed","log":"t+0ms · INSERT refund_intents (key=refund:ex_92, state=proposed)"},{"node":"approved","log":"t+12ms · TX: daily_cap 4200 <= 5000 limit -> state=approved"},{"node":"executed","log":"t+28ms · HTTP POST /psp/refund (Idempotency-Key: keel_92) -> executed"},{"node":"unknown","log":"t+2030ms · PSP 504 timeout -> state=unknown (retry blocked until reconcile)"},{"node":"confirmed","log":"t+5400ms · GET /psp/refund/keel_92 == settled -> INSERT ledger_row -> confirmed"}]'>Simulate: PSP 504 &rarr; Reconcile</button>
+        <button class="sim-btn" type="button" data-trace='[{"node":"proposed","log":"t+0ms · INSERT refund_intents (amount=1800, state=proposed)"},{"node":"rejected","log":"t+9ms · TX check: daily_cap + 1800 > 5000 -> rolled back -> state=rejected"}]'>Simulate: Daily Cap Exceeded</button>
+        <button class="sim-reset" type="button">reset</button>
+      </div>
+      <div class="sim-trace" aria-live="polite">Select a scenario above to step through live state transitions.</div>
     </div>
   </section>
 

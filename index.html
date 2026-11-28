@@ -33,7 +33,8 @@
   }catch(e){}
 })();
 </script>
-<script src="assets/sound.js?v=1" defer></script>
+<script src="assets/sound.js?v=3" defer></script>
+<script src="assets/cmd.js?v=1" defer></script>
 <style>
   :root {
     --serif: "Source Serif 4", ui-serif, Georgia, "Times New Roman", serif;
@@ -1411,7 +1412,7 @@
           <button class="copy-btn" id="copy-email" type="button" aria-label="Copy email address" title="Copy email address">copy</button>
         </li>
       </ul>
-      <p class="sec-notes">Playground — <a href="worlds.html">Infinite horizons (Himalayas, Coast, NYC, Moon) &rarr;</a></p>
+      <p class="sec-notes"><a href="now.html">Now &amp; stack</a> &middot; <a href="worlds.html">Infinite horizons playground &rarr;</a></p>
     </section>
   </div>
 </main>
@@ -1687,7 +1688,7 @@
   var keysBtn = document.getElementById("keys-toggle");
   var keysWhisper = document.getElementById("keys-whisper");
   var keysOpen = false;
-  var KEYS_TEXT = "←/→ ride · Shift sprint · Space bell · S season · M sound · D theme · W worlds · 1–4";
+  var KEYS_TEXT = "←/→ ride · Shift sprint · Space bell · S season · M sound · D theme · W worlds · / jump · 1–4";
   function setKeysOpen(on){
     keysOpen = !!on;
     if(keysBtn){
@@ -2564,6 +2565,7 @@
   }
 
   document.addEventListener("keydown", function(e){
+    if(e.metaKey || e.ctrlKey || e.altKey) return;
     if(e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.isContentEditable)) return;
     shiftDown = !!e.shiftKey;
     if(e.key === "ArrowRight"){

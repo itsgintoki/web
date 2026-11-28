@@ -28,7 +28,8 @@
 (function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var s=localStorage.getItem("season");if(s==="spring"||s==="summer"||s==="monsoon"||s==="autumn")document.documentElement.setAttribute("data-season",s);}catch(e){}})();
 </script>
 <script src="../assets/theme.js?v=4" defer></script>
-<script src="../assets/sound.js?v=1" defer></script>
+<script src="../assets/sound.js?v=3" defer></script>
+<script src="../assets/cmd.js?v=1" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -132,6 +133,12 @@ Express API ─────── PostgreSQL
         </g>
       </svg>
       <p class="diagram-caption">Each read is an atomic Postgres update; wrong passphrases reject before consume so guessing never burns a read.</p>
+      <div class="sim-bar" data-sim="gatekeep">
+        <button class="sim-btn" type="button" data-trace='[{"node":"active","log":"t+0ms · POST /read with wrong passphrase -> bcrypt fail before counter UPDATE (0 reads burned)"}]'>Simulate: Wrong Passphrase (Zero Burn)</button>
+        <button class="sim-btn" type="button" data-trace='[{"node":"active","log":"t+0ms · note remaining_views=1, AES-256-GCM ciphertext present (active)"},{"node":"burned","log":"t+14ms · TX: passphrase ok -> decrement=0, ciphertext=NULL, webhook queued via SKIP LOCKED (burned)"}]'>Simulate: Final Read &rarr; Atomic Burn</button>
+        <button class="sim-reset" type="button">reset</button>
+      </div>
+      <div class="sim-trace" aria-live="polite">Select a scenario above to step through live state transitions.</div>
     </div>
   </section>
 

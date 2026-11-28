@@ -2,136 +2,63 @@
   const SEASONS = ["spring", "summer", "monsoon", "autumn"];
   const SEASON_AUDIO = {
     spring: {
-      pad: [146.83, 220.00],
-      notes: [293.66, 329.63, 369.99, 440.00, 493.88, 587.33],
-      filterType: "lowpass",
-      cutoff: 340,
-      q: 0.5,
-      airGain: 0.022,
-      padGain: 0.022,
-      chimeMin: 2400,
-      chimeMax: 4600,
-      delayTime: 0.38,
-      delayFeedback: 0.28,
-      chimeDecay: 2.8,
-      oscType: "triangle",
-      surfGain: 0,
+      pad: [146.83, 220.00], notes: [293.66, 329.63, 369.99, 440.00, 493.88, 587.33],
+      filterType: "lowpass", cutoff: 340, q: 0.5, airGain: 0.022, padGain: 0.022,
+      chimeMin: 2400, chimeMax: 4600, delayTime: 0.38, delayFeedback: 0.28, chimeDecay: 2.8, oscType: "triangle", surfGain: 0,
     },
     summer: {
-      pad: [130.81, 196.00],
-      notes: [261.63, 329.63, 392.00, 493.88, 587.33],
-      filterType: "lowpass",
-      cutoff: 480,
-      q: 0.6,
-      airGain: 0.032,
-      padGain: 0.024,
-      chimeMin: 2900,
-      chimeMax: 5400,
-      delayTime: 0.38,
-      delayFeedback: 0.28,
-      chimeDecay: 2.8,
-      oscType: "triangle",
-      surfGain: 0,
+      pad: [130.81, 196.00], notes: [261.63, 329.63, 392.00, 493.88, 587.33],
+      filterType: "lowpass", cutoff: 480, q: 0.6, airGain: 0.032, padGain: 0.024,
+      chimeMin: 2900, chimeMax: 5400, delayTime: 0.38, delayFeedback: 0.28, chimeDecay: 2.8, oscType: "triangle", surfGain: 0,
     },
     monsoon: {
-      pad: [110.00, 164.81],
-      notes: [220.00, 261.63, 293.66, 329.63, 392.00, 440.00],
-      filterType: "bandpass",
-      cutoff: 760,
-      q: 0.65,
-      airGain: 0.088,
-      padGain: 0.020,
-      chimeMin: 2100,
-      chimeMax: 4200,
-      delayTime: 0.42,
-      delayFeedback: 0.30,
-      chimeDecay: 2.9,
-      oscType: "triangle",
-      surfGain: 0,
+      pad: [110.00, 164.81], notes: [220.00, 261.63, 293.66, 329.63, 392.00, 440.00],
+      filterType: "bandpass", cutoff: 760, q: 0.65, airGain: 0.088, padGain: 0.020,
+      chimeMin: 2100, chimeMax: 4200, delayTime: 0.42, delayFeedback: 0.30, chimeDecay: 2.9, oscType: "triangle", surfGain: 0,
     },
     autumn: {
-      pad: [174.61, 261.63],
-      notes: [349.23, 392.00, 440.00, 523.25, 587.33],
-      filterType: "bandpass",
-      cutoff: 520,
-      q: 1.05,
-      airGain: 0.044,
-      padGain: 0.022,
-      chimeMin: 2700,
-      chimeMax: 5000,
-      delayTime: 0.38,
-      delayFeedback: 0.28,
-      chimeDecay: 2.8,
-      oscType: "triangle",
-      surfGain: 0,
+      pad: [174.61, 261.63], notes: [349.23, 392.00, 440.00, 523.25, 587.33],
+      filterType: "bandpass", cutoff: 520, q: 1.05, airGain: 0.044, padGain: 0.022,
+      chimeMin: 2700, chimeMax: 5000, delayTime: 0.38, delayFeedback: 0.28, chimeDecay: 2.8, oscType: "triangle", surfGain: 0,
     },
   };
 
   const BIOME_AUDIO = {
     delhi: SEASON_AUDIO.spring,
     himalayas: {
-      pad: [110.00, 164.81],
-      notes: [220.00, 261.63, 293.66, 329.63, 392.00, 440.00, 523.25],
-      filterType: "bandpass",
-      cutoff: 620,
-      q: 0.9,
-      airGain: 0.048,
-      padGain: 0.024,
-      chimeMin: 2100,
-      chimeMax: 4200,
-      delayTime: 0.48,
-      delayFeedback: 0.36,
-      chimeDecay: 3.6,
-      oscType: "sine",
-      surfGain: 0.012,
+      pad: [110.00, 164.81], notes: [220.00, 261.63, 293.66, 329.63, 392.00, 440.00, 523.25],
+      filterType: "bandpass", cutoff: 620, q: 0.9, airGain: 0.048, padGain: 0.024,
+      chimeMin: 2100, chimeMax: 4200, delayTime: 0.48, delayFeedback: 0.36, chimeDecay: 3.6, oscType: "sine", surfGain: 0.012,
     },
     coast: {
-      pad: [87.31, 130.81],
-      notes: [261.63, 293.66, 349.23, 392.00, 440.00, 523.25, 587.33],
-      filterType: "lowpass",
-      cutoff: 440,
-      q: 0.45,
-      airGain: 0.056,
-      padGain: 0.022,
-      chimeMin: 1800,
-      chimeMax: 3500,
-      delayTime: 0.34,
-      delayFeedback: 0.26,
-      chimeDecay: 2.0,
-      oscType: "triangle",
-      surfGain: 0.036,
+      pad: [87.31, 130.81], notes: [261.63, 293.66, 349.23, 392.00, 440.00, 523.25, 587.33],
+      filterType: "lowpass", cutoff: 440, q: 0.45, airGain: 0.056, padGain: 0.022,
+      chimeMin: 1800, chimeMax: 3500, delayTime: 0.34, delayFeedback: 0.26, chimeDecay: 2.0, oscType: "triangle", surfGain: 0.036,
     },
     nyc: {
-      pad: [130.81, 196.00],
-      notes: [261.63, 293.66, 329.63, 392.00, 493.88, 587.33],
-      filterType: "lowpass",
-      cutoff: 290,
-      q: 0.7,
-      airGain: 0.026,
-      padGain: 0.026,
-      chimeMin: 2200,
-      chimeMax: 4200,
-      delayTime: 0.32,
-      delayFeedback: 0.28,
-      chimeDecay: 2.5,
-      oscType: "triangle",
-      surfGain: 0,
+      pad: [130.81, 196.00], notes: [261.63, 293.66, 329.63, 392.00, 493.88, 587.33],
+      filterType: "lowpass", cutoff: 290, q: 0.7, airGain: 0.026, padGain: 0.026,
+      chimeMin: 2200, chimeMax: 4200, delayTime: 0.32, delayFeedback: 0.28, chimeDecay: 2.5, oscType: "triangle", surfGain: 0,
     },
     moon: {
-      pad: [73.42, 110.00],
-      notes: [293.66, 440.00, 587.33, 659.25, 739.99, 880.00],
-      filterType: "lowpass",
-      cutoff: 190,
-      q: 0.4,
-      airGain: 0.004,
-      padGain: 0.028,
-      chimeMin: 2500,
-      chimeMax: 5000,
-      delayTime: 0.62,
-      delayFeedback: 0.44,
-      chimeDecay: 4.1,
-      oscType: "sine",
-      surfGain: 0,
+      pad: [73.42, 110.00], notes: [293.66, 440.00, 587.33, 659.25, 739.99, 880.00],
+      filterType: "lowpass", cutoff: 190, q: 0.4, airGain: 0.004, padGain: 0.028,
+      chimeMin: 2500, chimeMax: 5000, delayTime: 0.62, delayFeedback: 0.44, chimeDecay: 4.1, oscType: "sine", surfGain: 0,
+    },
+    tokyo: {
+      pad: [146.83, 220.00], notes: [293.66, 329.63, 392.00, 440.00, 587.33, 659.25],
+      filterType: "bandpass", cutoff: 680, q: 0.7, airGain: 0.034, padGain: 0.022,
+      chimeMin: 1700, chimeMax: 3300, delayTime: 0.29, delayFeedback: 0.32, chimeDecay: 2.1, oscType: "triangle", surfGain: 0,
+    },
+    thar: {
+      pad: [110.00, 164.81], notes: [220.00, 233.08, 277.18, 293.66, 329.63, 440.00],
+      filterType: "bandpass", cutoff: 510, q: 1.1, airGain: 0.042, padGain: 0.024,
+      chimeMin: 2000, chimeMax: 4100, delayTime: 0.44, delayFeedback: 0.31, chimeDecay: 2.6, oscType: "triangle", surfGain: 0.015,
+    },
+    mariana: {
+      pad: [55.00, 82.41], notes: [523.25, 659.25, 783.99, 1046.50],
+      filterType: "lowpass", cutoff: 160, q: 0.4, airGain: 0.018, padGain: 0.032,
+      chimeMin: 2600, chimeMax: 5200, delayTime: 0.58, delayFeedback: 0.46, chimeDecay: 4.5, oscType: "sine", surfGain: 0.016,
     },
   };
 
@@ -140,26 +67,11 @@
   let currentBiome = null;
 
   let soundOn = false;
-  try {
-    soundOn = localStorage.getItem("sound") === "on";
-  } catch (_) {}
+  try { soundOn = localStorage.getItem("sound") === "on"; } catch (_) {}
 
-  let audioCtx = null;
-  let masterGain = null;
-  let airFilter = null;
-  let airGain = null;
-  let surfLfoGain = null;
-  let padOscA = null;
-  let padOscB = null;
-  let padGain = null;
-  let noiseBuffer = null;
-  let chimeDelay = null;
-  let delayFeedback = null;
-  let chimeTimer = null;
-  let introChimeTimer = null;
-  let suspendTimer = null;
-  let lastTickAt = 0;
-  let lastSpeedNorm = 0;
+  let audioCtx = null, masterGain = null, airFilter = null, airGain = null, surfLfoGain = null;
+  let padOscA = null, padOscB = null, padGain = null, noiseBuffer = null, chimeDelay = null, delayFeedback = null;
+  let chimeTimer = null, introChimeTimer = null, suspendTimer = null, lastTickAt = 0, lastSpeedNorm = 0;
 
   const btn = document.getElementById("sound-toggle");
 
@@ -328,23 +240,14 @@
     if (!soundOn) return;
     const cfg = activeProfile();
     const wait = cfg.chimeMin + Math.random() * (cfg.chimeMax - cfg.chimeMin);
-    chimeTimer = setTimeout(() => {
-      triggerChime();
-      scheduleChime();
-    }, wait);
+    chimeTimer = setTimeout(() => { triggerChime(); scheduleChime(); }, wait);
   }
 
   function startPlayback(playImmediateChime) {
     clearTimeout(suspendTimer);
     const ctx = ensureAudio();
-    if (!ctx) {
-      soundOn = false;
-      syncSoundBtn();
-      return false;
-    }
-    if (ctx.state === "suspended") {
-      ctx.resume().catch(() => {});
-    }
+    if (!ctx) { soundOn = false; syncSoundBtn(); return false; }
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
     syncSoundProfile(false);
     masterGain.gain.setTargetAtTime(0.88, ctx.currentTime, 0.35);
     scheduleChime();
@@ -361,9 +264,7 @@
     if (audioCtx && masterGain) {
       masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.12);
       suspendTimer = setTimeout(() => {
-        if (!soundOn && audioCtx && audioCtx.state === "running") {
-          audioCtx.suspend().catch(() => {});
-        }
+        if (!soundOn && audioCtx && audioCtx.state === "running") audioCtx.suspend().catch(() => {});
       }, 450);
     }
   }
@@ -373,17 +274,64 @@
     const now = audioCtx.currentTime;
     const freqs = currentBiome === "moon" ? [880.0, 1318.5] : [1174.66, 2349.32];
     freqs.forEach((freq, idx) => {
-      const osc = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
+      const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
       osc.type = "sine";
       osc.frequency.setValueAtTime(freq, now);
       g.gain.setValueAtTime(0.0001, now);
       g.gain.linearRampToValueAtTime(idx === 0 ? 0.026 : 0.01, now + 0.006);
       g.gain.exponentialRampToValueAtTime(0.0001, now + (idx === 0 ? 0.55 : 0.3));
-      osc.connect(g);
-      g.connect(masterGain);
-      osc.start(now);
-      osc.stop(now + 0.6);
+      osc.connect(g); g.connect(masterGain);
+      osc.start(now); osc.stop(now + 0.6);
+    });
+  }
+
+  function playHop(biome) {
+    if (!audioCtx || !soundOn) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    const f0 = biome === "mariana" ? 130 : biome === "moon" ? 210 : 190;
+    const f1 = biome === "mariana" ? 240 : biome === "moon" ? 390 : 350;
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(f0, now);
+    osc.frequency.exponentialRampToValueAtTime(f1, now + 0.09);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.025, now + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+    osc.connect(g); g.connect(masterGain);
+    osc.start(now); osc.stop(now + 0.14);
+  }
+
+  function playLand(impactVel, biome) {
+    if (!audioCtx || !soundOn) return;
+    const scale = Math.min(1, Math.max(0.22, Math.abs(impactVel || 150) / 240));
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    const startF = biome === "moon" || biome === "mariana" ? 88 : 132;
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(startF, now);
+    osc.frequency.exponentialRampToValueAtTime(42, now + 0.09);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.032 * scale, now + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+    osc.connect(g); g.connect(masterGain);
+    osc.start(now); osc.stop(now + 0.12);
+  }
+
+  function playMilestone(biome) {
+    if (!audioCtx || !soundOn) return;
+    const now = audioCtx.currentTime;
+    const notes = biome === "mariana" ? [523.25, 783.99] : biome === "moon" ? [659.25, 987.77] : [587.33, 880.0];
+    notes.forEach((f, idx) => {
+      const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+      const t0 = now + idx * 0.07;
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(f, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(0.03, t0 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.42);
+      osc.connect(g); g.connect(masterGain);
+      if (chimeDelay) g.connect(chimeDelay);
+      osc.start(t0); osc.stop(t0 + 0.45);
     });
   }
 
@@ -401,27 +349,22 @@
     const g = audioCtx.createGain();
     g.gain.setValueAtTime(0.03, now);
     g.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
-    src.connect(hp);
-    hp.connect(g);
-    g.connect(masterGain);
+    src.connect(hp); hp.connect(g); g.connect(masterGain);
     src.start(now, Math.random() * 1.5, 0.025);
   }
 
   function playRipple() {
     if (!audioCtx || !soundOn) return;
     const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
     osc.type = "sine";
     osc.frequency.setValueAtTime(460, now);
     osc.frequency.exponentialRampToValueAtTime(810, now + 0.065);
     g.gain.setValueAtTime(0.0001, now);
     g.gain.linearRampToValueAtTime(0.02, now + 0.008);
     g.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
-    osc.connect(g);
-    g.connect(masterGain);
-    osc.start(now);
-    osc.stop(now + 0.1);
+    osc.connect(g); g.connect(masterGain);
+    osc.start(now); osc.stop(now + 0.1);
   }
 
   function playKiteFlutter() {
@@ -437,9 +380,7 @@
     g.gain.setValueAtTime(0.0001, now);
     g.gain.linearRampToValueAtTime(0.045, now + 0.015);
     g.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
-    src.connect(bp);
-    bp.connect(g);
-    g.connect(masterGain);
+    src.connect(bp); bp.connect(g); g.connect(masterGain);
     src.start(now, Math.random() * 1.5, 0.12);
   }
 
@@ -451,9 +392,7 @@
   }
 
   function persistSound() {
-    try {
-      localStorage.setItem("sound", soundOn ? "on" : "off");
-    } catch (_) {}
+    try { localStorage.setItem("sound", soundOn ? "on" : "off"); } catch (_) {}
   }
 
   let waitingForGesture = false;
@@ -475,11 +414,8 @@
     clearGestureArm();
     soundOn = !soundOn;
     persistSound();
-    if (soundOn) {
-      startPlayback(true);
-    } else {
-      stopPlayback();
-    }
+    if (soundOn) startPlayback(true);
+    else stopPlayback();
     syncSoundBtn();
   }
 
@@ -490,11 +426,7 @@
   }
 
   function setBiome(name) {
-    if (!BIOME_AUDIO[name]) {
-      currentBiome = null;
-      syncSoundProfile(false);
-      return;
-    }
+    if (!BIOME_AUDIO[name]) { currentBiome = null; syncSoundProfile(false); return; }
     if (currentBiome === name) return;
     currentBiome = name;
     syncSoundProfile(false);
@@ -511,14 +443,9 @@
     window.addEventListener("pointerdown", onFirstGesture, true);
     window.addEventListener("keydown", onFirstGesture, true);
   }
-
   if (btn) {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      toggle();
-    });
+    btn.addEventListener("click", (e) => { e.stopPropagation(); toggle(); });
   }
-
   document.addEventListener("visibilitychange", () => {
     if (!audioCtx || !soundOn) return;
     if (document.hidden) {
@@ -529,8 +456,8 @@
       scheduleChime();
     }
   });
-
   document.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.isContentEditable)) return;
     if (e.key === "m" || e.key === "M") toggle();
   });
@@ -542,6 +469,9 @@
     setBiome,
     setSpeed,
     playBell,
+    playHop,
+    playLand,
+    playMilestone,
     playSpokeTick,
     playRipple,
     playKiteFlutter,

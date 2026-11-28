@@ -1,0 +1,192 @@
+(() => {
+  const s = document.currentScript || document.querySelector('script[src*="cmd.js"]');
+  const src = s ? s.getAttribute("src") || "" : "";
+  const rootPrefix = src.startsWith("../") ? "../" : "/";
+
+  const STYLE = `
+    .cmd-backdrop{
+      position:fixed;inset:0;z-index:80;display:none;align-items:flex-start;justify-content:center;
+      padding:min(14vh,96px) 16px 24px;
+      background:rgba(12,12,11,0.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+    }
+    .cmd-backdrop.is-open{display:flex;}
+    .cmd-dialog{
+      width:min(520px,100%);overflow:hidden;border-radius:8px;
+      border:1px solid var(--line-strong, var(--badge-border, rgba(128,128,128,.28)));
+      background:var(--bg, var(--paper, #fff));color:var(--text, var(--ink, #191918));
+      box-shadow:0 22px 54px rgba(0,0,0,.28);font-family:var(--mono, ui-monospace, monospace);
+    }
+    .cmd-head{
+      display:flex;align-items:center;gap:8px;padding:11px 14px;
+      border-bottom:1px solid var(--line, var(--badge-border, rgba(128,128,128,.18)));
+    }
+    .cmd-prompt{color:var(--accent, var(--illus-red, #c84b31));font-size:12px;}
+    .cmd-input{
+      flex:1;min-width:0;border:0;outline:0;background:transparent;
+      color:inherit;font-family:inherit;font-size:13px;line-height:1.4;
+    }
+    .cmd-esc{
+      font-size:10px;padding:2px 6px;border-radius:4px;opacity:.7;
+      border:1px solid var(--line, var(--badge-border, rgba(128,128,128,.24)));
+      color:var(--dim, var(--ink-muted, #6f6c65));
+    }
+    .cmd-list{max-height:min(54vh,360px);overflow-y:auto;padding:6px;}
+    .cmd-item{
+      width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;
+      padding:8px 10px;border:0;border-radius:5px;background:transparent;color:inherit;
+      font-family:inherit;font-size:12px;text-align:left;cursor:pointer;
+    }
+    .cmd-item[aria-selected="true"],.cmd-item:hover{
+      background:var(--toggle-hover, rgba(128,128,128,.12));
+    }
+    .cmd-item[aria-selected="true"] .cmd-label{
+      color:var(--accent, var(--illus-red, #c84b31));
+    }
+    .cmd-meta{font-size:10.5px;color:var(--dim, var(--ink-muted, #6f6c65));white-space:nowrap;}
+    .cmd-empty{padding:14px;text-align:center;font-size:11.5px;color:var(--dim, var(--ink-muted, #6f6c65));}
+  `;
+
+  function buildUrl(rel) {
+    if (rel.startsWith("http") || rel.startsWith("mailto:")) return rel;
+    return rootPrefix === "/" ? "/" + rel : rootPrefix + rel;
+  }
+
+  const ITEMS = [
+    { label: "Home — Portfolio & Delhi horizon", meta: "page", action: () => location.href = buildUrl("index.html") },
+    { label: "Now & Stack — What I'm building", meta: "page", action: () => location.href = buildUrl("now.html") },
+    { label: "Worlds Playground — Infinite horizons", meta: "8 biomes", action: () => location.href = buildUrl("worlds.html") },
+    { label: "World: Himalayas", meta: "worlds#himalayas", action: () => location.href = buildUrl("worlds.html#himalayas") },
+    { label: "World: Tokyo (Shinkansen)", meta: "worlds#tokyo", action: () => location.href = buildUrl("worlds.html#tokyo") },
+    { label: "World: Thar Desert (Buggy)", meta: "worlds#thar", action: () => location.href = buildUrl("worlds.html#thar") },
+    { label: "World: Mariana Trench (Sub)", meta: "worlds#mariana", action: () => location.href = buildUrl("worlds.html#mariana") },
+    { label: "World: Moon (Rover · 0.165g)", meta: "worlds#moon", action: () => location.href = buildUrl("worlds.html#moon") },
+    { label: "World: Coast", meta: "worlds#coast", action: () => location.href = buildUrl("worlds.html#coast") },
+    { label: "World: NYC", meta: "worlds#nyc", action: () => location.href = buildUrl("worlds.html#nyc") },
+    { label: "World: New Delhi", meta: "worlds#delhi", action: () => location.href = buildUrl("worlds.html#delhi") },
+    { label: "Case study: Keel — Settlement & refunds", meta: "work", action: () => location.href = buildUrl("work/keel.html") },
+    { label: "Case study: LLM Gateway — Budgets & failover", meta: "work", action: () => location.href = buildUrl("work/llm-gateway.html") },
+    { label: "Case study: GateKeep — Zero-knowledge secrets", meta: "work", action: () => location.href = buildUrl("work/gatekeep.html") },
+    { label: "Case study: IdleForge — Authoritative economy", meta: "work", action: () => location.href = buildUrl("work/idleforge.html") },
+    { label: "Note: Plain-code reconciliation before the LLM", meta: "notes", action: () => location.href = buildUrl("notes/reconcile-before-llm.html") },
+    { label: "Note: Two-phase micro-USD reservations in SQL", meta: "notes", action: () => location.href = buildUrl("notes/micro-usd-reservations.html") },
+    { label: "Note: Verify passphrases before consuming a view", meta: "notes", action: () => location.href = buildUrl("notes/verify-before-consume.html") },
+    { label: "Note: Row locks, cursor outboxes, and Redis rebuilds", meta: "notes", action: () => location.href = buildUrl("notes/cursor-outbox-leaderboards.html") },
+    { label: "Action: Toggle theme (Light / Dark)", meta: "key D", action: () => document.getElementById("theme-toggle")?.click() },
+    { label: "Action: Toggle soundscape / music", meta: "key M", action: () => document.getElementById("sound-toggle")?.click() },
+    { label: "Action: Copy email (sinhaankit12jan@gmail.com)", meta: "clipboard", action: () => { navigator.clipboard?.writeText("sinhaankit12jan@gmail.com").catch(() => {}); } },
+    { label: "Resume (PDF)", meta: "external", action: () => window.open(buildUrl("resume.pdf?v=4"), "_blank", "noopener") },
+    { label: "GitHub (@itsgintoki)", meta: "external", action: () => window.open("https://github.com/itsgintoki", "_blank", "noopener") },
+  ];
+
+  let backdrop = null, input = null, list = null, activeIdx = 0, filtered = ITEMS;
+
+  function ensureUI() {
+    if (backdrop) return;
+    const styleEl = document.createElement("style");
+    styleEl.textContent = STYLE;
+    document.head.appendChild(styleEl);
+
+    backdrop = document.createElement("div");
+    backdrop.className = "cmd-backdrop";
+    backdrop.setAttribute("role", "dialog");
+    backdrop.setAttribute("aria-modal", "true");
+    backdrop.setAttribute("aria-label", "Quick jump command palette");
+    backdrop.innerHTML =
+      '<div class="cmd-dialog">' +
+      '  <div class="cmd-head">' +
+      '    <span class="cmd-prompt">&gt;</span>' +
+      '    <input class="cmd-input" type="text" placeholder="Jump to page, world, note, or action..." aria-label="Search commands" autocomplete="off" spellcheck="false">' +
+      '    <span class="cmd-esc">esc</span>' +
+      '  </div>' +
+      '  <div class="cmd-list" role="listbox"></div>' +
+      '</div>';
+    document.body.appendChild(backdrop);
+
+    input = backdrop.querySelector(".cmd-input");
+    list = backdrop.querySelector(".cmd-list");
+
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) close();
+    });
+    input.addEventListener("input", () => {
+      const q = input.value.trim().toLowerCase();
+      filtered = q
+        ? ITEMS.filter((it) => (it.label + " " + it.meta).toLowerCase().includes(q))
+        : ITEMS;
+      activeIdx = 0;
+      render();
+    });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (filtered.length) { activeIdx = (activeIdx + 1) % filtered.length; render(); }
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (filtered.length) { activeIdx = (activeIdx - 1 + filtered.length) % filtered.length; render(); }
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        const item = filtered[activeIdx];
+        if (item) { close(); item.action(); }
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        close();
+      }
+    });
+  }
+
+  function render() {
+    if (!filtered.length) {
+      list.innerHTML = '<div class="cmd-empty">No matching destination or action</div>';
+      return;
+    }
+    list.innerHTML = filtered.map((it, i) =>
+      '<button class="cmd-item" type="button" role="option" aria-selected="' + (i === activeIdx ? "true" : "false") + '" data-cmd-idx="' + i + '">' +
+      '  <span class="cmd-label">' + it.label + '</span>' +
+      '  <span class="cmd-meta">' + it.meta + '</span>' +
+      '</button>'
+    ).join("");
+    list.querySelectorAll(".cmd-item").forEach((el) => {
+      el.addEventListener("click", () => {
+        const idx = parseInt(el.getAttribute("data-cmd-idx"), 10);
+        const item = filtered[idx];
+        if (item) { close(); item.action(); }
+      });
+    });
+    const sel = list.querySelector('[aria-selected="true"]');
+    if (sel) sel.scrollIntoView({ block: "nearest" });
+  }
+
+  function open() {
+    ensureUI();
+    filtered = ITEMS;
+    activeIdx = 0;
+    input.value = "";
+    render();
+    backdrop.classList.add("is-open");
+    setTimeout(() => input.focus(), 10);
+  }
+
+  function close() {
+    if (backdrop) backdrop.classList.remove("is-open");
+  }
+
+  document.querySelectorAll("[data-cmd-open]").forEach((el) => {
+    el.addEventListener("click", (e) => { e.stopPropagation(); open(); });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (backdrop && backdrop.classList.contains("is-open")) close();
+      else open();
+      return;
+    }
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.isContentEditable)) return;
+    if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key === "/") {
+      e.preventDefault();
+      open();
+    }
+  });
+
+  window.SiteCmd = { open, close };
+})();

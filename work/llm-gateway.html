@@ -28,7 +28,8 @@
 (function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var s=localStorage.getItem("season");if(s==="spring"||s==="summer"||s==="monsoon"||s==="autumn")document.documentElement.setAttribute("data-season",s);}catch(e){}})();
 </script>
 <script src="../assets/theme.js?v=4" defer></script>
-<script src="../assets/sound.js?v=1" defer></script>
+<script src="../assets/sound.js?v=3" defer></script>
+<script src="../assets/cmd.js?v=1" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -133,6 +134,12 @@ Express gateway ─────── PostgreSQL
         </g>
       </svg>
       <p class="diagram-caption">Fallback routes the same reservation—switching providers never double-reserves budget.</p>
+      <div class="sim-bar" data-sim="gateway">
+        <button class="sim-btn" type="button" data-trace='[{"node":"reserved","log":"t+0ms · SELECT ... FOR UPDATE key_id=7 -> hold max_cost=4800 uUSD (reserved)"},{"node":"committed","log":"t+190ms · Groq 429 rate-limit -> failover to Gemini under same hold_id (committed)"},{"node":"settled","log":"t+840ms · actual=1920 uUSD -> refund 2880 uUSD unused hold atomically (settled)"}]'>Simulate: Groq 429 &rarr; Gemini Failover</button>
+        <button class="sim-btn" type="button" data-trace='[{"node":"reserved","log":"t+0ms · hold max_cost=4800 uUSD with TTL=30s (reserved)"},{"node":"released","log":"t+410ms · client stream aborted -> 4800 uUSD returned cleanly (released)"}]'>Simulate: Client Abort &rarr; Release</button>
+        <button class="sim-reset" type="button">reset</button>
+      </div>
+      <div class="sim-trace" aria-live="polite">Select a scenario above to step through live state transitions.</div>
     </div>
   </section>
 

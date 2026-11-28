@@ -9,6 +9,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parent.parent
 SITE_ORIGIN = "https://anki.site"
 HOME_SECTION_HASHES = {"intro", "work", "oss", "elsewhere"}
+WORLD_PACK_COUNT = 8
 
 
 class DocInspector(HTMLParser):
@@ -71,6 +72,7 @@ def main() -> None:
 
     html_files = sorted([
         ROOT / "index.html",
+        ROOT / "now.html",
         ROOT / "worlds.html",
         ROOT / "404.html",
         *(ROOT / "work").glob("*.html"),
@@ -99,7 +101,7 @@ def main() -> None:
                 errors.append(f"{page.relative_to(ROOT)}: invalid JSON-LD ({exc})")
 
         rel_str = str(page.relative_to(ROOT))
-        if rel_str.startswith(("work/", "notes/")):
+        if rel_str.startswith(("work/", "notes/")) or rel_str == "now.html":
             missing_h2 = [idx for idx, hid in enumerate(inspector.h2_ids) if not hid]
             if missing_h2:
                 errors.append(f"{rel_str}: <h2> without id attribute at index {missing_h2}")
@@ -123,22 +125,24 @@ def main() -> None:
                         continue
                     errors.append(f"{rel_str}: broken fragment {kind}={ref!r} (no #{frag} in {target.name})")
 
-    # Validate worlds/*.json packs
-    for wp in sorted((ROOT / "worlds").glob("*.json")):
+    world_packs = sorted((ROOT / "worlds").glob("*.json"))
+    if len(world_packs) != WORLD_PACK_COUNT:
+        errors.append(f"Expected {WORLD_PACK_COUNT} world packs, found {len(world_packs)}")
+    for wp in world_packs:
         data = json.loads(wp.read_text(encoding="utf-8"))
-        for key in ("id", "label", "meta", "gravity", "cycle", "segments"):
+        for key in ("id", "label", "meta", "gravity", "terrain", "milestones", "cycle", "segments"):
             if key not in data:
                 errors.append(f"{wp.relative_to(ROOT)}: missing key {key!r}")
         for seg_id in data.get("cycle", []):
             if seg_id not in data.get("segments", {}):
                 errors.append(f"{wp.relative_to(ROOT)}: cycle references missing segment {seg_id!r}")
 
-    # Validate sitemap.xml
     sm_root = ET.fromstring((ROOT / "sitemap.xml").read_text(encoding="utf-8"))
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     sm_locs = {el.text.strip() for el in sm_root.findall("sm:url/sm:loc", ns) if el.text}
     expected_sm = {
         f"{SITE_ORIGIN}/",
+        f"{SITE_ORIGIN}/now.html",
         f"{SITE_ORIGIN}/worlds.html",
         *(f"{SITE_ORIGIN}/{p.relative_to(ROOT).as_posix()}" for p in sorted((ROOT / "work").glob("*.html"))),
         *(f"{SITE_ORIGIN}/{p.relative_to(ROOT).as_posix()}" for p in sorted((ROOT / "notes").glob("*.html"))),
@@ -151,7 +155,6 @@ def main() -> None:
             if not (ROOT / rel).exists():
                 errors.append(f"sitemap.xml: dangling loc {url}")
 
-    # Validate rss.xml
     rss_root = ET.fromstring((ROOT / "rss.xml").read_text(encoding="utf-8"))
     rss_links = {el.text.strip() for el in rss_root.findall("./channel/item/link") if el.text}
     expected_rss = {f"{SITE_ORIGIN}/{p.relative_to(ROOT).as_posix()}" for p in sorted((ROOT / "notes").glob("*.html"))}
@@ -165,7 +168,7 @@ def main() -> None:
 
     if errors:
         raise SystemExit("Site check failed:\n- " + "\n- ".join(errors))
-    print(f"Site check passed: {len(html_files)} pages, {len(sm_locs)} sitemap URLs, {len(rss_links)} RSS items.")
+    print(f"Site check passed: {len(html_files)} pages, {len(world_packs)} worlds, {len(sm_locs)} sitemap URLs, {len(rss_links)} RSS items.")
 
 
 if __name__ == "__main__":

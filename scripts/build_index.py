@@ -872,7 +872,8 @@ html_doc = f'''<!DOCTYPE html>
   }}catch(e){{}}
 }})();
 </script>
-<script src="assets/sound.js?v=1" defer></script>
+<script src="assets/sound.js?v=3" defer></script>
+<script src="assets/cmd.js?v=1" defer></script>
 <style>
   :root {{
     --serif: "Source Serif 4", ui-serif, Georgia, "Times New Roman", serif;
@@ -2250,7 +2251,7 @@ html_doc = f'''<!DOCTYPE html>
           <button class="copy-btn" id="copy-email" type="button" aria-label="Copy email address" title="Copy email address">copy</button>
         </li>
       </ul>
-      <p class="sec-notes">Playground — <a href="worlds.html">Infinite horizons (Himalayas, Coast, NYC, Moon) &rarr;</a></p>
+      <p class="sec-notes"><a href="now.html">Now &amp; stack</a> &middot; <a href="worlds.html">Infinite horizons playground &rarr;</a></p>
     </section>
   </div>
 </main>
@@ -2368,7 +2369,7 @@ html_doc = f'''<!DOCTYPE html>
   var keysBtn = document.getElementById("keys-toggle");
   var keysWhisper = document.getElementById("keys-whisper");
   var keysOpen = false;
-  var KEYS_TEXT = "\u2190/\u2192 ride \u00b7 Shift sprint \u00b7 Space bell \u00b7 S season \u00b7 M sound \u00b7 D theme \u00b7 W worlds \u00b7 1\u20134";
+  var KEYS_TEXT = "\u2190/\u2192 ride \u00b7 Shift sprint \u00b7 Space bell \u00b7 S season \u00b7 M sound \u00b7 D theme \u00b7 W worlds \u00b7 / jump \u00b7 1\u20134";
   function setKeysOpen(on){{
     keysOpen = !!on;
     if(keysBtn){{
@@ -3245,6 +3246,7 @@ html_doc = f'''<!DOCTYPE html>
   }}
 
   document.addEventListener("keydown", function(e){{
+    if(e.metaKey || e.ctrlKey || e.altKey) return;
     if(e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.isContentEditable)) return;
     shiftDown = !!e.shiftKey;
     if(e.key === "ArrowRight"){{
