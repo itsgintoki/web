@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infinite horizons — Ankit Sinha</title>
+<meta name="description" content="Procedural infinite horizons with biome physics and Web Audio synthesis — New Delhi, Himalayas, Konkan Coast, NYC, and the Moon.">
+<meta name="author" content="Ankit Sinha">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0d0c" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://anki.site/worlds.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Infinite horizons — Ankit Sinha">
+<meta property="og:description" content="Procedural infinite horizons with biome physics and Web Audio soundscapes.">
+<meta property="og:url" content="https://anki.site/worlds.html">
+<meta property="og:site_name" content="Ankit Sinha">
+<meta property="og:image" content="https://anki.site/og-card.png">
+<link rel="alternate" type="application/rss+xml" title="Ankit Sinha — Notes" href="https://anki.site/rss.xml">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='10'%20fill='%23c84b31'/%3E%3Ctext%20x='32'%20y='42'%20text-anchor='middle'%20font-family='Georgia,serif'%20font-size='26'%20fill='white'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css?v=4">
+<script>
+(function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var s=localStorage.getItem("season");if(s==="spring"||s==="summer"||s==="monsoon"||s==="autumn")document.documentElement.setAttribute("data-season",s);}catch(e){}})();
+</script>
+<script src="assets/theme.js?v=4" defer></script>
+<script src="assets/sound.js?v=2" defer></script>
+<style>
+  :root{
+    --illus-red:#c84b31;--illus-gold:#b6802c;--illus-amber:#c97c2f;
+    --illus-sage:#4e7c44;--illus-trunk:#7d6654;--illus-water:#537ea8;--illus-ink:#191918;
+    --sun-opacity:0.85;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --illus-red:#e06b50;--illus-gold:#ecc054;--illus-amber:#ea8861;
+      --illus-sage:#7eb56b;--illus-trunk:#9c7a62;--illus-water:#70a8df;--illus-ink:#ece9e1;
+    }
+  }
+  :root[data-theme="dark"]{
+    --illus-red:#e06b50;--illus-gold:#ecc054;--illus-amber:#ea8861;
+    --illus-sage:#7eb56b;--illus-trunk:#9c7a62;--illus-water:#70a8df;--illus-ink:#ece9e1;
+  }
+  :root[data-world="moon"]{
+    --bg:#0b0c10;--bg-soft:#12141b;--surface:#181b24;--surface-hover:#202430;
+    --text:#e6e8ef;--muted:#b2b6c6;--dim:#84899b;--line:rgba(230,232,239,0.14);--rule:rgba(230,232,239,0.24);
+    --accent:#e5a95e;--illus-red:#e5a95e;--illus-gold:#dcd4b8;--illus-amber:#9aa5c4;
+    --illus-sage:#8796b2;--illus-trunk:#7e869c;--illus-water:#7aa5e8;--illus-ink:#e6e8ef;
+    --sky-glow:rgba(122,165,232,0.11);--horizon-glow:rgba(230,232,239,0.05);
+  }
+  :root[data-world="himalayas"]:not([data-theme="dark"]){
+    --accent:#3b6f9c;--illus-water:#4b89c2;--illus-red:#c84b31;--illus-sage:#3f6e59;
+    --sky-glow:rgba(75,137,194,0.12);
+  }
+  :root[data-world="coast"]:not([data-theme="dark"]){
+    --accent:#2b7a78;--illus-water:#2b82a8;--illus-sage:#3e7c4f;
+    --sky-glow:rgba(43,130,168,0.11);
+  }
+  body{min-height:100svh;display:flex;flex-direction:column;position:relative;}
+  .page-shell{
+    position:relative;z-index:1;width:100%;max-width:44rem;
+    margin:0 auto;padding:24px 24px 10px;
+    display:flex;flex-direction:column;gap:14px;flex:1;justify-content:center;
+  }
+  .topbar{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+  }
+  .back{
+    color:var(--dim);font-family:var(--mono);font-size:11.5px;letter-spacing:.01em;
+    text-decoration-line:underline;text-decoration-color:transparent;text-underline-offset:.25em;
+    transition:color .16s ease,text-decoration-color .16s ease;
+  }
+  .back:hover{color:var(--text);text-decoration-color:var(--rule);}
+  .top-actions{display:flex;align-items:center;gap:4px;}
+  .sound-toggle,.theme-toggle{
+    width:34px;height:34px;display:grid;place-items:center;
+    border:1px solid transparent;border-radius:999px;background:transparent;
+    color:var(--dim);cursor:pointer;padding:0;
+    transition:color .16s ease,border-color .16s ease,background-color .16s ease;
+  }
+  .sound-toggle:hover,.theme-toggle:hover{
+    color:var(--text);border-color:var(--pill-border);background:var(--toggle-hover);
+  }
+  .sound-toggle .icon-sound-on{display:none;}
+  .sound-toggle .icon-sound-off{display:block;}
+  .sound-toggle.is-on{color:var(--accent);}
+  .sound-toggle.is-on .icon-sound-on{display:block;}
+  .sound-toggle.is-on .icon-sound-off{display:none;}
+  .theme-toggle .icon-sun{display:none;}
+  .theme-toggle .icon-moon{display:block;}
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]) .theme-toggle .icon-sun{display:block;}
+    :root:not([data-theme="light"]) .theme-toggle .icon-moon{display:none;}
+  }
+  :root[data-theme="dark"] .theme-toggle .icon-sun{display:block;}
+  :root[data-theme="dark"] .theme-toggle .icon-moon{display:none;}
+
+  .intro-block{padding:4px 0;}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    color:var(--accent);font-family:var(--mono);font-size:10.5px;
+    letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;
+  }
+  .eyebrow::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent);}
+  h1{
+    font-family:var(--display);font-weight:400;
+    font-size:clamp(1.75rem,1.6vw + 1.15rem,2.3rem);line-height:1.12;letter-spacing:-.025em;
+  }
+  .world-meta{
+    margin-top:8px;display:flex;flex-wrap:wrap;gap:6px 14px;
+    font-family:var(--mono);font-size:11px;color:var(--dim);
+  }
+  .world-pills{
+    margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;
+  }
+  .world-pill{
+    appearance:none;background:transparent;border:1px solid var(--pill-border);
+    border-radius:999px;padding:4px 11px;
+    font-family:var(--mono);font-size:11px;line-height:1.35;
+    color:var(--muted);cursor:pointer;
+    transition:color .16s ease,border-color .16s ease,background-color .16s ease;
+  }
+  .world-pill:hover,.world-pill:focus-visible{color:var(--text);background:var(--toggle-hover);}
+  .world-pill.is-active{
+    color:var(--text);border-color:var(--accent);background:var(--pill-bg);
+  }
+  .world-fact{
+    margin-top:10px;min-height:1.5em;
+    font-family:var(--mono);font-size:11px;line-height:1.45;color:var(--dim);
+  }
+
+  .horizon{
+    position:relative;z-index:1;width:100%;overflow:hidden;
+    user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:grab;
+  }
+  .horizon:active{cursor:grabbing;}
+  .horizon-bar{
+    width:100%;max-width:44rem;margin:0 auto;padding:0 24px 6px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+  }
+  .ride-controls{display:flex;align-items:center;gap:4px;min-width:0;}
+  .ride-btn{
+    appearance:none;background:transparent;border:1px solid transparent;border-radius:999px;
+    width:26px;height:22px;display:grid;place-items:center;padding:0;
+    color:var(--dim);font-family:var(--mono);font-size:12px;cursor:pointer;
+    transition:color .16s ease,border-color .16s ease,background-color .16s ease;
+  }
+  .ride-btn:hover,.ride-btn.active{color:var(--text);background:var(--toggle-hover);border-color:var(--pill-border);}
+  .cue-text{
+    font-family:var(--mono);font-size:10.5px;color:var(--dim);margin-left:6px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .hint-keys{
+    font-family:var(--mono);font-size:10.5px;color:var(--dim);white-space:nowrap;opacity:.7;
+  }
+  .horizon svg{
+    display:block;width:100%;
+    height:clamp(190px,max(31svh,18vw),400px);
+  }
+  .illus-red{stroke:var(--illus-red);transition:stroke .6s ease;}
+  .illus-gold{stroke:var(--illus-gold);transition:stroke .6s ease;}
+  .illus-amber{stroke:var(--illus-amber);transition:stroke .6s ease;}
+  .illus-sage{stroke:var(--illus-sage);transition:stroke .6s ease;}
+  .illus-trunk{stroke:var(--illus-trunk);transition:stroke .6s ease;}
+  .illus-water{stroke:var(--illus-water);transition:stroke .6s ease;}
+  .illus-ink{stroke:var(--illus-ink);transition:stroke .6s ease;}
+  .leaf-fill{fill:var(--illus-gold);fill-opacity:.22;}
+  .runner-head{fill:var(--bg);}
+  .water-ripple{
+    stroke:var(--illus-water);stroke-width:1;fill:none;
+    animation:ripple-expand 1.05s ease-out forwards;pointer-events:none;
+  }
+  @keyframes ripple-expand{0%{opacity:.85;rx:2;ry:.8;}100%{opacity:0;rx:30;ry:4.8;}}
+  @media(max-width:600px){
+    .page-shell{padding:20px 20px 8px;}
+    .horizon-bar{padding:0 20px 4px;}
+    .hint-keys{display:none;}
+    .horizon svg{height:clamp(165px,28svh,240px);}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{transition:none !important;animation:none !important;}
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<main class="page-shell" id="main">
+  <div class="topbar">
+    <a class="back" href="index.html"><span aria-hidden="true">&larr;</span> Ankit Sinha</a>
+    <div class="top-actions">
+      <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Toggle ambient sound" aria-pressed="false" title="Play biome soundscape (M)">
+        <svg class="icon-sound-off" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/>
+        </svg>
+        <svg class="icon-sound-on" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.8a9 9 0 0 1 0 12.4"/>
+        </svg>
+      </button>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Switch light / dark mode (D)">
+        <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+        </svg>
+        <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="intro-block">
+    <p class="eyebrow">Playground / Infinite horizons</p>
+    <h1 id="world-title">New Delhi</h1>
+    <div class="world-meta">
+      <span id="world-coords">28.6139° N · 77.2090° E · 216m</span>
+      <span id="world-physics">1.00g · tarmac</span>
+    </div>
+    <div class="world-pills" id="world-pills" role="tablist" aria-label="Choose landscape">
+      <button class="world-pill" type="button" data-world-btn="delhi" aria-pressed="false">Delhi</button>
+      <button class="world-pill is-active" type="button" data-world-btn="himalayas" aria-pressed="true">Himalayas</button>
+      <button class="world-pill" type="button" data-world-btn="coast" aria-pressed="false">Coast</button>
+      <button class="world-pill" type="button" data-world-btn="nyc" aria-pressed="false">NYC</button>
+      <button class="world-pill" type="button" data-world-btn="moon" aria-pressed="false">Moon</button>
+    </div>
+    <p class="world-fact" id="world-fact" aria-live="polite">Click any landmark, tap Space to hop, or toggle sound (M) for each biome synth.</p>
+  </div>
+</main>
+
+<div class="horizon" id="horizon">
+  <div class="horizon-bar">
+    <div class="ride-controls">
+      <button class="ride-btn" id="ride-prev" type="button" aria-label="Ride backward">&lsaquo;</button>
+      <button class="ride-btn" id="ride-next" type="button" aria-label="Ride forward">&rsaquo;</button>
+      <span class="cue-text" id="cue-text">drag / arrows · click landmarks</span>
+    </div>
+    <span class="hint-keys">&larr;/&rarr; ride · Shift sprint · Space hop · M audio</span>
+  </div>
+  <svg id="horizon-svg" viewBox="0 62 1440 214" preserveAspectRatio="xMidYMax slice" aria-label="Infinite procedural landscape">
+    <defs id="world-defs"></defs>
+    <g id="sky-layer" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+    <g id="world-track" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+    <g id="water-band" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path class="illus-water" stroke-width="1.2" opacity="0.6" d="M0 242 Q360 240 720 242 T1440 242"/>
+      <g id="water-track"></g>
+      <g id="water-ripples"></g>
+    </g>
+    <g id="runner" transform="translate(556 220)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g id="runner-tilt"></g>
+    </g>
+  </svg>
+</div>
+
+<script>
+(function(){
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  var TILE_W = 1440;
+  var BASE_X = 556, BASE_Y = 220;
+  var worldDefs = document.getElementById("world-defs");
+  var worldTrack = document.getElementById("world-track");
+  var waterTrack = document.getElementById("water-track");
+  var skyLayer = document.getElementById("sky-layer");
+  var ripples = document.getElementById("water-ripples");
+  var runner = document.getElementById("runner");
+  var runnerTilt = document.getElementById("runner-tilt");
+  var svg = document.getElementById("horizon-svg");
+  var horizon = document.getElementById("horizon");
+  var cueEl = document.getElementById("cue-text");
+  var factEl = document.getElementById("world-fact");
+  var titleEl = document.getElementById("world-title");
+  var coordsEl = document.getElementById("world-coords");
+  var physicsEl = document.getElementById("world-physics");
+  var pills = document.querySelectorAll("[data-world-btn]");
+
+  var cache = new Map();
+  var pack = null;
+  var posChunks = [], negChunks = [];
+  var posCursor = 0, negCursor = 0, nextIdx = 0;
+  var activeEls = new Map();
+  var worldX = 0, waterX = 0, vel = 0, wheelAngle = 0, crankAngle = 0.7;
+  var jumpOffset = 0, jumpVel = 0, lastTime = null, rafId = null;
+  var leftDown = false, rightDown = false, shiftDown = false, btnDir = 0, inputDir = 0;
+  var dragging = false, dragMoved = false, dragStartX = 0, lastPX = 0, lastPT = 0, dragVel = 0, suppressClick = false;
+  var wheelBack = null, wheelFront = null, legFront = null, legBack = null;
+
+  function wrapMod(v, m){ return ((v % m) + m) % m; }
+
+  function renderVehicle(type){
+    if(type === "rover"){
+      runnerTilt.innerHTML =
+        '<g id="wheel-back" transform="translate(-10 -5)"><circle class="illus-gold" cx="0" cy="0" r="5" stroke-width="1.35"/><path class="illus-amber" stroke-width="1" d="M-4 0h8M0-4v8"/></g>' +
+        '<g id="wheel-front" transform="translate(10 -5)"><circle class="illus-gold" cx="0" cy="0" r="5" stroke-width="1.35"/><path class="illus-amber" stroke-width="1" d="M-4 0h8M0-4v8"/></g>' +
+        '<path class="illus-ink" stroke-width="1.3" d="M-10-5l4-5h12l4 5"/>' +
+        '<path class="illus-red" fill="var(--bg)" stroke-width="1.4" d="M-11-10h22v-6h-22Z"/>' +
+        '<path class="illus-water" stroke-width="1.2" d="M4-16v-8l5-4"/>';
+      wheelBack = document.getElementById("wheel-back");
+      wheelFront = document.getElementById("wheel-front");
+      legFront = null; legBack = null;
+    }else{
+      runnerTilt.innerHTML =
+        '<g id="wheel-back" transform="translate(-7 -6)"><circle class="illus-ink" cx="0" cy="0" r="6" stroke-width="1.3"/><path class="illus-ink" stroke-width="0.7" opacity="0.55" d="M-5.4 0h10.8M0-5.4v10.8"/></g>' +
+        '<g id="wheel-front" transform="translate(9 -6)"><circle class="illus-ink" cx="0" cy="0" r="6" stroke-width="1.3"/><path class="illus-ink" stroke-width="0.7" opacity="0.55" d="M-5.4 0h10.8M0-5.4v10.8"/></g>' +
+        '<path class="illus-red" stroke-width="1.4" d="M-7-6 0-6 5-15-4-15ZM-7-6-4-15M5-15 9-6M5-15 6-19 9-19"/>' +
+        '<path id="leg-back" class="illus-ink" stroke-width="1.2" opacity="0.65" d="M0-14 3-11 2-6"/>' +
+        '<path class="illus-ink" stroke-width="1.4" d="M-3-16 0-14 2-20 8-19"/><circle class="runner-head illus-ink" cx="2" cy="-24" r="3" stroke-width="1.3"/>' +
+        '<path class="illus-red" stroke-width="1.3" d="M2-23q-4-3-7-2"/>' +
+        '<path id="leg-front" class="illus-ink" stroke-width="1.35" d="M0-14-1-10 1-6"/>';
+      wheelBack = document.getElementById("wheel-back");
+      wheelFront = document.getElementById("wheel-front");
+      legFront = document.getElementById("leg-front");
+      legBack = document.getElementById("leg-back");
+    }
+  }
+
+  function renderSky(mode){
+    if(mode === "lunar"){
+      var stars = "";
+      for(var i = 0; i < 28; i++){
+        var sx = 45 + (i * 51) % 1360;
+        var sy = 70 + (i * 29) % 78;
+        stars += '<circle fill="var(--illus-ink)" opacity="' + (0.35 + (i % 4) * 0.16).toFixed(2) + '" cx="' + sx + '" cy="' + sy + '" r="' + (i % 3 === 0 ? "1.2" : "0.75") + '"/>';
+      }
+      skyLayer.innerHTML = stars +
+        '<g class="sky-earth"><circle class="illus-water" cx="235" cy="104" r="17" stroke-width="1.4"/><path class="illus-sage" stroke-width="1.2" d="M226 98q7-4 13 2t-3 10q-6 2-11-3Z"/><path class="illus-ink" opacity="0.55" stroke-width="0.9" d="M231 93q9 2 14 8"/></g>';
+    }else{
+      var lines = '<g class="sun-g"><circle class="illus-gold" cx="235" cy="104" r="13.5" stroke-width="1.4"/><circle class="illus-gold" cx="235" cy="104" r="24" stroke-width="0.85" stroke-dasharray="3 7" opacity="0.45"/></g>' +
+        '<path class="illus-ink" opacity="0.55" stroke-width="1.15" d="M980 96q3-3 6 0 3-3 6 0M1050 112q2.5-2.5 5 0 2.5-2.5 5 0"/>';
+      skyLayer.innerHTML = lines;
+    }
+  }
+
+  function resetWorldTrack(newPack){
+    pack = newPack;
+    worldDefs.innerHTML = "";
+    worldTrack.innerHTML = "";
+    waterTrack.innerHTML = pack.boats || "";
+    activeEls.clear();
+    posChunks = []; negChunks = [];
+    posCursor = 0; negCursor = 0; nextIdx = 0;
+    worldX = 0; waterX = 0; vel = 0; jumpOffset = 0; jumpVel = 0;
+
+    Object.keys(pack.segments).forEach(function(id){
+      var g = document.createElementNS(SVG_NS, "g");
+      g.setAttribute("id", "wseg-" + id);
+      g.innerHTML = pack.segments[id].svg;
+      worldDefs.appendChild(g);
+    });
+
+    document.documentElement.setAttribute("data-world", pack.id);
+    titleEl.textContent = pack.label;
+    coordsEl.textContent = pack.meta;
+    physicsEl.textContent = pack.physics;
+    factEl.textContent = "Click any landmark, tap Space to hop, or toggle sound (M) for " + pack.label + " synth.";
+    cueEl.textContent = "drag / arrows · click landmarks";
+    renderSky(pack.skyMode);
+    renderVehicle(pack.vehicle);
+    renderChunks();
+    worldTrack.setAttribute("transform", "translate(0 0)");
+    waterTrack.setAttribute("transform", "translate(0 0)");
+    runner.setAttribute("transform", "translate(" + BASE_X + " " + BASE_Y + ")");
+    runnerTilt.setAttribute("transform", "");
+    if(window.SiteSound && window.SiteSound.setBiome){
+      window.SiteSound.setBiome(pack.biomeSound);
+    }
+  }
+
+  function chunkMeta(stepIdx){
+    var cyc = pack.cycle;
+    var n = cyc.length;
+    var segId = cyc[((stepIdx % n) + n) % n];
+    return { id: segId, w: pack.segments[segId].w };
+  }
+  function ensureRightTo(tx){
+    while(posCursor < tx){
+      var step = posChunks.length;
+      var m = chunkMeta(step);
+      posChunks.push({ idx: nextIdx++, id: m.id, x0: posCursor, x1: posCursor + m.w });
+      posCursor += m.w;
+    }
+  }
+  function ensureLeftTo(tx){
+    while(negCursor > tx){
+      var step = -(negChunks.length + 1);
+      var m = chunkMeta(step);
+      negChunks.push({ idx: nextIdx++, id: m.id, x0: negCursor - m.w, x1: negCursor });
+      negCursor -= m.w;
+    }
+  }
+  function renderChunks(){
+    if(!pack) return;
+    var minV = worldX - 360, maxV = worldX + 1800;
+    ensureRightTo(maxV); ensureLeftTo(minV);
+    var needed = new Set(), toAdd = [];
+    for(var ni = 0; ni < negChunks.length; ni++){
+      var nc = negChunks[ni];
+      if(nc.x1 < minV) break;
+      if(nc.x0 <= maxV){ needed.add(nc.idx); if(!activeEls.has(nc.idx)) toAdd.push(nc); }
+    }
+    for(var pi = 0; pi < posChunks.length; pi++){
+      var pc = posChunks[pi];
+      if(pc.x0 > maxV) break;
+      if(pc.x1 >= minV){ needed.add(pc.idx); if(!activeEls.has(pc.idx)) toAdd.push(pc); }
+    }
+    activeEls.forEach(function(el, idx){
+      if(!needed.has(idx)){ if(el.parentNode) el.parentNode.removeChild(el); activeEls.delete(idx); }
+    });
+    for(var k = 0; k < toAdd.length; k++){
+      var ch = toAdd[k];
+      var u = document.createElementNS(SVG_NS, "use");
+      u.setAttribute("href", "#wseg-" + ch.id);
+      u.setAttribute("x", String(ch.x0));
+      worldTrack.appendChild(u);
+      activeEls.set(ch.idx, u);
+    }
+  }
+  function chunkAt(wx){
+    if(wx >= 0){
+      ensureRightTo(wx + 1);
+      var lo = 0, hi = posChunks.length - 1;
+      while(lo <= hi){
+        var mid = (lo + hi) >> 1, c = posChunks[mid];
+        if(wx < c.x0) hi = mid - 1; else if(wx >= c.x1) lo = mid + 1; else return c;
+      }
+    }else{
+      ensureLeftTo(wx);
+      var lo = 0, hi = negChunks.length - 1;
+      while(lo <= hi){
+        var mid = (lo + hi) >> 1, c = negChunks[mid];
+        if(wx >= c.x1) hi = mid - 1; else if(wx < c.x0) lo = mid + 1; else return c;
+      }
+    }
+    return null;
+  }
+  function monumentAt(wx){
+    var c = chunkAt(wx); if(!c) return null;
+    var s = pack.segments[c.id]; if(!s || !s.name) return null;
+    var lx = wx - c.x0;
+    return (lx >= s.a && lx <= s.b) ? s : null;
+  }
+  function legPath(a){
+    var fx = -0.5 + 2.4 * Math.cos(a), fy = -7 + 2.4 * Math.sin(a);
+    var dx = fx, dy = fy + 14, d = Math.min(8.8, Math.max(1.0, Math.hypot(dx, dy))), L = 4.6;
+    var h = Math.sqrt(Math.max(0, L * L - d * d * 0.25));
+    var mx = dx * 0.5, my = -14 + dy * 0.5;
+    return "M0-14L" + (mx + (dy / d) * h).toFixed(1) + " " + (my - (dx / d) * h).toFixed(1) + "L" + fx.toFixed(1) + " " + fy.toFixed(1);
+  }
+  function advance(dx){
+    if(!dx || !pack) return;
+    worldX += dx;
+    waterX = wrapMod(waterX + dx * 0.55, TILE_W);
+    wheelAngle = wrapMod(wheelAngle + (dx / 8) * (180 / Math.PI), 360);
+    crankAngle = wrapMod(crankAngle + dx * 0.14, Math.PI * 2);
+    renderChunks();
+    worldTrack.setAttribute("transform", "translate(" + (-worldX).toFixed(2) + " 0)");
+    waterTrack.setAttribute("transform", "translate(" + (-waterX).toFixed(2) + " 0)");
+    if(wheelBack) wheelBack.setAttribute("transform", "translate(" + (pack.vehicle === "rover" ? "-10 -5" : "-7 -6") + ") rotate(" + wheelAngle.toFixed(1) + ")");
+    if(wheelFront) wheelFront.setAttribute("transform", "translate(" + (pack.vehicle === "rover" ? "10 -5" : "9 -6") + ") rotate(" + wheelAngle.toFixed(1) + ")");
+    if(legFront) legFront.setAttribute("d", legPath(crankAngle));
+    if(legBack) legBack.setAttribute("d", legPath(crankAngle + Math.PI));
+    var mon = monumentAt(BASE_X + worldX);
+    if(mon) cueEl.textContent = mon.name;
+  }
+  function ensureLoop(){ if(rafId === null){ lastTime = null; rafId = requestAnimationFrame(tick); } }
+  function frame(dt){
+    if(!pack) return;
+    if(!dragging){
+      if(inputDir !== 0){
+        var tv = inputDir * (shiftDown ? pack.cruise * 1.45 : pack.cruise);
+        vel += (tv - vel) * Math.min(1, 10 * dt);
+        if(vel !== 0) advance(vel * dt);
+      }else if(vel !== 0){
+        vel *= Math.exp(-pack.drag * dt);
+        if(Math.abs(vel) < 1.2) vel = 0;
+        if(vel !== 0) advance(vel * dt);
+      }
+    }
+    if(window.SiteSound) window.SiteSound.setSpeed(Math.min(1, Math.abs(vel) / 325));
+    if(jumpOffset < 0 || jumpVel !== 0){
+      jumpOffset += jumpVel * dt;
+      jumpVel += pack.gravity * dt;
+      if(jumpOffset >= 0 && jumpVel > 0){ jumpOffset = 0; jumpVel = 0; }
+    }
+    runner.setAttribute("transform", "translate(" + BASE_X + " " + (BASE_Y + jumpOffset).toFixed(2) + ")");
+  }
+  function tick(now){
+    rafId = null;
+    if(lastTime === null) lastTime = now;
+    var dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    frame(dt);
+    if(inputDir !== 0 || vel !== 0 || dragging || jumpOffset < 0 || jumpVel !== 0){
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+  function hop(){
+    if(!pack) return;
+    if(jumpOffset >= -1 && jumpVel === 0){
+      jumpVel = pack.jumpVel;
+      if(window.SiteSound) window.SiteSound.playBell();
+      ensureLoop();
+    }
+  }
+  function spawnRipple(x, y){
+    var el = document.createElementNS(SVG_NS, "ellipse");
+    el.setAttribute("cx", x.toFixed(1)); el.setAttribute("cy", y.toFixed(1));
+    el.setAttribute("rx", "2"); el.setAttribute("ry", "0.8");
+    el.setAttribute("class", "water-ripple");
+    ripples.appendChild(el);
+    if(window.SiteSound) window.SiteSound.playRipple();
+    setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 1100);
+  }
+  function svgCoords(e){
+    var r = svg.getBoundingClientRect(); if(!r.width || !r.height) return null;
+    var sc = Math.max(r.width / 1440, r.height / 214);
+    var ox = (r.width - 1440 * sc) / 2, oy = r.height - 214 * sc;
+    return { sx: (e.clientX - r.left - ox) / sc, sy: 62 + (e.clientY - r.top - oy) / sc };
+  }
+  horizon.addEventListener("pointerdown", function(e){
+    if(e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+    dragging = true; dragMoved = false; dragStartX = e.clientX; lastPX = e.clientX; lastPT = performance.now(); dragVel = 0; vel = 0;
+    try{ horizon.setPointerCapture(e.pointerId); }catch(_){}
+    ensureLoop();
+  });
+  horizon.addEventListener("pointermove", function(e){
+    if(!dragging){
+      if(e.pointerType === "mouse" && pack){
+        var pt = svgCoords(e);
+        if(pt && pt.sy >= 242) cueEl.textContent = pack.waterLabel;
+        else if(pt && pt.sx >= 195 && pt.sx <= 275 && pt.sy <= 135) cueEl.textContent = pack.skyCue;
+        else if(pt){ var m = monumentAt(pt.sx + worldX); if(m) cueEl.textContent = m.name; }
+      }
+      return;
+    }
+    var now = performance.now();
+    if(!dragMoved && Math.abs(e.clientX - dragStartX) > 5){ dragMoved = true; suppressClick = true; }
+    if(dragMoved){
+      var dx = -(e.clientX - lastPX);
+      advance(dx);
+      dragVel = (dx / Math.max(8, now - lastPT)) * 1000;
+      lastPX = e.clientX; lastPT = now;
+    }
+  });
+  function endDrag(e){
+    if(!dragging) return;
+    dragging = false;
+    try{ horizon.releasePointerCapture(e.pointerId); }catch(_){}
+    if(dragMoved){
+      if(performance.now() - lastPT < 90) vel = Math.max(-340, Math.min(340, dragVel));
+      ensureLoop(); setTimeout(function(){ suppressClick = false; }, 0);
+    }
+  }
+  horizon.addEventListener("pointerup", endDrag);
+  horizon.addEventListener("pointercancel", endDrag);
+  horizon.addEventListener("click", function(e){
+    if(suppressClick){ suppressClick = false; return; }
+    var pt = svgCoords(e); if(!pt || !pack){ hop(); return; }
+    if(pt.sy >= 242){
+      spawnRipple(pt.sx, Math.min(273, Math.max(248, pt.sy)));
+      factEl.textContent = pack.waterFact;
+    }else if(pt.sx >= 195 && pt.sx <= 275 && pt.sy <= 135){
+      cueEl.textContent = pack.skyCue;
+      factEl.textContent = pack.skyCue;
+    }else{
+      var m = Math.abs(pt.sx - BASE_X) > 26 ? monumentAt(pt.sx + worldX) : null;
+      if(m){ cueEl.textContent = m.name; factEl.textContent = m.fact; if(window.SiteSound) window.SiteSound.playSpokeTick(); }
+      else hop();
+    }
+  });
+  function syncInputDir(){
+    var kd = (rightDown ? 1 : 0) - (leftDown ? 1 : 0);
+    inputDir = kd !== 0 ? kd : btnDir;
+    if(inputDir !== 0) ensureLoop();
+  }
+  function bindBtn(el, dir){
+    el.addEventListener("pointerdown", function(e){ e.stopPropagation(); e.preventDefault(); btnDir = dir; el.classList.add("active"); syncInputDir(); });
+    function stop(e){ e.stopPropagation(); if(btnDir === dir) btnDir = 0; el.classList.remove("active"); syncInputDir(); }
+    el.addEventListener("pointerup", stop); el.addEventListener("pointercancel", stop); el.addEventListener("pointerleave", stop);
+  }
+  bindBtn(document.getElementById("ride-prev"), -1);
+  bindBtn(document.getElementById("ride-next"), 1);
+
+  document.addEventListener("keydown", function(e){
+    if(e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.isContentEditable)) return;
+    shiftDown = !!e.shiftKey;
+    if(e.key === "ArrowRight"){ e.preventDefault(); rightDown = true; syncInputDir(); }
+    else if(e.key === "ArrowLeft"){ e.preventDefault(); leftDown = true; syncInputDir(); }
+    else if(e.code === "Space" && e.target.tagName !== "BUTTON" && e.target.tagName !== "A"){ e.preventDefault(); hop(); }
+    else if(e.key >= "1" && e.key <= "5"){
+      var ids = ["delhi", "himalayas", "coast", "nyc", "moon"];
+      loadWorld(ids[parseInt(e.key, 10) - 1]);
+    }
+  });
+  document.addEventListener("keyup", function(e){
+    shiftDown = !!e.shiftKey;
+    if(e.key === "ArrowRight"){ rightDown = false; syncInputDir(); }
+    else if(e.key === "ArrowLeft"){ leftDown = false; syncInputDir(); }
+  });
+
+  function loadWorld(id){
+    pills.forEach(function(p){
+      var on = p.getAttribute("data-world-btn") === id;
+      p.classList.toggle("is-active", on);
+      p.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if(location.hash !== "#" + id){
+      try{ history.replaceState(null, "", "#" + id); }catch(_){}
+    }
+    if(cache.has(id)){ resetWorldTrack(cache.get(id)); return; }
+    fetch("worlds/" + id + ".json").then(function(r){
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function(data){
+      cache.set(id, data);
+      resetWorldTrack(data);
+    }).catch(function(){
+      factEl.textContent = "Could not load landscape pack.";
+    });
+  }
+
+  pills.forEach(function(p){
+    p.addEventListener("click", function(){ loadWorld(p.getAttribute("data-world-btn")); });
+  });
+
+  var initial = (location.hash || "").replace("#", "");
+  if(["delhi", "himalayas", "coast", "nyc", "moon"].indexOf(initial) === -1) initial = "himalayas";
+  loadWorld(initial);
+})();
+</script>
+</body>
+</html>

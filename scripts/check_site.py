@@ -1,4 +1,4 @@
-"""Verify index generator parity, local links/fragments, JSON-LD, sitemap.xml, and rss.xml."""
+"""Verify generator parity (index & worlds), local links/fragments, JSON-LD, sitemap.xml, and rss.xml."""
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -67,9 +67,11 @@ def resolve_local(ref: str, page: Path) -> tuple[Path, str] | None:
 
 def main() -> None:
     subprocess.run([sys.executable, str(ROOT / "scripts/build_index.py"), "--check"], check=True)
+    subprocess.run([sys.executable, str(ROOT / "scripts/build_worlds.py"), "--check"], check=True)
 
     html_files = sorted([
         ROOT / "index.html",
+        ROOT / "worlds.html",
         ROOT / "404.html",
         *(ROOT / "work").glob("*.html"),
         *(ROOT / "notes").glob("*.html"),
@@ -121,12 +123,23 @@ def main() -> None:
                         continue
                     errors.append(f"{rel_str}: broken fragment {kind}={ref!r} (no #{frag} in {target.name})")
 
+    # Validate worlds/*.json packs
+    for wp in sorted((ROOT / "worlds").glob("*.json")):
+        data = json.loads(wp.read_text(encoding="utf-8"))
+        for key in ("id", "label", "meta", "gravity", "cycle", "segments"):
+            if key not in data:
+                errors.append(f"{wp.relative_to(ROOT)}: missing key {key!r}")
+        for seg_id in data.get("cycle", []):
+            if seg_id not in data.get("segments", {}):
+                errors.append(f"{wp.relative_to(ROOT)}: cycle references missing segment {seg_id!r}")
+
     # Validate sitemap.xml
     sm_root = ET.fromstring((ROOT / "sitemap.xml").read_text(encoding="utf-8"))
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     sm_locs = {el.text.strip() for el in sm_root.findall("sm:url/sm:loc", ns) if el.text}
     expected_sm = {
         f"{SITE_ORIGIN}/",
+        f"{SITE_ORIGIN}/worlds.html",
         *(f"{SITE_ORIGIN}/{p.relative_to(ROOT).as_posix()}" for p in sorted((ROOT / "work").glob("*.html"))),
         *(f"{SITE_ORIGIN}/{p.relative_to(ROOT).as_posix()}" for p in sorted((ROOT / "notes").glob("*.html"))),
     }

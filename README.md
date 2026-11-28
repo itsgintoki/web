@@ -6,8 +6,11 @@ Static portfolio at [anki.site](https://anki.site/).
 
 ```text
 index.html                              generated home: 4 sections, infinite Delhi skyline, seasonal audio
-scripts/build_index.py                  procedural SVG skyline + home HTML generator (supports --check)
-scripts/check_site.py                   CI verifier: generator parity, links, anchors, JSON-LD, RSS, sitemap
+worlds.html                             lazy-loaded infinite-horizon playground (Delhi, Himalayas, Coast, NYC, Moon)
+worlds/*.json                           procedural SVG world packs & biome physics (lazy-fetched on demand)
+scripts/build_index.py                  procedural Delhi SVG skyline + home HTML generator (supports --check)
+scripts/build_worlds.py                 procedural world-pack & worlds.html generator (supports --check)
+scripts/check_site.py                   CI verifier: generator parity, links, anchors, JSON-LD, worlds, RSS, sitemap
 scripts/update_activity.py              GitHub activity snapshot generator (run by GitHub Actions)
 activity.json                           GitHub contribution snapshot fetched on Section 03 (Open source)
 work/
@@ -24,7 +27,7 @@ notes/
 assets/
 ├── base.css                            design tokens, theme/season palettes, skip link, toggles
 ├── theme.js                            shared theme toggle & interactive diagram bindings
-└── sound.js                            procedural Web Audio seasonal soundscapes & horizon acoustic cues
+└── sound.js                            procedural Web Audio seasonal & biome soundscapes
 rss.xml / sitemap.xml                   syndication feed & search sitemap
 resume.pdf / og-card.png                resume PDF & social share card
 404.html                                custom Not Found page with sound/theme toggles
@@ -32,7 +35,7 @@ resume.pdf / og-card.png                resume PDF & social share card
 
 ## Local preview
 
-Serve the repository root over HTTP so `activity.json` can be fetched:
+Serve the repository root over HTTP so `activity.json` and `worlds/*.json` can be fetched:
 
 ```sh
 python3 -m http.server 8000
@@ -41,10 +44,9 @@ python3 -m http.server 8000
 
 ## Regenerating & verifying
 
-Edit `scripts/build_index.py` (landmarks, CSS, interactive horizon scripts, or home copy), rebuild `index.html`, and verify everything before pushing:
-
 ```sh
 python3 scripts/build_index.py
+python3 scripts/build_worlds.py
 python3 scripts/check_site.py
 ```
 

@@ -1187,6 +1187,7 @@ html_doc = f'''<!DOCTYPE html>
     gap: 4px;
   }}
 
+  .worlds-link,
   .theme-toggle,
   .sound-toggle,
   .keys-toggle {{
@@ -1201,6 +1202,7 @@ html_doc = f'''<!DOCTYPE html>
     opacity: 0.88;
     cursor: pointer;
     padding: 0;
+    text-decoration: none;
     transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
   }}
   .keys-toggle {{
@@ -1208,6 +1210,7 @@ html_doc = f'''<!DOCTYPE html>
     font-size: 12px;
     line-height: 1;
   }}
+  .worlds-link:hover,
   .theme-toggle:hover,
   .sound-toggle:hover,
   .keys-toggle:hover,
@@ -1217,6 +1220,7 @@ html_doc = f'''<!DOCTYPE html>
     border-color: var(--badge-border);
     opacity: 1;
   }}
+  .worlds-link:focus-visible,
   .theme-toggle:focus-visible,
   .sound-toggle:focus-visible,
   .keys-toggle:focus-visible {{
@@ -2025,6 +2029,12 @@ html_doc = f'''<!DOCTYPE html>
 <a class="skip-link" href="#main">Skip to content</a>
 
 <div class="top-controls">
+  <a class="worlds-link" href="worlds.html" aria-label="Infinite horizons playground" title="Other horizons — Himalayas, Coast, NYC, Moon (W)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m3 18 6-9 5 6 3-4 4 7H3Z"/>
+      <circle cx="17" cy="6" r="2"/>
+    </svg>
+  </a>
   <button class="keys-toggle" id="keys-toggle" type="button" aria-label="Keyboard shortcuts" aria-pressed="false" title="Keyboard shortcuts (?)">?</button>
   <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Toggle ambient sound" aria-pressed="false" title="Toggle seasonal soundscape (M)">
     <svg class="icon-sound-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2221,6 +2231,7 @@ html_doc = f'''<!DOCTYPE html>
           <button class="copy-btn" id="copy-email" type="button" aria-label="Copy email address" title="Copy email address">copy</button>
         </li>
       </ul>
+      <p class="sec-notes">Playground — <a href="worlds.html">Infinite horizons (Himalayas, Coast, NYC, Moon) &rarr;</a></p>
     </section>
   </div>
 </main>
@@ -2338,7 +2349,7 @@ html_doc = f'''<!DOCTYPE html>
   var keysBtn = document.getElementById("keys-toggle");
   var keysWhisper = document.getElementById("keys-whisper");
   var keysOpen = false;
-  var KEYS_TEXT = "\u2190/\u2192 ride \u00b7 Shift sprint \u00b7 Space bell \u00b7 S season \u00b7 M sound \u00b7 D theme \u00b7 1\u20134";
+  var KEYS_TEXT = "\u2190/\u2192 ride \u00b7 Shift sprint \u00b7 Space bell \u00b7 S season \u00b7 M sound \u00b7 D theme \u00b7 W worlds \u00b7 1\u20134";
   function setKeysOpen(on){{
     keysOpen = !!on;
     if(keysBtn){{
@@ -2954,7 +2965,7 @@ html_doc = f'''<!DOCTYPE html>
     if(jumpOffset < 0 || jumpVel !== 0){{
       jumpOffset += jumpVel * dt;
       jumpVel += 760 * dt;
-      if(jumpOffset >= 0){{
+      if(jumpOffset >= 0 && jumpVel > 0){{
         jumpOffset = 0;
         jumpVel = 0;
       }}
@@ -3232,6 +3243,8 @@ html_doc = f'''<!DOCTYPE html>
       toggleTheme();
     }}else if(e.key === "s" || e.key === "S"){{
       nextSeason();
+    }}else if(e.key === "w" || e.key === "W"){{
+      window.location.href = "worlds.html";
     }}else if(e.key === "?"){{
       setKeysOpen(!keysOpen);
     }}else if(e.key === "Escape" && keysOpen){{

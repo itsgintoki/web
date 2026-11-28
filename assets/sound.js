@@ -11,6 +11,11 @@
       padGain: 0.022,
       chimeMin: 2400,
       chimeMax: 4600,
+      delayTime: 0.38,
+      delayFeedback: 0.28,
+      chimeDecay: 2.8,
+      oscType: "triangle",
+      surfGain: 0,
     },
     summer: {
       pad: [130.81, 196.00],
@@ -22,6 +27,11 @@
       padGain: 0.024,
       chimeMin: 2900,
       chimeMax: 5400,
+      delayTime: 0.38,
+      delayFeedback: 0.28,
+      chimeDecay: 2.8,
+      oscType: "triangle",
+      surfGain: 0,
     },
     monsoon: {
       pad: [110.00, 164.81],
@@ -33,6 +43,11 @@
       padGain: 0.020,
       chimeMin: 2100,
       chimeMax: 4200,
+      delayTime: 0.42,
+      delayFeedback: 0.30,
+      chimeDecay: 2.9,
+      oscType: "triangle",
+      surfGain: 0,
     },
     autumn: {
       pad: [174.61, 261.63],
@@ -44,11 +59,85 @@
       padGain: 0.022,
       chimeMin: 2700,
       chimeMax: 5000,
+      delayTime: 0.38,
+      delayFeedback: 0.28,
+      chimeDecay: 2.8,
+      oscType: "triangle",
+      surfGain: 0,
+    },
+  };
+
+  const BIOME_AUDIO = {
+    delhi: SEASON_AUDIO.spring,
+    himalayas: {
+      pad: [110.00, 164.81],
+      notes: [220.00, 261.63, 293.66, 329.63, 392.00, 440.00, 523.25],
+      filterType: "bandpass",
+      cutoff: 620,
+      q: 0.9,
+      airGain: 0.048,
+      padGain: 0.024,
+      chimeMin: 2100,
+      chimeMax: 4200,
+      delayTime: 0.48,
+      delayFeedback: 0.36,
+      chimeDecay: 3.6,
+      oscType: "sine",
+      surfGain: 0.012,
+    },
+    coast: {
+      pad: [87.31, 130.81],
+      notes: [261.63, 293.66, 349.23, 392.00, 440.00, 523.25, 587.33],
+      filterType: "lowpass",
+      cutoff: 440,
+      q: 0.45,
+      airGain: 0.056,
+      padGain: 0.022,
+      chimeMin: 1800,
+      chimeMax: 3500,
+      delayTime: 0.34,
+      delayFeedback: 0.26,
+      chimeDecay: 2.0,
+      oscType: "triangle",
+      surfGain: 0.036,
+    },
+    nyc: {
+      pad: [130.81, 196.00],
+      notes: [261.63, 293.66, 329.63, 392.00, 493.88, 587.33],
+      filterType: "lowpass",
+      cutoff: 290,
+      q: 0.7,
+      airGain: 0.026,
+      padGain: 0.026,
+      chimeMin: 2200,
+      chimeMax: 4200,
+      delayTime: 0.32,
+      delayFeedback: 0.28,
+      chimeDecay: 2.5,
+      oscType: "triangle",
+      surfGain: 0,
+    },
+    moon: {
+      pad: [73.42, 110.00],
+      notes: [293.66, 440.00, 587.33, 659.25, 739.99, 880.00],
+      filterType: "lowpass",
+      cutoff: 190,
+      q: 0.4,
+      airGain: 0.004,
+      padGain: 0.028,
+      chimeMin: 2500,
+      chimeMax: 5000,
+      delayTime: 0.62,
+      delayFeedback: 0.44,
+      chimeDecay: 4.1,
+      oscType: "sine",
+      surfGain: 0,
     },
   };
 
   let currentSeason = document.documentElement.getAttribute("data-season");
   if (!SEASONS.includes(currentSeason)) currentSeason = "spring";
+  let currentBiome = null;
 
   let soundOn = false;
   try {
@@ -59,11 +148,13 @@
   let masterGain = null;
   let airFilter = null;
   let airGain = null;
+  let surfLfoGain = null;
   let padOscA = null;
   let padOscB = null;
   let padGain = null;
   let noiseBuffer = null;
   let chimeDelay = null;
+  let delayFeedback = null;
   let chimeTimer = null;
   let introChimeTimer = null;
   let suspendTimer = null;
@@ -71,6 +162,11 @@
   let lastSpeedNorm = 0;
 
   const btn = document.getElementById("sound-toggle");
+
+  function activeProfile() {
+    if (currentBiome && BIOME_AUDIO[currentBiome]) return BIOME_AUDIO[currentBiome];
+    return SEASON_AUDIO[currentSeason] || SEASON_AUDIO.spring;
+  }
 
   function makePinkNoise(ctx) {
     const len = ctx.sampleRate * 3;
@@ -112,7 +208,7 @@
     const delayFilter = audioCtx.createBiquadFilter();
     delayFilter.type = "lowpass";
     delayFilter.frequency.value = 920;
-    const delayFeedback = audioCtx.createGain();
+    delayFeedback = audioCtx.createGain();
     delayFeedback.gain.value = 0.28;
     const delayWet = audioCtx.createGain();
     delayWet.gain.value = 0.36;
@@ -133,6 +229,14 @@
     airGain.connect(masterGain);
     noiseSrc.start();
 
+    const surfLfo = audioCtx.createOscillator();
+    surfLfo.frequency.value = 0.11;
+    surfLfoGain = audioCtx.createGain();
+    surfLfoGain.gain.value = 0;
+    surfLfo.connect(surfLfoGain);
+    surfLfoGain.connect(airGain.gain);
+    surfLfo.start();
+
     const padFilter = audioCtx.createBiquadFilter();
     padFilter.type = "lowpass";
     padFilter.frequency.value = 380;
@@ -152,29 +256,34 @@
     padOscA.start();
     padOscB.start();
 
-    syncSoundSeason(true);
+    syncSoundProfile(true);
     return audioCtx;
   }
 
-  function syncSoundSeason(immediate) {
+  function syncSoundProfile(immediate) {
     if (!audioCtx) return;
-    const cfg = SEASON_AUDIO[currentSeason] || SEASON_AUDIO.spring;
+    const cfg = activeProfile();
     const now = audioCtx.currentTime;
-    const tc = immediate ? 0.02 : 0.7;
+    const tc = immediate ? 0.02 : 0.65;
     airFilter.type = cfg.filterType;
     airFilter.frequency.setTargetAtTime(cfg.cutoff + lastSpeedNorm * 160, now, tc);
     airFilter.Q.setTargetAtTime(cfg.q, now, tc);
     airGain.gain.setTargetAtTime(cfg.airGain + lastSpeedNorm * 0.026, now, tc);
+    surfLfoGain.gain.setTargetAtTime(cfg.surfGain || 0, now, tc);
     padOscA.frequency.setTargetAtTime(cfg.pad[0], now, tc);
     padOscB.frequency.setTargetAtTime(cfg.pad[1], now, tc);
     padGain.gain.setTargetAtTime(cfg.padGain, now, tc);
+    if (chimeDelay && delayFeedback) {
+      chimeDelay.delayTime.setTargetAtTime(cfg.delayTime || 0.38, now, tc);
+      delayFeedback.gain.setTargetAtTime(cfg.delayFeedback || 0.28, now, tc);
+    }
   }
 
   function setSpeed(speedNorm) {
     if (!audioCtx || !soundOn) return;
     if (Math.abs(speedNorm - lastSpeedNorm) < 0.03 && speedNorm !== 0) return;
     lastSpeedNorm = speedNorm;
-    const cfg = SEASON_AUDIO[currentSeason] || SEASON_AUDIO.spring;
+    const cfg = activeProfile();
     const now = audioCtx.currentTime;
     airFilter.frequency.setTargetAtTime(cfg.cutoff + speedNorm * 160, now, 0.18);
     airGain.gain.setTargetAtTime(cfg.airGain + speedNorm * 0.026, now, 0.18);
@@ -182,15 +291,16 @@
 
   function triggerChime() {
     if (!audioCtx || !soundOn || document.hidden) return;
-    const cfg = SEASON_AUDIO[currentSeason] || SEASON_AUDIO.spring;
+    const cfg = activeProfile();
     const freq = cfg.notes[Math.floor(Math.random() * cfg.notes.length)];
+    const decay = cfg.chimeDecay || 2.8;
     const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     const overtone = audioCtx.createOscillator();
     const hammerFilter = audioCtx.createBiquadFilter();
     const g = audioCtx.createGain();
     const og = audioCtx.createGain();
-    osc.type = "triangle";
+    osc.type = cfg.oscType || "triangle";
     osc.frequency.setValueAtTime(freq, now);
     overtone.type = "sine";
     overtone.frequency.setValueAtTime(freq * 2, now);
@@ -200,7 +310,7 @@
     hammerFilter.frequency.exponentialRampToValueAtTime(420, now + 0.55);
     g.gain.setValueAtTime(0.0001, now);
     g.gain.linearRampToValueAtTime(0.034, now + 0.025);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + decay);
     osc.connect(hammerFilter);
     overtone.connect(og);
     og.connect(hammerFilter);
@@ -209,14 +319,14 @@
     if (chimeDelay) g.connect(chimeDelay);
     osc.start(now);
     overtone.start(now);
-    osc.stop(now + 2.9);
-    overtone.stop(now + 2.9);
+    osc.stop(now + decay + 0.1);
+    overtone.stop(now + decay + 0.1);
   }
 
   function scheduleChime() {
     clearTimeout(chimeTimer);
     if (!soundOn) return;
-    const cfg = SEASON_AUDIO[currentSeason] || SEASON_AUDIO.spring;
+    const cfg = activeProfile();
     const wait = cfg.chimeMin + Math.random() * (cfg.chimeMax - cfg.chimeMin);
     chimeTimer = setTimeout(() => {
       triggerChime();
@@ -235,7 +345,7 @@
     if (ctx.state === "suspended") {
       ctx.resume().catch(() => {});
     }
-    syncSoundSeason(false);
+    syncSoundProfile(false);
     masterGain.gain.setTargetAtTime(0.88, ctx.currentTime, 0.35);
     scheduleChime();
     if (playImmediateChime) {
@@ -261,7 +371,8 @@
   function playBell() {
     if (!audioCtx || !soundOn) return;
     const now = audioCtx.currentTime;
-    [1174.66, 2349.32].forEach((freq, idx) => {
+    const freqs = currentBiome === "moon" ? [880.0, 1318.5] : [1174.66, 2349.32];
+    freqs.forEach((freq, idx) => {
       const osc = audioCtx.createOscillator();
       const g = audioCtx.createGain();
       osc.type = "sine";
@@ -336,7 +447,7 @@
     if (!btn) return;
     btn.classList.toggle("is-on", soundOn);
     btn.setAttribute("aria-pressed", soundOn ? "true" : "false");
-    btn.title = soundOn ? "Mute seasonal soundscape (M)" : "Play seasonal soundscape (M)";
+    btn.title = soundOn ? "Mute soundscape (M)" : "Play soundscape (M)";
   }
 
   function persistSound() {
@@ -375,7 +486,23 @@
   function setSeason(name) {
     if (!SEASONS.includes(name)) return;
     currentSeason = name;
-    syncSoundSeason(false);
+    if (!currentBiome) syncSoundProfile(false);
+  }
+
+  function setBiome(name) {
+    if (!BIOME_AUDIO[name]) {
+      currentBiome = null;
+      syncSoundProfile(false);
+      return;
+    }
+    if (currentBiome === name) return;
+    currentBiome = name;
+    syncSoundProfile(false);
+    if (soundOn && audioCtx && audioCtx.state === "running") {
+      clearTimeout(introChimeTimer);
+      introChimeTimer = setTimeout(triggerChime, 260);
+      scheduleChime();
+    }
   }
 
   syncSoundBtn();
@@ -412,6 +539,7 @@
     toggle,
     isOn: () => soundOn,
     setSeason,
+    setBiome,
     setSpeed,
     playBell,
     playSpokeTick,
