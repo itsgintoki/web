@@ -44,8 +44,9 @@
     --illus-sage:#7eb56b;--illus-trunk:#9c7a62;--illus-water:#70a8df;--illus-ink:#ece9e1;
   }
   :root[data-world="moon"]{
-    --bg:#0b0c10;--bg-soft:#12141b;--surface:#181b24;--surface-hover:#202430;
-    --text:#e6e8ef;--muted:#b2b6c6;--dim:#84899b;--line:rgba(230,232,239,0.14);--rule:rgba(230,232,239,0.24);
+    --bg:#0b0c10;--paper:#0b0c10;--bg-soft:#12141b;--surface:#181b24;--surface-hover:#202430;
+    --text:#e6e8ef;--muted:#b2b6c6;--dim:#84899b;--line:rgba(230,232,239,0.14);--line-strong:rgba(230,232,239,0.28);--rule:rgba(230,232,239,0.24);
+    --pill-bg:rgba(230,232,239,0.06);--pill-border:rgba(230,232,239,0.2);--toggle-hover:rgba(230,232,239,0.1);
     --accent:#e5a95e;--illus-red:#e5a95e;--illus-gold:#dcd4b8;--illus-amber:#9aa5c4;
     --illus-sage:#8796b2;--illus-trunk:#7e869c;--illus-water:#7aa5e8;--illus-ink:#e6e8ef;
     --sky-glow:rgba(122,165,232,0.11);--horizon-glow:rgba(230,232,239,0.05);
@@ -73,8 +74,14 @@
     transition:color .16s ease,text-decoration-color .16s ease;
   }
   .back:hover{color:var(--text);text-decoration-color:var(--rule);}
-  .top-actions{display:flex;align-items:center;gap:4px;}
-  .sound-toggle,.theme-toggle{
+  .top-actions{display:flex;align-items:center;gap:6px;}
+  .sound-toggle{
+    height:32px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;
+    border:1px solid var(--pill-border);border-radius:999px;background:var(--pill-bg);
+    color:var(--muted);font-family:var(--mono);font-size:11px;line-height:1;cursor:pointer;
+    transition:color .16s ease,border-color .16s ease,background-color .16s ease;
+  }
+  .theme-toggle{
     width:34px;height:34px;display:grid;place-items:center;
     border:1px solid transparent;border-radius:999px;background:transparent;
     color:var(--dim);cursor:pointer;padding:0;
@@ -85,7 +92,7 @@
   }
   .sound-toggle .icon-sound-on{display:none;}
   .sound-toggle .icon-sound-off{display:block;}
-  .sound-toggle.is-on{color:var(--accent);}
+  .sound-toggle.is-on{color:var(--accent);border-color:var(--accent);}
   .sound-toggle.is-on .icon-sound-on{display:block;}
   .sound-toggle.is-on .icon-sound-off{display:none;}
   .theme-toggle .icon-sun{display:none;}
@@ -141,13 +148,14 @@
     display:flex;align-items:center;justify-content:space-between;gap:12px;
   }
   .ride-controls{display:flex;align-items:center;gap:4px;min-width:0;}
-  .ride-btn{
-    appearance:none;background:transparent;border:1px solid transparent;border-radius:999px;
-    width:26px;height:22px;display:grid;place-items:center;padding:0;
-    color:var(--dim);font-family:var(--mono);font-size:12px;cursor:pointer;
+  .ride-btn,.hop-btn{
+    appearance:none;background:transparent;border:1px solid var(--pill-border);border-radius:999px;
+    height:24px;display:inline-flex;align-items:center;justify-content:center;padding:0 8px;
+    color:var(--muted);font-family:var(--mono);font-size:11px;line-height:1;cursor:pointer;
     transition:color .16s ease,border-color .16s ease,background-color .16s ease;
   }
-  .ride-btn:hover,.ride-btn.active{color:var(--text);background:var(--toggle-hover);border-color:var(--pill-border);}
+  .ride-btn{width:26px;padding:0;font-size:12px;}
+  .ride-btn:hover,.ride-btn.active,.hop-btn:hover{color:var(--text);background:var(--toggle-hover);border-color:var(--line-strong);}
   .cue-text{
     font-family:var(--mono);font-size:10.5px;color:var(--dim);margin-left:6px;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -191,14 +199,15 @@
     <a class="back" href="index.html"><span aria-hidden="true">&larr;</span> Ankit Sinha</a>
     <div class="top-actions">
       <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Toggle ambient sound" aria-pressed="false" title="Play biome soundscape (M)">
-        <svg class="icon-sound-off" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg class="icon-sound-off" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
           <line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/>
         </svg>
-        <svg class="icon-sound-on" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg class="icon-sound-on" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
           <path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.8a9 9 0 0 1 0 12.4"/>
         </svg>
+        <span>music</span>
       </button>
       <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Switch light / dark mode (D)">
         <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -226,7 +235,7 @@
       <button class="world-pill" type="button" data-world-btn="nyc" aria-pressed="false">NYC</button>
       <button class="world-pill" type="button" data-world-btn="moon" aria-pressed="false">Moon</button>
     </div>
-    <p class="world-fact" id="world-fact" aria-live="polite">Click any landmark, tap Space to hop, or toggle sound (M) for each biome synth.</p>
+    <p class="world-fact" id="world-fact" aria-live="polite">Click any landmark, tap Space to hop, or toggle music (M) for each biome synth.</p>
   </div>
 </main>
 
@@ -235,6 +244,7 @@
     <div class="ride-controls">
       <button class="ride-btn" id="ride-prev" type="button" aria-label="Ride backward">&lsaquo;</button>
       <button class="ride-btn" id="ride-next" type="button" aria-label="Ride forward">&rsaquo;</button>
+      <button class="hop-btn" id="hop-btn" type="button" aria-label="Hop">hop</button>
       <span class="cue-text" id="cue-text">drag / arrows · click landmarks</span>
     </div>
     <span class="hint-keys">&larr;/&rarr; ride · Shift sprint · Space hop · M audio</span>
@@ -581,6 +591,11 @@
   }
   bindBtn(document.getElementById("ride-prev"), -1);
   bindBtn(document.getElementById("ride-next"), 1);
+  var hopBtn = document.getElementById("hop-btn");
+  if(hopBtn){
+    hopBtn.addEventListener("pointerdown", function(e){ e.stopPropagation(); });
+    hopBtn.addEventListener("click", function(e){ e.stopPropagation(); hop(); });
+  }
 
   document.addEventListener("keydown", function(e){
     if(e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.isContentEditable)) return;

@@ -1187,7 +1187,26 @@ html_doc = f'''<!DOCTYPE html>
     gap: 4px;
   }}
 
-  .worlds-link,
+  .worlds-link {{
+    height: 30px;
+    padding: 0 10px;
+    margin-right: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--badge-border);
+    border-radius: 999px;
+    background: var(--badge-bg);
+    color: var(--ink-muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1;
+    letter-spacing: 0.03em;
+    opacity: 0.92;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+  }}
   .theme-toggle,
   .sound-toggle,
   .keys-toggle {{
@@ -1202,7 +1221,6 @@ html_doc = f'''<!DOCTYPE html>
     opacity: 0.88;
     cursor: pointer;
     padding: 0;
-    text-decoration: none;
     transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
   }}
   .keys-toggle {{
@@ -2030,10 +2048,11 @@ html_doc = f'''<!DOCTYPE html>
 
 <div class="top-controls">
   <a class="worlds-link" href="worlds.html" aria-label="Infinite horizons playground" title="Other horizons — Himalayas, Coast, NYC, Moon (W)">
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="m3 18 6-9 5 6 3-4 4 7H3Z"/>
       <circle cx="17" cy="6" r="2"/>
     </svg>
+    <span>worlds</span>
   </a>
   <button class="keys-toggle" id="keys-toggle" type="button" aria-label="Keyboard shortcuts" aria-pressed="false" title="Keyboard shortcuts (?)">?</button>
   <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Toggle ambient sound" aria-pressed="false" title="Toggle seasonal soundscape (M)">
