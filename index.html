@@ -14,6 +14,10 @@
 <meta property="og:description" content="Backend and AI infrastructure systems that stay correct when the network lies.">
 <meta property="og:url" content="https://anki.site/">
 <meta property="og:site_name" content="Ankit Sinha">
+<meta property="og:image" content="https://anki.site/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='10'%20fill='%23c84b31'/%3E%3Ctext%20x='32'%20y='42'%20text-anchor='middle'%20font-family='Georgia,serif'%20font-size='26'%20fill='white'%3EA%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -706,7 +710,38 @@
     outline: none;
   }
 
-  .ride-hint {
+  .oss-pulse {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: -0.35em 0 0.9em;
+    min-height: 16px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1.25;
+    letter-spacing: 0.03em;
+    color: var(--ink-muted);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .oss-pulse.ready {
+    opacity: 0.82;
+  }
+  .oss-pulse svg {
+    flex: none;
+    display: block;
+    overflow: visible;
+  }
+  .oss-bar {
+    fill: var(--illus-sage);
+    transition: fill 1.6s ease, opacity 1.6s ease;
+  }
+  .oss-bar.hot {
+    fill: var(--illus-red);
+  }
+
+  .ride-hint,
+  .landmark-cue {
     font-family: var(--mono);
     font-size: 10.5px;
     line-height: 1.25;
@@ -718,10 +753,17 @@
     overflow: hidden;
     text-overflow: ellipsis;
     pointer-events: none;
-    transition: opacity 0.6s ease;
+    transition: opacity 0.45s ease;
   }
   .ride-hint.faded {
+    display: none;
+  }
+  .landmark-cue {
     opacity: 0;
+    letter-spacing: 0.03em;
+  }
+  .landmark-cue.visible {
+    opacity: 0.68;
   }
 
   .section-nav {
@@ -913,7 +955,8 @@
     .whisper {
       display: none;
     }
-    .ride-hint {
+    .ride-hint,
+    .landmark-cue {
       display: none;
     }
     .sec-btn {
@@ -1097,6 +1140,7 @@
     <section class="section" data-section="2" aria-label="Open source" aria-hidden="true">
       <div class="sec-kicker">03 · open source</div>
       <h2 class="sec-title">Shipping in public.</h2>
+      <div class="oss-pulse" id="oss-pulse" aria-hidden="true"></div>
       <ul class="entry-list">
         <li class="entry-row">
           <div class="entry-static">
@@ -1177,6 +1221,7 @@
       <button class="ride-btn" id="ride-prev" type="button" aria-label="Ride backward" title="Hold to ride backward (←)">‹</button>
       <button class="ride-btn" id="ride-next" type="button" aria-label="Ride forward" title="Hold to ride forward (→)">›</button>
       <span class="ride-hint" id="ride-hint">ride to explore</span>
+      <span class="landmark-cue" id="landmark-cue" aria-hidden="true"></span>
     </div>
     <nav class="section-nav" id="section-nav" aria-label="Sections">
       <button class="sec-btn is-active" type="button" data-stop="0" aria-current="page" title="Intro (1)">01</button>
@@ -1375,6 +1420,7 @@
   var padOscB = null;
   var padGain = null;
   var noiseBuffer = null;
+  var chimeDelay = null;
   var chimeTimer = null;
   var suspendTimer = null;
   var pedalTickAccum = 0;
@@ -1415,6 +1461,21 @@
     masterGain = audioCtx.createGain();
     masterGain.gain.value = 0.0001;
     masterGain.connect(comp);
+
+    chimeDelay = audioCtx.createDelay(1.0);
+    chimeDelay.delayTime.value = 0.38;
+    var delayFilter = audioCtx.createBiquadFilter();
+    delayFilter.type = "lowpass";
+    delayFilter.frequency.value = 920;
+    var delayFeedback = audioCtx.createGain();
+    delayFeedback.gain.value = 0.28;
+    var delayWet = audioCtx.createGain();
+    delayWet.gain.value = 0.36;
+    chimeDelay.connect(delayFilter);
+    delayFilter.connect(delayFeedback);
+    delayFeedback.connect(chimeDelay);
+    delayFilter.connect(delayWet);
+    delayWet.connect(masterGain);
 
     var noiseSrc = audioCtx.createBufferSource();
     noiseSrc.buffer = noiseBuffer;
@@ -1481,24 +1542,30 @@
     var now = audioCtx.currentTime;
     var osc = audioCtx.createOscillator();
     var overtone = audioCtx.createOscillator();
+    var hammerFilter = audioCtx.createBiquadFilter();
     var g = audioCtx.createGain();
     var og = audioCtx.createGain();
-    osc.type = "sine";
+    osc.type = "triangle";
     osc.frequency.setValueAtTime(freq, now);
     overtone.type = "sine";
     overtone.frequency.setValueAtTime(freq * 2, now);
-    og.gain.value = 0.14;
+    og.gain.value = 0.22;
+    hammerFilter.type = "lowpass";
+    hammerFilter.frequency.setValueAtTime(1450, now);
+    hammerFilter.frequency.exponentialRampToValueAtTime(420, now + 0.55);
     g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(0.028, now + 0.045);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
-    osc.connect(g);
+    g.gain.linearRampToValueAtTime(0.034, now + 0.025);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
+    osc.connect(hammerFilter);
     overtone.connect(og);
-    og.connect(g);
+    og.connect(hammerFilter);
+    hammerFilter.connect(g);
     g.connect(masterGain);
+    if(chimeDelay) g.connect(chimeDelay);
     osc.start(now);
     overtone.start(now);
-    osc.stop(now + 2.7);
-    overtone.stop(now + 2.7);
+    osc.stop(now + 2.9);
+    overtone.stop(now + 2.9);
   }
 
   function scheduleChime(){
@@ -1638,6 +1705,7 @@
     var name = SEASONS[seasonIdx];
     document.documentElement.setAttribute("data-season", name);
     if(seasonPill) seasonPill.textContent = name;
+    try{ localStorage.setItem("season", name); }catch(e){}
     syncSoundSeason(false);
   }
 
@@ -1646,7 +1714,6 @@
   }
 
   var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  setSeason(0);
   syncSoundBtn();
 
   if(seasonPill){
@@ -1659,11 +1726,32 @@
   var sections = Array.prototype.slice.call(document.querySelectorAll(".section"));
   var secButtons = Array.prototype.slice.call(document.querySelectorAll(".sec-btn"));
   var sectionNav = document.getElementById("section-nav");
+  var SECTION_HASHES = ["", "#work", "#oss", "#elsewhere"];
   var STOP_STEP = 720;
   var activeSecIdx = 0;
 
-  function syncSectionState(idx, dir){
-    if(idx === activeSecIdx) return;
+  function hashToStop(h){
+    if(!h) return 0;
+    var k = h.toLowerCase();
+    for(var i = 1; i < SECTION_HASHES.length; i++){
+      if(SECTION_HASHES[i] === k) return i;
+    }
+    return 0;
+  }
+
+  function syncUrlHash(idx){
+    if(!window.history || !window.history.replaceState) return;
+    var targetHash = SECTION_HASHES[idx] || "";
+    if((location.hash || "") === targetHash) return;
+    var nextUrl = targetHash ? targetHash : (location.pathname + location.search);
+    try{ history.replaceState(null, "", nextUrl); }catch(e){}
+  }
+
+  function syncSectionState(idx, dir, skipHash){
+    if(idx === activeSecIdx){
+      if(!skipHash) syncUrlHash(idx);
+      return;
+    }
     var moveDir = dir || (idx > activeSecIdx ? 1 : -1);
     var prev = sections[activeSecIdx];
     var next = sections[idx];
@@ -1685,12 +1773,14 @@
       if(on) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");
     });
+    if(!skipHash) syncUrlHash(idx);
   }
 
   var horizon = document.getElementById("horizon");
   var ridePrev = document.getElementById("ride-prev");
   var rideNext = document.getElementById("ride-next");
   var rideHint = document.getElementById("ride-hint");
+  var landmarkCue = document.getElementById("landmark-cue");
   var svg = document.getElementById("horizon-svg");
   var skyTrack = document.getElementById("sky-track");
   var worldTrack = document.getElementById("world-track");
@@ -1705,6 +1795,36 @@
   var legFront = document.getElementById("leg-front");
   var kiteTimer = null;
 
+  var LANDMARKS = [
+    { a: 210, b: 300, name: "qutub minar · mehrauli" },
+    { a: 584, b: 856, name: "india gate · kartavya path" },
+    { a: 1090, b: 1230, name: "safdarjung's tomb" },
+    { a: 1644, b: 1796, name: "lotus temple · kalkaji" },
+    { a: 2062, b: 2258, name: "humayun's tomb · nizamuddin" },
+    { a: 2496, b: 2704, name: "red fort · lahori gate" }
+  ];
+  var hoverCue = "";
+  var rideCue = "";
+
+  function syncLandmarkCue(){
+    if(!landmarkCue) return;
+    var text = hoverCue || rideCue;
+    if(text){
+      if(rideHint && !rideHint.classList.contains("faded")) rideHint.classList.add("faded");
+      if(landmarkCue.textContent !== text) landmarkCue.textContent = text;
+      landmarkCue.classList.add("visible");
+    }else{
+      landmarkCue.classList.remove("visible");
+    }
+  }
+
+  function landmarkAtWorldX(wx){
+    for(var i = 0; i < LANDMARKS.length; i++){
+      if(wx >= LANDMARKS[i].a && wx <= LANDMARKS[i].b) return LANDMARKS[i].name;
+    }
+    return "";
+  }
+
   var TILE_W = 2880;
   var BASE_X = 556;
   var BASE_Y = 220;
@@ -1718,9 +1838,11 @@
   var jumpVel = 0;
   var lastTime = null;
   var vel = 0;
-  var CRUISE_SPEED = 185;
+  var CRUISE_SPEED = 325;
+  var SPRINT_SPEED = 480;
   var leftDown = false;
   var rightDown = false;
+  var shiftDown = false;
   var btnDir = 0;
   var inputDir = 0;
   var dragging = false;
@@ -1734,6 +1856,34 @@
   var autoTargetX = 0;
   var rainRippleCooldown = 0;
   var rafId = null;
+
+  var ossPulse = document.getElementById("oss-pulse");
+  if(ossPulse && window.fetch){
+    fetch("activity.json").then(function(r){ return r.ok ? r.json() : null; }).then(function(data){
+      if(!data || !data.totalContributions) return;
+      var repos = (data.contributedTo ? data.contributedTo.length : 0) + (data.otherRepositories || 0);
+      var days = Array.isArray(data.contributions) ? data.contributions.slice(-98) : [];
+      var weeks = [];
+      for(var i = 0; i < days.length; i += 7){
+        var sum = 0;
+        for(var j = 0; j < 7 && i + j < days.length; j++){
+          sum += Number(days[i + j].count || 0);
+        }
+        weeks.push(sum);
+      }
+      var maxW = Math.max.apply(null, weeks.concat([1]));
+      var bars = weeks.map(function(w, idx){
+        var h = w > 0 ? Math.max(2.5, Math.round((w / maxW) * 12)) : 1.5;
+        var y = 13 - h;
+        var cls = w >= maxW * 0.65 && w > 0 ? "oss-bar hot" : "oss-bar";
+        var op = w > 0 ? (0.35 + (w / maxW) * 0.55).toFixed(2) : "0.14";
+        return '<rect class="' + cls + '" x="' + (idx * 6) + '" y="' + y.toFixed(1) + '" width="4" height="' + h.toFixed(1) + '" rx="1" fill-opacity="' + op + '"/>';
+      }).join("");
+      var svgStr = bars ? '<svg width="' + (weeks.length * 6 - 2) + '" height="14" viewBox="0 0 ' + (weeks.length * 6 - 2) + ' 14" aria-hidden="true">' + bars + '</svg>' : "";
+      ossPulse.innerHTML = svgStr + '<span>' + data.totalContributions + ' contributions · ' + repos + ' repos · 1 yr</span>';
+      ossPulse.classList.add("ready");
+    }).catch(function(){});
+  }
 
   function wrapMod(v, m){
     return ((v % m) + m) % m;
@@ -1788,12 +1938,33 @@
       rideHint.classList.add("faded");
     }
 
+    var riderWorldX = wrapMod(BASE_X + worldX, TILE_W);
+    var nextRideCue = landmarkAtWorldX(riderWorldX);
+    if(nextRideCue !== rideCue){
+      rideCue = nextRideCue;
+      syncLandmarkCue();
+    }
+
     var stopIdx = Math.floor(wrapMod(worldX + STOP_STEP * 0.5, TILE_W) / STOP_STEP);
     if(stopIdx !== activeSecIdx){
       syncSectionState(stopIdx, dx >= 0 ? 1 : -1);
       setSeason(stopIdx);
     }
   }
+
+  var initStop = hashToStop(location.hash);
+  if(initStop > 0){
+    advanceWorld(initStop * STOP_STEP);
+    syncSectionState(initStop, 1, true);
+    setSeason(initStop);
+    totalDist = 0;
+  }else{
+    setSeason(0);
+  }
+  window.addEventListener("hashchange", function(){
+    var s = hashToStop(location.hash);
+    if(s !== activeSecIdx) goToStop(s);
+  });
 
   function ensureLoop(){
     if(rafId === null){
@@ -1863,8 +2034,8 @@
     if(!dragging){
       if(inputDir !== 0){
         autoActive = false;
-        var targetVel = inputDir * CRUISE_SPEED;
-        vel += (targetVel - vel) * Math.min(1, 9 * dt);
+        var targetVel = inputDir * (shiftDown ? SPRINT_SPEED : CRUISE_SPEED);
+        vel += (targetVel - vel) * Math.min(1, 10 * dt);
         if(vel !== 0) advanceWorld(vel * dt);
       }else if(autoActive){
         var rem = shortestDelta(worldX, autoTargetX);
@@ -1873,7 +2044,7 @@
           autoActive = false;
           vel = 0;
         }else{
-          var aTargetVel = (rem >= 0 ? 1 : -1) * Math.min(380, Math.max(95, Math.abs(rem) * 2.8));
+          var aTargetVel = (rem >= 0 ? 1 : -1) * Math.min(420, Math.max(120, Math.abs(rem) * 3.0));
           vel += (aTargetVel - vel) * Math.min(1, 10 * dt);
           var step = vel * dt;
           if(Math.sign(step) === Math.sign(rem) && Math.abs(step) >= Math.abs(rem)){
@@ -1885,7 +2056,7 @@
           }
         }
       }else if(vel !== 0){
-        vel *= Math.exp(-3.8 * dt);
+        vel *= Math.exp(-4.2 * dt);
         if(Math.abs(vel) < 1.2) vel = 0;
         if(vel !== 0) advanceWorld(vel * dt);
       }
@@ -1963,6 +2134,21 @@
   bindRideButton(rideNext, 1);
 
   if(horizon && svg){
+    function svgCoords(e){
+      var rect = svg.getBoundingClientRect();
+      if(!rect.width || !rect.height) return null;
+      var vbW = 1440, vbH = 230;
+      var scale = Math.max(rect.width / vbW, rect.height / vbH);
+      var renderedW = vbW * scale;
+      var renderedH = vbH * scale;
+      var offsetX = (rect.width - renderedW) / 2;
+      var offsetY = rect.height - renderedH;
+      return {
+        sx: (e.clientX - rect.left - offsetX) / scale,
+        sy: 48 + (e.clientY - rect.top - offsetY) / scale
+      };
+    }
+
     horizon.addEventListener("pointerdown", function(e){
       if(e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
       if((seasonPill && seasonPill.contains(e.target)) || (sectionNav && sectionNav.contains(e.target)) || (ridePrev && ridePrev.contains(e.target)) || (rideNext && rideNext.contains(e.target))) return;
@@ -1981,7 +2167,24 @@
     });
 
     horizon.addEventListener("pointermove", function(e){
-      if(!dragging) return;
+      if(!dragging){
+        if(e.pointerType === "mouse"){
+          var pt = svgCoords(e);
+          var nextHover = "";
+          if(pt && pt.sy >= 242){
+            nextHover = "yamuna river";
+          }else if(pt && pt.sy >= 78 && pt.sy <= 240){
+            if(pt.sx >= 100 && pt.sx <= 165 && pt.sy <= 132) nextHover = "sun · click for season";
+            else if(pt.sx >= 1250 && pt.sx <= 1340 && pt.sy <= 135) nextHover = "patang · click to tug";
+            else nextHover = landmarkAtWorldX(wrapMod(pt.sx + worldX, TILE_W));
+          }
+          if(nextHover !== hoverCue){
+            hoverCue = nextHover;
+            syncLandmarkCue();
+          }
+        }
+        return;
+      }
       var now = performance.now();
       if(!dragMoved && Math.abs(e.clientX - dragStartX) > 5){
         dragMoved = true;
@@ -1996,6 +2199,13 @@
         lastPointerX = e.clientX;
         lastPointerTime = now;
         setCycling(true);
+      }
+    });
+
+    svg.addEventListener("pointerleave", function(){
+      if(hoverCue){
+        hoverCue = "";
+        syncLandmarkCue();
       }
     });
 
@@ -2021,16 +2231,9 @@
         suppressClick = false;
         return;
       }
-      var rect = svg.getBoundingClientRect();
-      if(!rect.width || !rect.height){ hop(); return; }
-      var vbW = 1440, vbH = 230;
-      var scale = Math.max(rect.width / vbW, rect.height / vbH);
-      var renderedW = vbW * scale;
-      var renderedH = vbH * scale;
-      var offsetX = (rect.width - renderedW) / 2;
-      var offsetY = rect.height - renderedH;
-      var sx = (e.clientX - rect.left - offsetX) / scale;
-      var sy = 48 + (e.clientY - rect.top - offsetY) / scale;
+      var pt = svgCoords(e);
+      if(!pt){ hop(); return; }
+      var sx = pt.sx, sy = pt.sy;
 
       if(sy >= 242){
         spawnRipple(sx, Math.min(273, Math.max(248, sy)));
@@ -2054,7 +2257,9 @@
     if(!delta) return;
     e.preventDefault();
     autoActive = false;
-    vel = Math.max(-360, Math.min(360, vel + delta * 1.6));
+    var d = e.deltaMode === 1 ? delta * 16 : delta;
+    var impulse = Math.max(-55, Math.min(55, d * 0.32));
+    vel = Math.max(-290, Math.min(290, vel + impulse));
     ensureLoop();
   }, { passive: false });
 
@@ -2069,6 +2274,7 @@
 
   document.addEventListener("keydown", function(e){
     if(e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.isContentEditable)) return;
+    shiftDown = !!e.shiftKey;
     if(e.key === "ArrowRight"){
       e.preventDefault();
       rightDown = true;
@@ -2092,6 +2298,7 @@
   });
 
   document.addEventListener("keyup", function(e){
+    shiftDown = !!e.shiftKey;
     if(e.key === "ArrowRight"){
       rightDown = false;
       syncInputDir();
@@ -2104,6 +2311,7 @@
   window.addEventListener("blur", function(){
     leftDown = false;
     rightDown = false;
+    shiftDown = false;
     btnDir = 0;
     if(ridePrev) ridePrev.classList.remove("active");
     if(rideNext) rideNext.classList.remove("active");
