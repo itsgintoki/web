@@ -1,0 +1,28 @@
+# Ankit Sinha
+
+> Backend and AI infrastructure engineer (New Delhi, India · IT @ MAIT). Building deterministic settlement systems, transactional state machines, micro-USD LLM gateways, and high-reliability services.
+
+## Core Pages
+- [Portfolio Home](https://anki.site/): 4-section overview, live procedural New Delhi skyline, and seasonal Web Audio synthesizer.
+- [Now & Stack](https://anki.site/now.html): Current engineering focus, primary stack (Go, TypeScript, Python, PostgreSQL, Redis), and availability.
+- [Infinite Horizons Playground](https://anki.site/worlds.html): 8 procedural vector landscapes (New Delhi, Himalayas, Coast, NYC, Moon, Tokyo, Thar Desert, Mariana Trench) with biome physics and audio.
+- [Resume (PDF)](https://anki.site/resume.pdf)
+
+## Case Studies
+- [All Case Studies](https://anki.site/work/index.html)
+- [Keel](https://anki.site/work/keel.html): Deterministic settlement reconciliation, daily spend caps, and idempotent refund execution.
+- [LLM Gateway](https://anki.site/work/llm-gateway.html): Two-phase micro-USD credit holds, virtual API keys, and automatic provider failover.
+- [GateKeep](https://anki.site/work/gatekeep.html): Burn-on-read encrypted secret sharing with passphrase verification before counter consumption.
+- [IdleForge](https://anki.site/work/idleforge.html): Authoritative game economy with PostgreSQL `SELECT FOR UPDATE`, append-only ledger, and cursor outbox.
+
+## Engineering Notes
+- [All Notes](https://anki.site/notes/index.html) · [RSS Feed](https://anki.site/rss.xml)
+- [Plain-code reconciliation before the LLM](https://anki.site/notes/reconcile-before-llm.html)
+- [Two-phase micro-USD reservations in SQL](https://anki.site/notes/micro-usd-reservations.html)
+- [Verify passphrases before consuming a view](https://anki.site/notes/verify-before-consume.html)
+- [Row locks, cursor outboxes, and Redis rebuilds](https://anki.site/notes/cursor-outbox-leaderboards.html)
+
+## Links
+- GitHub: https://github.com/itsgintoki
+- LinkedIn: https://www.linkedin.com/in/ank1202/
+- Email: mailto:sinhaankit12jan@gmail.com

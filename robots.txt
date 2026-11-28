@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
 
+# LLM context directory
+# https://anki.site/llms.txt
+
 Sitemap: https://anki.site/sitemap.xml

@@ -168,6 +168,40 @@ def ground_arches(w, water_y=240):
     return "\n".join(p)
 
 
+def build_bg_parallax(kind):
+    y = 224
+    if kind == "himalayas":
+        pts = [(0, 198), (90, 174), (195, 192), (310, 148), (430, 184), (560, 140), (690, 180), (820, 152), (960, 188), (1100, 144), (1240, 178), (1350, 166), (1440, 198)]
+        return f'<path class="illus-ink" stroke-width="1.05" d="{wobble_poly(pts, False, 18, 0.8)}"/>'
+    if kind == "nyc":
+        boxes = [(40, 162, 55), (120, 138, 42), (190, 172, 62), (285, 128, 48), (370, 154, 66), (480, 134, 44), (575, 168, 72), (680, 124, 52), (770, 156, 60), (880, 140, 46), (975, 164, 68), (1090, 132, 48), (1190, 160, 64), (1300, 144, 52)]
+        pts = [(0, y)]
+        for bx, by, bw in boxes:
+            pts.extend([(bx, y), (bx, by), (bx + bw, by), (bx + bw, y)])
+        pts.append((1440, y))
+        return f'<path class="illus-ink" stroke-width="1" d="{wobble_poly(pts, False, 14, 0.45)}"/>'
+    if kind == "tokyo":
+        fuji = wobble_poly([(0, 212), (210, 206), (340, 148), (375, 148), (505, 206), (720, 208), (910, 154), (960, 154), (1020, 206), (1190, 162), (1250, 162), (1320, 208), (1440, 212)], False, 16, 0.6)
+        snow = wobble_poly([(315, 162), (340, 148), (375, 148), (400, 162), (378, 166), (356, 159), (334, 166)], False, 8, 0.4)
+        return f'<path class="illus-ink" stroke-width="1.05" d="{fuji}"/><path class="illus-water" stroke-width="0.9" d="{snow}"/>'
+    if kind == "thar":
+        pts = [(0, 204), (130, 186), (270, 202), (430, 174), (590, 200), (760, 180), (920, 204), (1100, 176), (1270, 202), (1440, 204)]
+        return f'<path class="illus-amber" stroke-width="1.05" d="{wobble_poly(pts, False, 18, 0.6)}"/>'
+    if kind == "moon":
+        pts = [(0, 206), (110, 188), (190, 198), (320, 176), (450, 202), (610, 182), (760, 200), (900, 174), (1040, 198), (1210, 180), (1340, 196), (1440, 206)]
+        return f'<path class="illus-ink" stroke-width="1" d="{wobble_poly(pts, False, 16, 0.65)}"/>'
+    if kind == "coast":
+        pts = [(0, 212), (180, 210), (260, 186), (380, 194), (520, 212), (820, 212), (910, 182), (1030, 196), (1180, 212), (1440, 212)]
+        return f'<path class="illus-water" stroke-width="1.05" d="{wobble_poly(pts, False, 16, 0.55)}"/>'
+    if kind == "mariana":
+        pts = [(0, 206), (140, 166), (230, 192), (380, 152), (500, 196), (680, 164), (820, 204), (990, 156), (1140, 194), (1290, 168), (1440, 206)]
+        return f'<path class="illus-water" stroke-width="1.05" d="{wobble_poly(pts, False, 16, 0.75)}"/>'
+    # delhi default subtle tree-line & distant domes
+    pts = [(0, 208), (120, 204), (160, 190), (200, 204), (360, 206), (440, 186), (520, 206), (690, 204), (760, 184), (830, 204), (1020, 206), (1120, 188), (1210, 206), (1440, 208)]
+    return f'<path class="illus-ink" stroke-width="1" d="{wobble_poly(pts, False, 16, 0.55)}"/>'
+
+
+
 def build_delhi_pack():
     Y = 224
     segments = {}
@@ -790,6 +824,8 @@ WORLDS = [
     build_thar_pack(),
     build_mariana_pack(),
 ]
+for _w in WORLDS:
+    _w["bgParallax"] = build_bg_parallax(_w["id"])
 
 
 HTML_TEMPLATE = '''<!DOCTYPE html>
@@ -811,7 +847,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
 <meta property="og:site_name" content="Ankit Sinha">
 <meta property="og:image" content="https://anki.site/og-card.png">
 <link rel="alternate" type="application/rss+xml" title="Ankit Sinha — Notes" href="https://anki.site/rss.xml">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='10'%20fill='%23c84b31'/%3E%3Ctext%20x='32'%20y='42'%20text-anchor='middle'%20font-family='Georgia,serif'%20font-size='26'%20fill='white'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="icon" id="site-favicon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='10'%20fill='%23c84b31'/%3E%3Ctext%20x='32'%20y='42'%20text-anchor='middle'%20font-family='Georgia,serif'%20font-size='26'%20fill='white'%3EA%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400&display=swap" rel="stylesheet">
@@ -819,9 +855,9 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
 <script>
 (function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var s=localStorage.getItem("season");if(s==="spring"||s==="summer"||s==="monsoon"||s==="autumn")document.documentElement.setAttribute("data-season",s);}catch(e){}})();
 </script>
-<script src="assets/theme.js?v=5" defer></script>
+<script src="assets/theme.js?v=6" defer></script>
 <script src="assets/sound.js?v=3" defer></script>
-<script src="assets/cmd.js?v=1" defer></script>
+<script src="assets/cmd.js?v=2" defer></script>
 <style>
   :root{
     --paper:var(--bg);
@@ -896,19 +932,20 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
   }
   .back:hover{color:var(--text);text-decoration-color:var(--rule);}
   .top-actions{display:flex;align-items:center;gap:6px;}
-  .sound-toggle,.cmd-btn{
+  .sound-toggle,.cmd-btn,.snap-btn{
     height:30px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;
     border:1px solid var(--pill-border);border-radius:999px;background:var(--pill-bg);
     color:var(--muted);font-family:var(--mono);font-size:11px;line-height:1;cursor:pointer;
     transition:color .16s ease,border-color .16s ease,background-color .16s ease;
   }
+  .snap-btn.is-saved{color:var(--accent);border-color:var(--accent);}
   .theme-toggle{
     width:32px;height:32px;display:grid;place-items:center;
     border:1px solid transparent;border-radius:999px;background:transparent;
     color:var(--dim);cursor:pointer;padding:0;
     transition:color .16s ease,border-color .16s ease,background-color .16s ease;
   }
-  .sound-toggle:hover,.cmd-btn:hover,.theme-toggle:hover{
+  .sound-toggle:hover,.cmd-btn:hover,.snap-btn:hover,.theme-toggle:hover{
     color:var(--text);border-color:var(--pill-border);background:var(--toggle-hover);
   }
   .sound-toggle .icon-sound-on{display:none;}
@@ -966,16 +1003,17 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
     display:flex;align-items:center;justify-content:space-between;gap:10px;
   }
   .ride-controls{display:flex;align-items:center;gap:4px;min-width:0;}
-  .ride-btn,.hop-btn,.sky-btn{
+  .ride-btn,.hop-btn,.sky-btn,.auto-btn{
     appearance:none;background:var(--pill-bg);border:1px solid var(--pill-border);border-radius:999px;
     height:24px;display:inline-flex;align-items:center;justify-content:center;padding:0 8px;
     color:var(--muted);font-family:var(--mono);font-size:10.5px;line-height:1;cursor:pointer;white-space:nowrap;
     transition:color .16s ease,border-color .16s ease,background-color .16s ease;
   }
   .ride-btn{width:24px;padding:0;font-size:12px;}
-  .ride-btn:hover,.ride-btn.active,.hop-btn:hover,.sky-btn:hover{
+  .ride-btn:hover,.ride-btn.active,.hop-btn:hover,.sky-btn:hover,.auto-btn:hover{
     color:var(--text);background:var(--toggle-hover);border-color:var(--line-strong);
   }
+  .auto-btn.is-active{color:var(--accent);border-color:var(--accent);background:var(--toggle-hover);}
   .cue-text{
     font-family:var(--mono);font-size:10.5px;color:var(--dim);margin-left:4px;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -992,6 +1030,16 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
   .leaf-fill{fill:var(--illus-gold);fill-opacity:.22;}
   .runner-head{fill:var(--bg);}
   .sky-stars{opacity:var(--star-opacity);transition:opacity .7s ease;}
+  .headlamp-cone{opacity:0;transition:opacity .45s ease;pointer-events:none;}
+  :root[data-sky="night"] .headlamp-cone,
+  :root[data-world="mariana"] .headlamp-cone,
+  :root[data-theme="dark"] .headlamp-cone{opacity:1;}
+  @media(prefers-color-scheme:dark){
+    :root:not([data-theme="light"]) .headlamp-cone{opacity:1;}
+  }
+  .fx-mote{stroke:var(--dim);opacity:.38;pointer-events:none;}
+  .dust-puff{stroke:var(--illus-amber);fill:none;opacity:.7;animation:puff-fade .45s ease-out forwards;pointer-events:none;}
+  @keyframes puff-fade{0%{opacity:.75;r:1.2;}100%{opacity:0;r:5.2;}}
   .beacon-dot{fill:var(--illus-red);animation:beacon-blink 2.2s ease-in-out infinite;}
   @keyframes beacon-blink{0%,100%{opacity:1;}50%{opacity:.22;}}
   .train-pass{animation:train-zip 5.6s linear infinite;}
@@ -1014,6 +1062,11 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
     .world-pill{padding:3px 8px;font-size:10.5px;}
     .horizon svg{height:clamp(145px,24svh,215px);}
   }
+  @media(max-width:440px){
+    .top-actions{gap:4px;}
+    .sound-toggle,.cmd-btn,.snap-btn{padding:0 8px;height:28px;font-size:10.5px;}
+    .sound-toggle span{display:none;}
+  }
   @media(prefers-reduced-motion:reduce){
     *{transition:none !important;animation:none !important;}
   }
@@ -1025,6 +1078,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
   <div class="topbar">
     <a class="back" href="index.html"><span aria-hidden="true">&larr;</span> Ankit Sinha</a>
     <div class="top-actions">
+      <button class="snap-btn" id="snap-btn" type="button" aria-label="Save horizon postcard PNG" title="Save postcard PNG (P)">snap</button>
       <button class="cmd-btn" type="button" data-cmd-open aria-label="Open quick jump palette" title="Quick jump (/ or Cmd+K)">&#x2318;K</button>
       <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Toggle ambient sound" aria-pressed="false" title="Play biome soundscape (M)">
         <svg class="icon-sound-off" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1067,7 +1121,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
       <button class="world-pill" type="button" data-world-btn="thar" aria-pressed="false">Thar</button>
       <button class="world-pill" type="button" data-world-btn="mariana" aria-pressed="false">Mariana</button>
     </div>
-    <p class="world-fact" id="world-fact" aria-live="polite">Click landmarks, hop through floating rings (Space), or cycle sky (T) and music (M).</p>
+    <p class="world-fact" id="world-fact" aria-live="polite">Click landmarks, hop rings (Space), cruise (A), or export postcard (P).</p>
   </div>
 </main>
 
@@ -1078,24 +1132,36 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
       <button class="ride-btn" id="ride-next" type="button" aria-label="Ride forward">&rsaquo;</button>
       <button class="hop-btn" id="hop-btn" type="button" aria-label="Hop">hop</button>
       <button class="sky-btn" id="sky-btn" type="button" aria-label="Cycle time of day" title="Cycle day / dusk / night (T)">sky: day</button>
-      <span class="cue-text" id="cue-text">drag / arrows · click landmarks</span>
+      <button class="auto-btn" id="auto-btn" type="button" aria-pressed="false" aria-label="Toggle ambient cruise" title="Toggle ambient cruise (A)">auto</button>
+      <span class="cue-text" id="cue-text">drag / arrows · hop rings</span>
     </div>
-    <span class="hint-keys">&larr;/&rarr; ride · Space hop · T sky · M audio · 1–8</span>
+    <span class="hint-keys">&larr;/&rarr; ride · Space hop · A auto · T sky · P snap · 1–8</span>
   </div>
   <svg id="horizon-svg" viewBox="0 62 1440 214" preserveAspectRatio="xMidYMax slice" aria-label="Infinite procedural landscape">
+    <defs id="static-defs">
+      <linearGradient id="headlamp-grad" x1="0%" y1="50%" x2="100%" y2="50%">
+        <stop offset="0%" stop-color="var(--illus-gold)" stop-opacity="0.28"/>
+        <stop offset="100%" stop-color="var(--illus-gold)" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
     <defs id="world-defs"></defs>
     <g id="sky-layer" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+    <g id="bg-parallax" opacity="0.25" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
     <g id="world-track" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
     <path id="terrain-fill" fill="var(--paper)" stroke="none"/>
     <path id="terrain-line" class="illus-red" fill="none" stroke-width="1.4" stroke-linecap="round"/>
     <g id="milestone-layer" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+    <g id="fx-layer" fill="none" stroke-linecap="round" pointer-events="none"></g>
     <g id="water-band" fill="none" stroke-linecap="round" stroke-linejoin="round">
       <path class="illus-water" stroke-width="1.2" opacity="0.6" d="M0 242 Q360 240 720 242 T1440 242"/>
       <g id="water-track"></g>
       <g id="water-ripples"></g>
     </g>
     <g id="runner" transform="translate(556 222)" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <g id="runner-tilt"></g>
+      <g id="runner-tilt">
+        <path id="headlamp" class="headlamp-cone" d="M10 -12 L154 -38 L154 8 Z" fill="url(#headlamp-grad)" stroke="none"/>
+        <g id="vehicle-body"></g>
+      </g>
     </g>
   </svg>
 </div>
@@ -1109,15 +1175,18 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
   var skyIdx = 0;
 
   var worldDefs = document.getElementById("world-defs");
+  var bgParallax = document.getElementById("bg-parallax");
   var worldTrack = document.getElementById("world-track");
   var waterTrack = document.getElementById("water-track");
   var skyLayer = document.getElementById("sky-layer");
   var terrainFill = document.getElementById("terrain-fill");
   var terrainLine = document.getElementById("terrain-line");
   var milestoneLayer = document.getElementById("milestone-layer");
+  var fxLayer = document.getElementById("fx-layer");
   var ripples = document.getElementById("water-ripples");
   var runner = document.getElementById("runner");
   var runnerTilt = document.getElementById("runner-tilt");
+  var vehicleBody = document.getElementById("vehicle-body");
   var svg = document.getElementById("horizon-svg");
   var horizon = document.getElementById("horizon");
   var cueEl = document.getElementById("cue-text");
@@ -1127,6 +1196,8 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
   var physicsEl = document.getElementById("world-physics");
   var odoEl = document.getElementById("world-odo");
   var skyBtn = document.getElementById("sky-btn");
+  var autoBtn = document.getElementById("auto-btn");
+  var snapBtn = document.getElementById("snap-btn");
   var pills = document.querySelectorAll("[data-world-btn]");
 
   var cache = new Map();
@@ -1135,9 +1206,11 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
   var posCursor = 0, negCursor = 0, nextIdx = 0;
   var activeEls = new Map();
   var collectedSlots = new Set();
-  var worldX = 0, waterX = 0, vel = 0, wheelAngle = 0, crankAngle = 0.7;
+  var particles = [];
+  var worldX = 0, waterX = 0, bgX = 0, vel = 0, wheelAngle = 0, crankAngle = 0.7;
   var jumpOffset = 0, jumpVel = 0, lastTime = null, rafId = null;
   var distPx = 0, starCount = 0;
+  var autoCruise = false;
   var leftDown = false, rightDown = false, shiftDown = false, btnDir = 0, inputDir = 0;
   var dragging = false, dragMoved = false, dragStartX = 0, lastPX = 0, lastPT = 0, dragVel = 0, suppressClick = false;
   var wheelBack = null, wheelFront = null, legFront = null, legBack = null, propEl = null;
@@ -1194,13 +1267,73 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
     var mode = SKIES[skyIdx];
     document.documentElement.setAttribute("data-sky", mode);
     if(skyBtn) skyBtn.textContent = "sky: " + mode;
+    if(window.SiteFavicon && window.SiteFavicon.sync) window.SiteFavicon.sync();
   }
   skyBtn.addEventListener("click", function(e){ e.stopPropagation(); setSky(skyIdx + 1); });
+
+  function setAuto(on){
+    autoCruise = !!on;
+    if(autoBtn){
+      autoBtn.classList.toggle("is-active", autoCruise);
+      autoBtn.setAttribute("aria-pressed", autoCruise ? "true" : "false");
+    }
+    if(autoCruise) ensureLoop();
+  }
+  if(autoBtn){
+    autoBtn.addEventListener("click", function(e){ e.stopPropagation(); setAuto(!autoCruise); });
+  }
+
+  function initParticles(worldId){
+    fxLayer.innerHTML = "";
+    particles = [];
+    for(var i = 0; i < 14; i++){
+      var el = document.createElementNS(SVG_NS, "line");
+      var x = (i * 109 + 37) % 1440;
+      var y = 84 + (i * 43) % 126;
+      var len = worldId === "tokyo" ? 11 : worldId === "mariana" ? 2 : 6;
+      el.setAttribute("class", "fx-mote");
+      el.setAttribute("stroke-width", worldId === "mariana" ? "1.3" : "0.95");
+      fxLayer.appendChild(el);
+      particles.push({ el: el, x: x, y: y, len: len, spd: 18 + (i % 5) * 9 });
+    }
+    updateParticles(0);
+  }
+
+  function updateParticles(dt){
+    if(!particles.length || !pack) return;
+    var isMariana = pack.id === "mariana";
+    var wind = (isMariana ? -8 : -22) - vel * 0.48;
+    for(var i = 0; i < particles.length; i++){
+      var p = particles[i];
+      if(dt > 0){
+        p.x = wrapMod(p.x + (wind - (isMariana ? 0 : p.spd)) * dt, 1460);
+        if(isMariana) p.y = 84 + wrapMod(p.y - 84 - p.spd * 0.55 * dt, 132);
+      }
+      var len = p.len + Math.min(18, Math.abs(vel) * 0.032);
+      p.el.setAttribute("x1", p.x.toFixed(1));
+      p.el.setAttribute("y1", p.y.toFixed(1));
+      p.el.setAttribute("x2", (isMariana ? p.x : p.x + len).toFixed(1));
+      p.el.setAttribute("y2", (isMariana ? p.y - 4.5 : p.y).toFixed(1));
+    }
+  }
+
+  function spawnLandPuff(sx, sy){
+    for(var i = -1; i <= 1; i += 2){
+      var c = document.createElementNS(SVG_NS, "circle");
+      c.setAttribute("class", "dust-puff");
+      c.setAttribute("cx", (sx + i * 7).toFixed(1));
+      c.setAttribute("cy", (sy - 1.5).toFixed(1));
+      c.setAttribute("r", "1.4");
+      c.setAttribute("stroke-width", "1.05");
+      fxLayer.appendChild(c);
+      (function(node){ setTimeout(function(){ node.remove(); }, 460); })(c);
+    }
+  }
 
   function renderVehicle(type){
     propEl = null; legFront = null; legBack = null; wheelBack = null; wheelFront = null;
     if(type === "rover"){
-      runnerTilt.innerHTML =
+      vehicleBody.innerHTML =
         '<g id="wheel-back" transform="translate(-10 -5)"><circle class="illus-gold" cx="0" cy="0" r="5" stroke-width="1.35"/><path class="illus-amber" stroke-width="1" d="M-4 0h8M0-4v8"/></g>' +
         '<g id="wheel-front" transform="translate(10 -5)"><circle class="illus-gold" cx="0" cy="0" r="5" stroke-width="1.35"/><path class="illus-amber" stroke-width="1" d="M-4 0h8M0-4v8"/></g>' +
         '<path class="illus-ink" stroke-width="1.3" d="M-10-5l4-5h12l4 5"/>' +
@@ -1209,7 +1342,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
       wheelBack = document.getElementById("wheel-back");
       wheelFront = document.getElementById("wheel-front");
     }else if(type === "shinkansen"){
-      runnerTilt.innerHTML =
+      vehicleBody.innerHTML =
         '<g id="wheel-back" transform="translate(-11 -4)"><circle class="illus-gold" cx="0" cy="0" r="4" stroke-width="1.2"/><path class="illus-ink" stroke-width="0.7" d="M-3 0h6"/></g>' +
         '<g id="wheel-front" transform="translate(10 -4)"><circle class="illus-gold" cx="0" cy="0" r="4" stroke-width="1.2"/><path class="illus-ink" stroke-width="0.7" d="M-3 0h6"/></g>' +
         '<path class="illus-ink" fill="var(--paper)" stroke-width="1.4" d="M-16-6h26q9 0 11-5-4-4-11-4h-26z"/>' +
@@ -1218,7 +1351,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
       wheelBack = document.getElementById("wheel-back");
       wheelFront = document.getElementById("wheel-front");
     }else if(type === "buggy"){
-      runnerTilt.innerHTML =
+      vehicleBody.innerHTML =
         '<g id="wheel-back" transform="translate(-10 -6.5)"><circle class="illus-ink" cx="0" cy="0" r="6.5" stroke-width="1.4"/><path class="illus-amber" stroke-width="0.9" d="M-5 0h10M0-5v10"/></g>' +
         '<g id="wheel-front" transform="translate(11 -5.5)"><circle class="illus-ink" cx="0" cy="0" r="5.5" stroke-width="1.35"/><path class="illus-amber" stroke-width="0.9" d="M-4 0h8M0-4v8"/></g>' +
         '<path class="illus-red" stroke-width="1.4" d="M-10-6.5l5-5h11l5 6"/>' +
@@ -1226,14 +1359,14 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
       wheelBack = document.getElementById("wheel-back");
       wheelFront = document.getElementById("wheel-front");
     }else if(type === "sub"){
-      runnerTilt.innerHTML =
+      vehicleBody.innerHTML =
         '<path class="illus-water" fill="var(--paper)" stroke-width="1.45" d="M-14-12q0-6 14-6t15 6q0 6-15 6t-14-6z"/>' +
         '<path class="illus-gold" stroke-width="1.3" d="M-4-18v-5h8v5"/>' +
         '<circle class="illus-gold" cx="6" cy="-12" r="2.6" stroke-width="1.15"/>' +
         '<path id="sub-prop" class="illus-red" stroke-width="1.3" d="M-17-16v8M-15-12h-4"/>';
       propEl = document.getElementById("sub-prop");
     }else{
-      runnerTilt.innerHTML =
+      vehicleBody.innerHTML =
         '<g id="wheel-back" transform="translate(-7 -6)"><circle class="illus-ink" cx="0" cy="0" r="6" stroke-width="1.3"/><path class="illus-ink" stroke-width="0.7" opacity="0.55" d="M-5.4 0h10.8M0-5.4v10.8"/></g>' +
         '<g id="wheel-front" transform="translate(9 -6)"><circle class="illus-ink" cx="0" cy="0" r="6" stroke-width="1.3"/><path class="illus-ink" stroke-width="0.7" opacity="0.55" d="M-5.4 0h10.8M0-5.4v10.8"/></g>' +
         '<path class="illus-red" stroke-width="1.4" d="M-7-6 0-6 5-15-4-15ZM-7-6-4-15M5-15 9-6M5-15 6-19 9-19"/>' +
@@ -1305,7 +1438,17 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
     collectedSlots.clear();
     posChunks = []; negChunks = [];
     posCursor = 0; negCursor = 0; nextIdx = 0;
-    worldX = 0; waterX = 0; vel = 0; jumpOffset = 0; jumpVel = 0;
+    worldX = 0; waterX = 0; bgX = 0; vel = 0; jumpOffset = 0; jumpVel = 0;
+
+    if(pack.bgParallax){
+      var bgG = document.createElementNS(SVG_NS, "g");
+      bgG.setAttribute("id", "bg-tile");
+      bgG.innerHTML = pack.bgParallax;
+      worldDefs.appendChild(bgG);
+      bgParallax.innerHTML = '<use href="#bg-tile"/><use href="#bg-tile" x="1440"/>';
+    }else{
+      bgParallax.innerHTML = "";
+    }
 
     Object.keys(pack.segments).forEach(function(id){
       var g = document.createElementNS(SVG_NS, "g");
@@ -1318,18 +1461,21 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
     titleEl.textContent = pack.label;
     coordsEl.textContent = pack.meta;
     physicsEl.textContent = pack.physics;
-    factEl.textContent = "Click landmarks, hop through floating rings (Space), or cycle sky (T) and music (M).";
-    cueEl.textContent = "drag / arrows · hop for rings";
+    factEl.textContent = "Click landmarks, hop rings (Space), cruise (A), or export postcard (P).";
+    cueEl.textContent = "drag / arrows · hop rings";
     loadStats(pack.id);
     renderSky(pack.skyMode);
     renderVehicle(pack.vehicle);
+    initParticles(pack.id);
     renderChunks();
     updateTerrainPath();
     updateMilestones();
     worldTrack.setAttribute("transform", "translate(0 0)");
     waterTrack.setAttribute("transform", "translate(0 0)");
+    bgParallax.setAttribute("transform", "translate(0 0)");
     runner.setAttribute("transform", "translate(" + BASE_X + " " + terrainY(BASE_X).toFixed(2) + ")");
     runnerTilt.setAttribute("transform", "");
+    if(window.SiteFavicon && window.SiteFavicon.sync) window.SiteFavicon.sync();
     if(window.SiteSound && window.SiteSound.setBiome){
       window.SiteSound.setBiome(pack.biomeSound);
     }
@@ -1431,6 +1577,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
     if(Math.random() < 0.08) saveStats();
     syncOdo();
     waterX += dx * 0.34;
+    bgX = wrapMod(bgX + dx * 0.25, TILE_W);
     wheelAngle = (wheelAngle + dx * (180 / (Math.PI * 6))) % 360;
     crankAngle += dx * 0.14;
     renderChunks();
@@ -1438,6 +1585,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
     updateMilestones();
     worldTrack.setAttribute("transform", "translate(" + (-worldX).toFixed(2) + " 0)");
     waterTrack.setAttribute("transform", "translate(" + (-wrapMod(waterX, TILE_W)).toFixed(2) + " 0)");
+    bgParallax.setAttribute("transform", "translate(" + (-bgX).toFixed(2) + " 0)");
     if(wheelBack) wheelBack.setAttribute("transform", (pack.vehicle === "rover" ? "translate(-10 -5)" : pack.vehicle === "shinkansen" ? "translate(-11 -4)" : pack.vehicle === "buggy" ? "translate(-10 -6.5)" : "translate(-7 -6)") + " rotate(" + wheelAngle.toFixed(1) + ")");
     if(wheelFront) wheelFront.setAttribute("transform", (pack.vehicle === "rover" ? "translate(10 -5)" : pack.vehicle === "shinkansen" ? "translate(10 -4)" : pack.vehicle === "buggy" ? "translate(11 -5.5)" : "translate(9 -6)") + " rotate(" + wheelAngle.toFixed(1) + ")");
     if(propEl){
@@ -1485,12 +1633,17 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
         var tgt = inputDir * pack.cruise * (shiftDown ? 1.45 : 1);
         vel += (tgt - vel) * Math.min(1, 9 * dt);
         advanceWorld(vel * dt);
+      }else if(autoCruise){
+        var atgt = pack.cruise * 0.62;
+        vel += (atgt - vel) * Math.min(1, 4.5 * dt);
+        advanceWorld(vel * dt);
       }else if(vel !== 0){
         vel *= Math.exp(-(pack.drag || 4.2) * dt);
         if(Math.abs(vel) < 1.2) vel = 0;
         if(vel !== 0) advanceWorld(vel * dt);
       }
     }
+    updateParticles(dt);
     if(window.SiteSound && pack){
       window.SiteSound.setSpeed(Math.min(1, Math.abs(vel) / pack.cruise));
     }
@@ -1501,6 +1654,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
       if(jumpOffset >= 0 && jumpVel > 0){
         var impact = jumpVel;
         jumpOffset = 0; jumpVel = 0;
+        spawnLandPuff(BASE_X, terrainY(worldX + BASE_X));
         if(window.SiteSound && window.SiteSound.playLand) window.SiteSound.playLand(impact, pack.biomeSound);
       }
     }
@@ -1512,11 +1666,97 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
     var lean = jumpOffset < 0 ? Math.max(-7, Math.min(6, jumpVel * 0.03)) : Math.max(-14, Math.min(14, slope + vel * 0.01));
     runnerTilt.setAttribute("transform", Math.abs(lean) > 0.15 ? "rotate(" + lean.toFixed(1) + " 0 -6)" : "");
 
-    if(inputDir !== 0 || vel !== 0 || dragging || jumpOffset < 0 || jumpVel !== 0){
+    if(autoCruise || inputDir !== 0 || vel !== 0 || dragging || jumpOffset < 0 || jumpVel !== 0){
       rafId = requestAnimationFrame(tick);
     }else{
       saveStats();
     }
+  }
+
+  function buildPostcardSvgString(){
+    var cs = getComputedStyle(document.documentElement);
+    function cv(name, fb){ return cs.getPropertyValue(name).trim() || fb; }
+    var vars = {
+      "--paper": cv("--paper", cv("--bg", "#ffffff")),
+      "--bg": cv("--bg", "#ffffff"),
+      "--illus-red": cv("--illus-red", "#c84b31"),
+      "--illus-gold": cv("--illus-gold", "#b6802c"),
+      "--illus-amber": cv("--illus-amber", "#c97c2f"),
+      "--illus-sage": cv("--illus-sage", "#4e7c44"),
+      "--illus-trunk": cv("--illus-trunk", "#7d6654"),
+      "--illus-water": cv("--illus-water", "#537ea8"),
+      "--illus-ink": cv("--illus-ink", "#191918"),
+      "--accent": cv("--accent", "#c84b31"),
+      "--dim": cv("--dim", "#6f6c65"),
+      "--star-opacity": cv("--star-opacity", "0"),
+    };
+    var clone = svg.cloneNode(true);
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    clone.setAttribute("width", "1440");
+    clone.setAttribute("height", "214");
+    var styleNode = document.createElementNS(SVG_NS, "style");
+    styleNode.textContent =
+      ".illus-red{stroke:" + vars["--illus-red"] + ";}" +
+      ".illus-gold{stroke:" + vars["--illus-gold"] + ";}" +
+      ".illus-amber{stroke:" + vars["--illus-amber"] + ";}" +
+      ".illus-sage{stroke:" + vars["--illus-sage"] + ";}" +
+      ".illus-trunk{stroke:" + vars["--illus-trunk"] + ";}" +
+      ".illus-water{stroke:" + vars["--illus-water"] + ";}" +
+      ".illus-ink{stroke:" + vars["--illus-ink"] + ";}" +
+      ".leaf-fill{fill:" + vars["--illus-gold"] + ";fill-opacity:.22;}" +
+      ".runner-head{fill:" + vars["--bg"] + ";}" +
+      ".sky-stars{opacity:" + vars["--star-opacity"] + ";}" +
+      ".fx-mote{stroke:" + vars["--dim"] + ";opacity:.38;}" +
+      ".beacon-dot{fill:" + vars["--illus-red"] + ";}";
+    var bgRect = document.createElementNS(SVG_NS, "rect");
+    bgRect.setAttribute("x", "0"); bgRect.setAttribute("y", "62");
+    bgRect.setAttribute("width", "1440"); bgRect.setAttribute("height", "214");
+    bgRect.setAttribute("fill", vars["--paper"]);
+    clone.insertBefore(styleNode, clone.firstChild);
+    clone.insertBefore(bgRect, styleNode.nextSibling);
+    var raw = new XMLSerializer().serializeToString(clone);
+    return raw.replace(/var\\((--[a-z-]+)\\)/g, function(_, k){ return vars[k] || "#888"; });
+  }
+  window.buildPostcardSvgString = buildPostcardSvgString;
+
+  function exportPostcard(){
+    if(!pack) return;
+    var svgStr = buildPostcardSvgString();
+    var blob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var img = new Image();
+    img.onload = function(){
+      var c = document.createElement("canvas");
+      c.width = 1440; c.height = 248;
+      var ctx = c.getContext("2d");
+      var cs = getComputedStyle(document.documentElement);
+      ctx.fillStyle = cs.getPropertyValue("--paper").trim() || cs.getPropertyValue("--bg").trim() || "#ffffff";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, 1440, 214);
+      ctx.fillStyle = cs.getPropertyValue("--dim").trim() || "#6f6c65";
+      ctx.font = "12px monospace";
+      ctx.fillText("anki.site/worlds · " + pack.label + " · " + pack.meta + " · " + odoEl.textContent, 24, 234);
+      URL.revokeObjectURL(url);
+      c.toBlob(function(pngBlob){
+        if(!pngBlob) return;
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(pngBlob);
+        a.download = "anki-site-" + pack.id + ".png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+        if(snapBtn){
+          snapBtn.textContent = "saved";
+          snapBtn.classList.add("is-saved");
+          setTimeout(function(){ snapBtn.textContent = "snap"; snapBtn.classList.remove("is-saved"); }, 1500);
+        }
+      }, "image/png");
+    };
+    img.src = url;
+  }
+  if(snapBtn){
+    snapBtn.addEventListener("click", function(e){ e.stopPropagation(); exportPostcard(); });
   }
 
   function svgCoords(e){
@@ -1532,6 +1772,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
   horizon.addEventListener("pointerdown", function(e){
     if(e.button !== undefined && e.button !== 0) return;
     if(e.target.closest("button")) return;
+    setAuto(false);
     dragging = true; dragMoved = false; dragStartX = e.clientX; lastPX = e.clientX; lastPT = performance.now(); dragVel = 0; vel = 0;
     try{ horizon.setPointerCapture(e.pointerId); }catch(_){}
     ensureLoop();
@@ -1582,7 +1823,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
   function syncInputDir(){
     var kd = (rightDown ? 1 : 0) - (leftDown ? 1 : 0);
     inputDir = kd !== 0 ? kd : btnDir;
-    if(inputDir !== 0) ensureLoop();
+    if(inputDir !== 0){ setAuto(false); ensureLoop(); }
   }
   function bindBtn(el, dir){
     el.addEventListener("pointerdown", function(e){ e.stopPropagation(); e.preventDefault(); btnDir = dir; el.classList.add("active"); syncInputDir(); });
@@ -1604,6 +1845,8 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
     if(e.key === "ArrowRight"){ e.preventDefault(); rightDown = true; syncInputDir(); }
     else if(e.key === "ArrowLeft"){ e.preventDefault(); leftDown = true; syncInputDir(); }
     else if(e.code === "Space" && e.target.tagName !== "BUTTON" && e.target.tagName !== "A"){ e.preventDefault(); hop(); }
+    else if(e.key === "a" || e.key === "A"){ setAuto(!autoCruise); }
+    else if(e.key === "p" || e.key === "P"){ exportPostcard(); }
     else if(e.key === "t" || e.key === "T"){ setSky(skyIdx + 1); }
     else if(e.key >= "1" && e.key <= "8"){
       var id = WORLD_IDS[parseInt(e.key, 10) - 1];

@@ -52,9 +52,11 @@
   }
 
   const ITEMS = [
-    { label: "Home — Portfolio & Delhi horizon", meta: "page", action: () => location.href = buildUrl("index.html") },
-    { label: "Now & Stack — What I'm building", meta: "page", action: () => location.href = buildUrl("now.html") },
-    { label: "Worlds Playground — Infinite horizons", meta: "8 biomes", action: () => location.href = buildUrl("worlds.html") },
+    { label: "Home — Portfolio & Delhi horizon", meta: "g h", action: () => location.href = buildUrl("index.html") },
+    { label: "Now & Stack — What I'm building", meta: "g n", action: () => location.href = buildUrl("now.html") },
+    { label: "Worlds Playground — Infinite horizons", meta: "g w · 8 biomes", action: () => location.href = buildUrl("worlds.html") },
+    { label: "Work Directory — All case studies", meta: "g k", action: () => location.href = buildUrl("work/index.html") },
+    { label: "Notes Index — All engineering notes", meta: "g t", action: () => location.href = buildUrl("notes/index.html") },
     { label: "World: Himalayas", meta: "worlds#himalayas", action: () => location.href = buildUrl("worlds.html#himalayas") },
     { label: "World: Tokyo (Shinkansen)", meta: "worlds#tokyo", action: () => location.href = buildUrl("worlds.html#tokyo") },
     { label: "World: Thar Desert (Buggy)", meta: "worlds#thar", action: () => location.href = buildUrl("worlds.html#thar") },
@@ -174,17 +176,77 @@
     el.addEventListener("click", (e) => { e.stopPropagation(); open(); });
   });
 
+  // Silent hover/focus link prefetch
+  const prefetched = new Set();
+  function maybePrefetch(target) {
+    const a = target && target.closest ? target.closest("a[href]") : null;
+    if (!a) return;
+    const raw = a.getAttribute("href") || "";
+    if (!raw || raw.startsWith("#") || raw.startsWith("mailto:") || raw.startsWith("javascript:")) return;
+    const conn = navigator.connection;
+    if (conn && (conn.saveData || conn.effectiveType === "2g")) return;
+    try {
+      const u = new URL(a.href, location.href);
+      if (u.origin !== location.origin) return;
+      if (u.pathname.endsWith(".pdf") || u.pathname === location.pathname) return;
+      const key = u.pathname + u.search;
+      if (prefetched.has(key)) return;
+      prefetched.add(key);
+      const link = document.createElement("link");
+      link.rel = "prefetch";
+      link.href = u.href;
+      document.head.appendChild(link);
+    } catch (_) {}
+  }
+  document.addEventListener("pointerenter", (e) => maybePrefetch(e.target), { capture: true, passive: true });
+  document.addEventListener("mouseover", (e) => maybePrefetch(e.target), { passive: true });
+  document.addEventListener("focusin", (e) => maybePrefetch(e.target), { passive: true });
+
+  // Vim-style g + key navigation chords
+  const CHORDS = {
+    h: "index.html",
+    n: "now.html",
+    w: "worlds.html",
+    k: "work/index.html",
+    t: "notes/index.html",
+  };
+  let gTimer = null;
+  let gArmed = false;
+  function clearChord() {
+    gArmed = false;
+    clearTimeout(gTimer);
+  }
+
   document.addEventListener("keydown", (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
+      clearChord();
       if (backdrop && backdrop.classList.contains("is-open")) close();
       else open();
       return;
     }
     if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.isContentEditable)) return;
-    if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key === "/") {
+    if (backdrop && backdrop.classList.contains("is-open")) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) { clearChord(); return; }
+    if (e.key === "/") {
       e.preventDefault();
+      clearChord();
       open();
+      return;
+    }
+    const k = e.key.toLowerCase();
+    if (gArmed) {
+      clearChord();
+      if (CHORDS[k]) {
+        e.preventDefault();
+        location.href = buildUrl(CHORDS[k]);
+      }
+      return;
+    }
+    if (k === "g") {
+      gArmed = true;
+      clearTimeout(gTimer);
+      gTimer = setTimeout(clearChord, 900);
     }
   });
 

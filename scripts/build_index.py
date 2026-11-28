@@ -860,7 +860,7 @@ html_doc = f'''<!DOCTYPE html>
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="application/rss+xml" title="Ankit Sinha — Notes" href="https://anki.site/rss.xml">
 <script type="application/ld+json">{{"@context":"https://schema.org","@type":"Person","name":"Ankit Sinha","url":"https://anki.site/","jobTitle":"Backend and AI Infrastructure Engineer","homeLocation":{{"@type":"Place","name":"New Delhi, India"}},"sameAs":["https://github.com/itsgintoki","https://www.linkedin.com/in/ank1202/"]}}</script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='10'%20fill='%23c84b31'/%3E%3Ctext%20x='32'%20y='42'%20text-anchor='middle'%20font-family='Georgia,serif'%20font-size='26'%20fill='white'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="icon" id="site-favicon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='10'%20fill='%23c84b31'/%3E%3Ctext%20x='32'%20y='42'%20text-anchor='middle'%20font-family='Georgia,serif'%20font-size='26'%20fill='white'%3EA%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400&display=swap" rel="stylesheet">
@@ -873,7 +873,7 @@ html_doc = f'''<!DOCTYPE html>
 }})();
 </script>
 <script src="assets/sound.js?v=3" defer></script>
-<script src="assets/cmd.js?v=1" defer></script>
+<script src="assets/cmd.js?v=2" defer></script>
 <style>
   :root {{
     --serif: "Source Serif 4", ui-serif, Georgia, "Times New Roman", serif;
@@ -2082,15 +2082,15 @@ html_doc = f'''<!DOCTYPE html>
 
 <main class="wrap" id="main">
   <div class="sections" id="sections">
-    <section class="section active" data-section="0" aria-label="Intro">
-      <h1>Hey, I'm Ankit.</h1>
+    <section class="section active h-card" data-section="0" aria-label="Intro">
+      <h1>Hey, I'm <span class="p-name">Ankit</span>.</h1>
 
       <div class="meta" aria-label="Location: New Delhi, India">
         <svg class="meta-icon" width="16" height="14" viewBox="0 0 20 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M2 16h16M4 16V5h12v11M3 5h14M6 3h8v2H6z"/>
           <path d="M8 16v-5a2 2 0 0 1 4 0v5"/>
         </svg>
-        <span>New Delhi</span>
+        <span class="p-locality">New Delhi</span>
         <button class="coords-btn" id="coords-btn" type="button" title="Toggle local time in New Delhi" aria-label="New Delhi coordinates — click to show local IST time">
           <span class="coords-stack">
             <span>28.6139° N</span>
@@ -2098,17 +2098,17 @@ html_doc = f'''<!DOCTYPE html>
           </span>
           <span class="ist-time" id="ist-time"></span>
         </button>
-        <span>India</span>
+        <span class="p-country-name">India</span>
         <span class="country-badge">IN</span>
       </div>
 
       <p>
         Backend and AI infrastructure engineer studying IT at MAIT. Active on
-        <span class="ilink"><svg class="ilink-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><a href="https://github.com/itsgintoki" target="_blank" rel="me noopener">GitHub</a></span>
-        and <a href="https://www.linkedin.com/in/ank1202/" target="_blank" rel="me noopener">LinkedIn</a>; happy to share my
+        <span class="ilink"><svg class="ilink-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><a class="u-url" href="https://github.com/itsgintoki" target="_blank" rel="me noopener">GitHub</a></span>
+        and <a class="u-url" href="https://www.linkedin.com/in/ank1202/" target="_blank" rel="me noopener">LinkedIn</a>; happy to share my
         <a href="resume.pdf?v=4" target="_blank" rel="noopener">resume</a>
         or talk over
-        <span class="ilink"><svg class="ilink-ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><a href="mailto:sinhaankit12jan@gmail.com">email</a></span>.
+        <span class="ilink"><svg class="ilink-ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><a class="u-email" href="mailto:sinhaankit12jan@gmail.com">email</a></span>.
       </p>
 
       <p>
@@ -2281,6 +2281,10 @@ html_doc = f'''<!DOCTYPE html>
     light: {{ spring: "#ffffff", summer: "#fdf6e7", monsoon: "#eef3f7", autumn: "#faf1eb" }},
     dark: {{ spring: "#0d0d0c", summer: "#16110b", monsoon: "#0a1118", autumn: "#150e0c" }}
   }};
+  var FAV_ACCENTS = {{
+    light: {{ spring: "#c84b31", summer: "#cf5628", monsoon: "#9f5244", autumn: "#b8442a" }},
+    dark: {{ spring: "#e06b50", summer: "#ea7846", monsoon: "#bf7363", autumn: "#d46246" }}
+  }};
   var SEASONS = ["spring", "summer", "monsoon", "autumn"];
   var seasonIdx = 0;
 
@@ -2289,6 +2293,14 @@ html_doc = f'''<!DOCTYPE html>
     var attr = document.documentElement.getAttribute("data-theme");
     if(attr === "light" || attr === "dark") return attr;
     return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }}
+  function syncFavicon(){{
+    var el = document.getElementById("site-favicon");
+    if(!el) return;
+    var mode = effectiveTheme();
+    var season = SEASONS[seasonIdx] || "spring";
+    var hex = (FAV_ACCENTS[mode] && FAV_ACCENTS[mode][season]) || "#c84b31";
+    el.setAttribute("href", "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='10' fill='" + hex + "'/><text x='32' y='42' text-anchor='middle' font-family='Georgia,serif' font-size='26' fill='white'>A</text></svg>"));
   }}
   function syncThemeColor(){{
     var metas = document.querySelectorAll('meta[name="theme-color"]');
@@ -2316,13 +2328,15 @@ html_doc = f'''<!DOCTYPE html>
     try{{ localStorage.setItem("theme", next); }}catch(e){{}}
     syncToggle();
     syncThemeColor();
+    syncFavicon();
   }}
   syncToggle();
   syncThemeColor();
+  syncFavicon();
   btn.addEventListener("click", toggleTheme);
   if(window.matchMedia){{
     var mq = window.matchMedia("(prefers-color-scheme: dark)");
-    if(mq.addEventListener) mq.addEventListener("change", function(){{ syncToggle(); syncThemeColor(); }});
+    if(mq.addEventListener) mq.addEventListener("change", function(){{ syncToggle(); syncThemeColor(); syncFavicon(); }});
   }}
 
   var coordsBtn = document.getElementById("coords-btn");
@@ -2369,7 +2383,7 @@ html_doc = f'''<!DOCTYPE html>
   var keysBtn = document.getElementById("keys-toggle");
   var keysWhisper = document.getElementById("keys-whisper");
   var keysOpen = false;
-  var KEYS_TEXT = "\u2190/\u2192 ride \u00b7 Shift sprint \u00b7 Space bell \u00b7 S season \u00b7 M sound \u00b7 D theme \u00b7 W worlds \u00b7 / jump \u00b7 1\u20134";
+  var KEYS_TEXT = "\u2190/\u2192 ride \u00b7 Shift sprint \u00b7 Space bell \u00b7 S season \u00b7 M sound \u00b7 D theme \u00b7 W worlds \u00b7 / jump \u00b7 g+h/w/n/k/t \u00b7 1\u20134";
   function setKeysOpen(on){{
     keysOpen = !!on;
     if(keysBtn){{
@@ -2404,6 +2418,7 @@ html_doc = f'''<!DOCTYPE html>
     if(seasonPill) seasonPill.textContent = name;
     try{{ localStorage.setItem("season", name); }}catch(e){{}}
     syncThemeColor();
+    syncFavicon();
     if(window.SiteSound) window.SiteSound.setSeason(name);
   }}
 

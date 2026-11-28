@@ -11,6 +11,16 @@
     return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   }
 
+  function syncFavicon() {
+    const link = document.querySelector('link[rel="icon"]');
+    if (!link) return;
+    const cs = getComputedStyle(document.documentElement);
+    const hex = cs.getPropertyValue("--accent").trim() || cs.getPropertyValue("--illus-red").trim() || "#c84b31";
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='10' fill='${hex}'/><text x='32' y='42' text-anchor='middle' font-family='Georgia,serif' font-size='26' fill='white'>A</text></svg>`;
+    link.setAttribute("href", "data:image/svg+xml," + encodeURIComponent(svg));
+  }
+  window.SiteFavicon = { sync: syncFavicon };
+
   function syncThemeColor() {
     const metas = document.querySelectorAll('meta[name="theme-color"]');
     if (!metas.length) return;
@@ -35,15 +45,17 @@
     try { localStorage.setItem("theme", next); } catch (_) {}
     syncToggle();
     syncThemeColor();
+    syncFavicon();
   }
 
   syncToggle();
   syncThemeColor();
+  syncFavicon();
   if (btn) btn.addEventListener("click", toggleTheme);
 
   if (window.matchMedia) {
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    if (mq.addEventListener) mq.addEventListener("change", () => { syncToggle(); syncThemeColor(); });
+    if (mq.addEventListener) mq.addEventListener("change", () => { syncToggle(); syncThemeColor(); syncFavicon(); });
   }
 
   const bar = document.getElementById("read-progress");
@@ -63,6 +75,57 @@
     window.addEventListener("resize", updateProgress, { passive: true });
   }
 
+  // Auto reading time in .case-header .eyebrow on essays / case studies / now
+  const eyebrow = document.querySelector(".case-header .eyebrow");
+  const sections = document.querySelectorAll(".case-section");
+  if (eyebrow && sections.length && !eyebrow.querySelector(".read-time")) {
+    let text = "";
+    sections.forEach((sec) => {
+      const clone = sec.cloneNode(true);
+      clone.querySelectorAll("svg, .sim-bar, .sim-trace").forEach((n) => n.remove());
+      text += " " + (clone.textContent || "");
+    });
+    const words = text.trim().split(/\s+/).filter(Boolean).length;
+    if (words >= 45) {
+      const mins = Math.max(1, Math.round(words / 210));
+      const span = document.createElement("span");
+      span.className = "read-time";
+      span.textContent = ` · ${mins} min read`;
+      eyebrow.appendChild(span);
+    }
+  }
+
+  // Click-to-copy deep link feedback on h2 .h-anchor
+  document.querySelectorAll("h2[id] .h-anchor").forEach((a) => {
+    let timer = null;
+    a.addEventListener("click", () => {
+      const href = a.getAttribute("href") || "";
+      if (!href.startsWith("#")) return;
+      const fullUrl = location.origin + location.pathname + href;
+      const mark = () => {
+        clearTimeout(timer);
+        a.classList.add("is-copied");
+        timer = setTimeout(() => a.classList.remove("is-copied"), 1500);
+      };
+      const fallbackCopy = () => {
+        const ta = document.createElement("textarea");
+        ta.value = fullUrl;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (_) {}
+        document.body.removeChild(ta);
+        mark();
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullUrl).then(mark).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    });
+  });
+
   document.querySelectorAll(".state-diagram").forEach((box) => {
     const svg = box.querySelector("svg");
     const caption = box.querySelector(".diagram-caption");
@@ -75,7 +138,9 @@
     let simTimer = null;
 
     function applyState(activeId) {
-      svg.classList.toggle("is-inspecting", Boolean(activeId));
+      const on = Boolean(activeId);
+      svg.classList.toggle("is-inspecting", on);
+      svg.classList.toggle("has-selection", on);
       steps.forEach((step) => {
         const hit = step.getAttribute("data-node") === activeId;
         step.classList.toggle("is-selected", hit);
@@ -83,7 +148,7 @@
       });
       edges.forEach((edge) => {
         const list = (edge.getAttribute("data-nodes") || "").split(/\s+/);
-        edge.classList.toggle("is-edge-hot", Boolean(activeId) && list.includes(activeId));
+        edge.classList.toggle("is-edge-hot", on && list.includes(activeId));
       });
       if (activeId) {
         const target = steps.find((s) => s.getAttribute("data-node") === activeId);
@@ -175,6 +240,15 @@
   document.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.isContentEditable)) return;
+    const cmdOpen = document.querySelector(".cmd-backdrop.is-open");
+    if (cmdOpen) return;
     if (e.key === "d" || e.key === "D") toggleTheme();
+    else if (e.key === "[") {
+      const prev = document.querySelector(".case-footer .prev, .case-footer .back");
+      if (prev && prev.href) location.href = prev.href;
+    } else if (e.key === "]") {
+      const next = document.querySelector(".case-footer .next");
+      if (next && next.href) location.href = next.href;
+    }
   });
 })();

@@ -1,4 +1,4 @@
-"""Verify generator parity (index & worlds), local links/fragments, JSON-LD, sitemap.xml, and rss.xml."""
+"""Verify generator parity (index & worlds), local links/fragments, JSON-LD, llms.txt, sitemap.xml, and rss.xml."""
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -82,6 +82,10 @@ def main() -> None:
     parsed: dict[Path, DocInspector] = {}
     errors: list[str] = []
 
+    for extra in ("llms.txt", "robots.txt"):
+        if not (ROOT / extra).exists():
+            errors.append(f"Missing {extra}")
+
     for page in html_files:
         if not page.exists():
             errors.append(f"Missing HTML page: {page}")
@@ -130,7 +134,7 @@ def main() -> None:
         errors.append(f"Expected {WORLD_PACK_COUNT} world packs, found {len(world_packs)}")
     for wp in world_packs:
         data = json.loads(wp.read_text(encoding="utf-8"))
-        for key in ("id", "label", "meta", "gravity", "terrain", "milestones", "cycle", "segments"):
+        for key in ("id", "label", "meta", "gravity", "terrain", "milestones", "cycle", "segments", "bgParallax"):
             if key not in data:
                 errors.append(f"{wp.relative_to(ROOT)}: missing key {key!r}")
         for seg_id in data.get("cycle", []):
@@ -157,7 +161,7 @@ def main() -> None:
 
     rss_root = ET.fromstring((ROOT / "rss.xml").read_text(encoding="utf-8"))
     rss_links = {el.text.strip() for el in rss_root.findall("./channel/item/link") if el.text}
-    expected_rss = {f"{SITE_ORIGIN}/{p.relative_to(ROOT).as_posix()}" for p in sorted((ROOT / "notes").glob("*.html"))}
+    expected_rss = {f"{SITE_ORIGIN}/{p.relative_to(ROOT).as_posix()}" for p in sorted((ROOT / "notes").glob("*.html")) if p.name != "index.html"}
     for url in sorted(expected_rss - rss_links):
         errors.append(f"rss.xml: missing note {url}")
     for url in sorted(rss_links):
