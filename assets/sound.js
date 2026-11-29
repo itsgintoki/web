@@ -1,159 +1,227 @@
 (() => {
   const SEASONS = ["spring", "summer", "monsoon", "autumn"];
+
+  // All progressions use 4-bar cycles, 16 sixteenth-note steps per bar.
+  // Melodies are composed [stepIdx, freq, durBeats] tuples — zero random semitone clashes.
   const SEASON_AUDIO = {
     spring: {
-      voice: "chime", bpm: 64, swing: 0,
+      voice: "chime", bpm: 74, swing: 0,
       pad: [146.83, 220.00, 293.66],
       chords: [
-        { pad: [146.83, 220.00, 329.63], bass: 73.42, tones: [293.66, 369.99, 440.00, 587.33] },
-        { pad: [196.00, 246.94, 329.63], bass: 98.00, tones: [329.63, 392.00, 493.88, 587.33] },
-        { pad: [164.81, 246.94, 369.99], bass: 82.41, tones: [329.63, 392.00, 493.88, 659.25] },
-        { pad: [110.00, 164.81, 277.18], bass: 110.00, tones: [293.66, 329.63, 440.00, 554.37] },
+        { pad: [146.83, 220.00, 293.66], bass: 73.42, arp: [293.66, 369.99, 440.00, 554.37, 440.00, 369.99] },
+        { pad: [196.00, 293.66, 392.00], bass: 98.00, arp: [293.66, 392.00, 493.88, 587.33, 493.88, 392.00] },
+        { pad: [164.81, 246.94, 329.63], bass: 82.41, arp: [329.63, 392.00, 493.88, 659.25, 493.88, 392.00] },
+        { pad: [110.00, 164.81, 220.00], bass: 110.00, arp: [277.18, 329.63, 440.00, 554.37, 440.00, 329.63] },
       ],
-      filterType: "lowpass", cutoff: 340, q: 0.5, airGain: 0.016, padGain: 0.022,
-      delayTime: 0.40, delayFeedback: 0.30, reverbMix: 0.34, surfGain: 0,
+      filterType: "lowpass", cutoff: 340, q: 0.5, airGain: 0.012, padGain: 0.015,
+      delaySubdiv: 0.75, delayFeedback: 0.22, reverbMix: 0.30, surfGain: 0,
     },
     summer: {
-      voice: "chime", bpm: 68, swing: 0,
-      pad: [130.81, 196.00, 293.66],
+      voice: "chime", bpm: 80, swing: 0,
+      pad: [130.81, 196.00, 261.63],
       chords: [
-        { pad: [130.81, 196.00, 293.66], bass: 65.41, tones: [261.63, 329.63, 392.00, 523.25] },
-        { pad: [174.61, 261.63, 329.63], bass: 87.31, tones: [261.63, 329.63, 440.00, 587.33] },
-        { pad: [146.83, 220.00, 329.63], bass: 73.42, tones: [293.66, 349.23, 440.00, 523.25] },
-        { pad: [196.00, 246.94, 349.23], bass: 98.00, tones: [293.66, 392.00, 493.88, 587.33] },
+        { pad: [130.81, 196.00, 261.63], bass: 65.41, arp: [261.63, 329.63, 392.00, 493.88, 392.00, 329.63] },
+        { pad: [174.61, 261.63, 349.23], bass: 87.31, arp: [261.63, 349.23, 440.00, 523.25, 440.00, 349.23] },
+        { pad: [146.83, 220.00, 293.66], bass: 73.42, arp: [293.66, 349.23, 440.00, 523.25, 440.00, 349.23] },
+        { pad: [196.00, 293.66, 392.00], bass: 98.00, arp: [293.66, 392.00, 493.88, 587.33, 493.88, 392.00] },
       ],
-      filterType: "lowpass", cutoff: 460, q: 0.6, airGain: 0.022, padGain: 0.024,
-      delayTime: 0.38, delayFeedback: 0.28, reverbMix: 0.32, surfGain: 0,
+      filterType: "lowpass", cutoff: 430, q: 0.55, airGain: 0.016, padGain: 0.016,
+      delaySubdiv: 0.75, delayFeedback: 0.20, reverbMix: 0.28, surfGain: 0,
     },
     monsoon: {
-      voice: "chime", bpm: 62, swing: 0,
-      pad: [110.00, 164.81, 261.63],
+      voice: "chime", bpm: 68, swing: 0,
+      pad: [110.00, 164.81, 220.00],
       chords: [
-        { pad: [110.00, 164.81, 261.63], bass: 55.00, tones: [220.00, 261.63, 329.63, 392.00] },
-        { pad: [146.83, 220.00, 329.63], bass: 73.42, tones: [261.63, 293.66, 392.00, 440.00] },
-        { pad: [130.81, 196.00, 293.66], bass: 65.41, tones: [220.00, 261.63, 329.63, 440.00] },
-        { pad: [164.81, 246.94, 293.66], bass: 82.41, tones: [246.94, 293.66, 392.00, 493.88] },
+        { pad: [110.00, 164.81, 220.00], bass: 55.00, arp: [220.00, 261.63, 329.63, 392.00, 329.63, 261.63] },
+        { pad: [146.83, 220.00, 293.66], bass: 73.42, arp: [261.63, 293.66, 349.23, 440.00, 349.23, 293.66] },
+        { pad: [130.81, 196.00, 261.63], bass: 65.41, arp: [246.94, 293.66, 392.00, 440.00, 392.00, 293.66] },
+        { pad: [164.81, 246.94, 329.63], bass: 82.41, arp: [246.94, 329.63, 392.00, 493.88, 392.00, 329.63] },
       ],
-      filterType: "bandpass", cutoff: 760, q: 0.65, airGain: 0.072, padGain: 0.020,
-      delayTime: 0.44, delayFeedback: 0.34, reverbMix: 0.38, surfGain: 0,
+      filterType: "bandpass", cutoff: 720, q: 0.6, airGain: 0.056, padGain: 0.014,
+      delaySubdiv: 0.75, delayFeedback: 0.24, reverbMix: 0.34, surfGain: 0,
     },
     autumn: {
-      voice: "chime", bpm: 60, swing: 0,
-      pad: [174.61, 261.63, 329.63],
+      voice: "chime", bpm: 66, swing: 0,
+      pad: [174.61, 261.63, 349.23],
       chords: [
-        { pad: [174.61, 261.63, 329.63], bass: 87.31, tones: [349.23, 440.00, 523.25, 659.25] },
-        { pad: [146.83, 220.00, 329.63], bass: 73.42, tones: [329.63, 392.00, 440.00, 587.33] },
-        { pad: [130.81, 196.00, 293.66], bass: 65.41, tones: [293.66, 392.00, 440.00, 523.25] },
-        { pad: [164.81, 246.94, 349.23], bass: 82.41, tones: [293.66, 349.23, 440.00, 587.33] },
+        { pad: [174.61, 261.63, 349.23], bass: 87.31, arp: [261.63, 349.23, 440.00, 523.25, 440.00, 349.23] },
+        { pad: [146.83, 220.00, 293.66], bass: 73.42, arp: [261.63, 329.63, 392.00, 440.00, 392.00, 329.63] },
+        { pad: [130.81, 196.00, 261.63], bass: 65.41, arp: [246.94, 293.66, 392.00, 523.25, 392.00, 293.66] },
+        { pad: [164.81, 246.94, 329.63], bass: 82.41, arp: [246.94, 329.63, 392.00, 493.88, 392.00, 329.63] },
       ],
-      filterType: "bandpass", cutoff: 520, q: 1.05, airGain: 0.032, padGain: 0.022,
-      delayTime: 0.40, delayFeedback: 0.30, reverbMix: 0.34, surfGain: 0,
+      filterType: "bandpass", cutoff: 500, q: 0.95, airGain: 0.022, padGain: 0.015,
+      delaySubdiv: 0.75, delayFeedback: 0.22, reverbMix: 0.32, surfGain: 0,
     },
   };
 
-  // Keep exact expected getVoice() tokens while delivering deeply distinct musical engines
   const BIOME_AUDIO = {
     nyc: {
-      // Late-night smoky Manhattan jazz: Dm9 -> G13 -> Cmaj9 -> A7alt, walking upright bass, brushed swing ride
-      voice: "rhodes", bpm: 94, swing: 0.24,
-      pad: [146.83, 220.00, 261.63],
-      chords: [
-        { pad: [146.83, 220.00, 261.63], chord: [261.63, 329.63, 349.23, 440.00], walk: [73.42, 87.31, 110.00, 123.47], tones: [293.66, 349.23, 415.30, 440.00, 523.25, 587.33] },
-        { pad: [123.47, 174.61, 220.00], chord: [246.94, 329.63, 349.23, 440.00], walk: [98.00, 123.47, 146.83, 87.31], tones: [293.66, 349.23, 392.00, 493.88, 587.33, 659.25] },
-        { pad: [130.81, 196.00, 246.94], chord: [246.94, 293.66, 329.63, 392.00], walk: [65.41, 82.41, 98.00, 110.00], tones: [293.66, 329.63, 392.00, 493.88, 523.25, 659.25] },
-        { pad: [110.00, 196.00, 261.63], chord: [233.08, 277.18, 329.63, 392.00], walk: [110.00, 82.41, 98.00, 69.30], tones: [261.63, 311.13, 349.23, 440.00, 523.25, 622.25] },
-      ],
-      filterType: "lowpass", cutoff: 260, q: 0.6, airGain: 0.012, padGain: 0.016,
-      delayTime: 0.26, delayFeedback: 0.20, reverbMix: 0.28, surfGain: 0,
-    },
-    moon: {
-      // Expansive Zero-G Lunar cosmos: F#m11 -> Dmaj7#11 -> Aadd9 -> E6sus4, floating Lydian shimmer & Apollo telemetry
-      voice: "cosmos", bpm: 60, swing: 0,
-      pad: [92.50, 185.00, 277.18],
-      chords: [
-        { pad: [92.50, 185.00, 277.18], chord: [277.18, 369.99, 493.88, 659.25], bass: 46.25, tones: [440.00, 554.37, 659.25, 830.61, 987.77, 1318.51] },
-        { pad: [73.42, 146.83, 277.18], chord: [277.18, 369.99, 440.00, 622.25], bass: 73.42, tones: [440.00, 622.25, 659.25, 830.61, 1108.73, 1318.51] },
-        { pad: [110.00, 164.81, 246.94], chord: [246.94, 329.63, 440.00, 554.37], bass: 55.00, tones: [493.88, 554.37, 659.25, 880.00, 1108.73, 1318.51] },
-        { pad: [82.41, 164.81, 246.94], chord: [277.18, 329.63, 440.00, 659.25], bass: 41.20, tones: [440.00, 554.37, 739.99, 830.61, 987.77, 1244.51] },
-      ],
-      filterType: "lowpass", cutoff: 145, q: 0.4, airGain: 0.0004, padGain: 0.032,
-      delayTime: 0.62, delayFeedback: 0.46, reverbMix: 0.56, surfGain: 0,
-    },
-    mariana: {
-      // Creepy Hadal Abyss: tritone/minor-2nd pressure drones, hull creaks, bowed whale moans, cavernous sonar
-      voice: "sonar", bpm: 54, swing: 0,
-      pad: [41.20, 61.74, 87.31],
-      chords: [
-        { pad: [41.20, 58.27, 87.31], bass: 41.20, groan: [116.54, 110.00], tones: [349.23, 369.99, 523.25, 739.99] },
-        { pad: [43.65, 61.74, 92.50], bass: 43.65, groan: [123.47, 116.54], tones: [329.63, 349.23, 493.88, 698.46] },
-        { pad: [38.89, 55.00, 82.41], bass: 38.89, groan: [110.00, 103.83], tones: [311.13, 329.63, 466.16, 659.25] },
-        { pad: [41.20, 55.00, 87.31], bass: 41.20, groan: [103.83, 98.00], tones: [369.99, 392.00, 554.37, 783.99] },
-      ],
-      filterType: "lowpass", cutoff: 130, q: 0.5, airGain: 0.018, padGain: 0.036,
-      delayTime: 0.58, delayFeedback: 0.50, reverbMix: 0.60, surfGain: 0.012,
-    },
-    delhi: {
-      // Dusk Raag Yaman: Tanpura 4-string cycle (Pa-Sa'-Sa'-Sa), sitar meend slides, soft tabla pulse
-      voice: "sitar", bpm: 80, swing: 0,
+      // Late-night Blue Note Quartet: Dm9 -> G13 -> Cmaj9 -> A7alt @ 106 BPM w/ swing
+      voice: "rhodes", bpm: 106, swing: 0.24,
       pad: [146.83, 220.00, 293.66],
       chords: [
-        { pad: [146.83, 220.00, 293.66], tanpura: [220.00, 293.66, 293.66, 146.83], tones: [293.66, 329.63, 369.99, 415.30, 440.00, 493.88, 554.37, 587.33] },
-        { pad: [146.83, 220.00, 369.99], tanpura: [220.00, 293.66, 293.66, 146.83], tones: [329.63, 369.99, 415.30, 440.00, 493.88, 554.37, 587.33, 659.25] },
+        {
+          pad: [146.83, 220.00, 293.66],
+          chord: [261.63, 329.63, 349.23, 440.00], // Dm9
+          walk: [73.42, 87.31, 110.00, 123.47],
+          mel: [[2, 587.33, 0.82], [6, 659.25, 0.82], [10, 698.46, 0.82], [14, 659.25, 0.42]],
+        },
+        {
+          pad: [98.00, 196.00, 293.66],
+          chord: [246.94, 329.63, 349.23, 440.00], // G13
+          walk: [98.00, 123.47, 146.83, 103.83],
+          mel: [[0, 587.33, 1.25], [6, 523.25, 0.82], [10, 493.88, 0.82], [14, 440.00, 0.42]],
+        },
+        {
+          pad: [130.81, 196.00, 261.63],
+          chord: [246.94, 293.66, 329.63, 392.00], // Cmaj9
+          walk: [65.41, 82.41, 98.00, 110.00],
+          mel: [[2, 493.88, 0.82], [6, 587.33, 0.82], [10, 659.25, 1.32]],
+        },
+        {
+          pad: [110.00, 164.81, 220.00],
+          chord: [233.08, 277.18, 329.63, 392.00], // A7alt (G-C#-E-Bb)
+          walk: [110.00, 98.00, 82.41, 69.30],
+          mel: [[2, 659.25, 0.82], [6, 554.37, 0.82], [10, 587.33, 1.22]],
+        },
       ],
-      filterType: "lowpass", cutoff: 340, q: 0.5, airGain: 0.014, padGain: 0.020,
-      delayTime: 0.36, delayFeedback: 0.28, reverbMix: 0.36, surfGain: 0,
+      filterType: "lowpass", cutoff: 250, q: 0.5, airGain: 0.008, padGain: 0.008,
+      delaySubdiv: 0.5, delayFeedback: 0.12, reverbMix: 0.24, surfGain: 0,
+    },
+    moon: {
+      // Zero-G Apollo Odyssey: F#maj9 -> D#m11 -> Bmaj7#11 -> C#6sus4 @ 64 BPM
+      voice: "cosmos", bpm: 64, swing: 0,
+      pad: [92.50, 138.59, 185.00],
+      chords: [
+        {
+          pad: [92.50, 138.59, 277.18], bass: 46.25,
+          arp: [[0, 369.99, 0.78], [4, 554.37, 0.78], [8, 830.61, 0.78], [12, 932.33, 0.78]],
+        },
+        {
+          pad: [77.78, 116.54, 233.08], bass: 77.78,
+          arp: [[0, 311.13, 0.78], [4, 466.16, 0.78], [8, 698.46, 0.78], [12, 739.99, 0.78]],
+        },
+        {
+          pad: [123.47, 185.00, 246.94], bass: 61.74,
+          arp: [[0, 493.88, 0.78], [4, 698.46, 0.78], [8, 932.33, 0.78], [12, 739.99, 0.78]],
+        },
+        {
+          pad: [69.30, 138.59, 207.65], bass: 69.30,
+          arp: [[0, 415.30, 0.78], [4, 554.37, 0.78], [8, 739.99, 0.78], [12, 622.25, 0.72]],
+        },
+      ],
+      filterType: "lowpass", cutoff: 140, q: 0.4, airGain: 0.0003, padGain: 0.022,
+      delaySubdiv: 0.5, delayFeedback: 0.16, reverbMix: 0.44, surfGain: 0,
+    },
+    mariana: {
+      // Hadal Trench Abyss: E minor / tritone tension, cavernous sonar, whale groan, hull creak @ 58 BPM
+      voice: "sonar", bpm: 58, swing: 0,
+      pad: [41.20, 61.74, 82.41],
+      chords: [
+        { pad: [41.20, 61.74, 82.41], bass: 41.20, sonar: 987.77, creak: true, tones: [659.25, 622.25] },
+        { pad: [41.20, 61.74, 82.41], groan: [116.54, 103.83], bell: 622.25 },
+        { pad: [43.65, 65.41, 87.31], bass: 43.65, sonar: 698.46, tones: [587.33, 554.37] },
+        { pad: [41.20, 61.74, 82.41], groan: [103.83, 92.50], bell: 739.99 },
+      ],
+      filterType: "lowpass", cutoff: 130, q: 0.5, airGain: 0.015, padGain: 0.020,
+      delaySubdiv: 0.5, delayFeedback: 0.18, reverbMix: 0.46, surfGain: 0.010,
+    },
+    delhi: {
+      // Evening Raag Yaman Acoustic Fusion @ 88 BPM: Tanpura + Teentaal Tabla + Composed Sitar Bandish
+      voice: "sitar", bpm: 88, swing: 0,
+      pad: [146.83, 220.00, 293.66],
+      chords: [
+        {
+          pad: [146.83, 220.00, 293.66],
+          tanpura: [220.00, 293.66, 293.66, 146.83],
+          sitar: [[2, [277.18, 329.63], 1.25], [8, [329.63, 369.99], 0.82], [12, [369.99, 415.30], 1.15]],
+        },
+        {
+          pad: [146.83, 220.00, 293.66],
+          tanpura: [220.00, 293.66, 293.66, 146.83],
+          sitar: [[2, [415.30, 440.00], 1.45], [10, [440.00, 493.88], 1.35]],
+        },
+        {
+          pad: [146.83, 220.00, 369.99],
+          tanpura: [220.00, 293.66, 293.66, 146.83],
+          sitar: [[2, [493.88, 554.37], 1.25], [8, [554.37, 587.33], 1.20], [14, [587.33, 554.37], 0.72]],
+        },
+        {
+          pad: [146.83, 220.00, 293.66],
+          tanpura: [220.00, 293.66, 293.66, 146.83],
+          sitar: [[2, [493.88, 440.00], 1.25], [8, [415.30, 369.99], 0.82], [12, [329.63, 293.66], 1.15]],
+        },
+      ],
+      filterType: "lowpass", cutoff: 320, q: 0.5, airGain: 0.011, padGain: 0.012,
+      delaySubdiv: 0.5, delayFeedback: 0.14, reverbMix: 0.28, surfGain: 0,
     },
     himalayas: {
-      // Ladakhi Monastery & Alpine Pass: monk drone, singing bowls, sparse mountain bansuri flute
-      voice: "bowl", bpm: 58, swing: 0,
+      // Alpine Monastery & Bansuri Flute @ 68 BPM: Am9 -> G6 -> Fmaj7 -> Em7
+      voice: "bowl", bpm: 68, swing: 0,
       pad: [110.00, 164.81, 220.00],
       chords: [
-        { pad: [110.00, 164.81, 261.63], bass: 55.00, tones: [220.00, 261.63, 293.66, 329.63, 392.00, 440.00, 523.25] },
-        { pad: [146.83, 220.00, 293.66], bass: 73.42, tones: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33] },
-        { pad: [130.81, 196.00, 261.63], bass: 65.41, tones: [220.00, 261.63, 329.63, 392.00, 440.00, 523.25, 659.25] },
-        { pad: [110.00, 164.81, 293.66], bass: 55.00, tones: [220.00, 261.63, 293.66, 329.63, 392.00, 440.00] },
+        { pad: [110.00, 164.81, 220.00], bowl: 220.00, flute: [[4, 440.00, 1.30], [10, 523.25, 1.25]] },
+        { pad: [98.00, 146.83, 196.00], bowl: null, flute: [[2, 587.33, 1.25], [8, 659.25, 1.05], [13, 587.33, 0.62]] },
+        { pad: [87.31, 130.81, 174.61], bowl: 261.63, flute: [[4, 523.25, 1.30], [10, 659.25, 1.25]] },
+        { pad: [82.41, 123.47, 164.81], bowl: null, flute: [[2, 493.88, 1.30], [8, 440.00, 1.65]] },
       ],
-      filterType: "bandpass", cutoff: 640, q: 0.9, airGain: 0.044, padGain: 0.024,
-      delayTime: 0.52, delayFeedback: 0.42, reverbMix: 0.50, surfGain: 0.014,
+      filterType: "bandpass", cutoff: 620, q: 0.85, airGain: 0.036, padGain: 0.016,
+      delaySubdiv: 0.75, delayFeedback: 0.18, reverbMix: 0.40, surfGain: 0.012,
     },
     coast: {
-      // Konkan Sea Headlands: rhythmic ocean surf swell + warm marimba ostinato & Fmaj7->Dm9->Bbmaj7->C6 chords
-      voice: "marimba", bpm: 88, swing: 0.06,
-      pad: [87.31, 130.81, 220.00],
+      // Konkan Sunlit Marimba & Surf @ 98 BPM: Fmaj9 -> Dm9 -> Bbmaj7 -> C6/9
+      voice: "marimba", bpm: 98, swing: 0.10,
+      pad: [87.31, 130.81, 174.61],
       chords: [
-        { pad: [87.31, 174.61, 220.00], chord: [261.63, 329.63, 349.23, 440.00], bass: 87.31, tones: [261.63, 329.63, 349.23, 440.00, 523.25, 587.33] },
-        { pad: [73.42, 146.83, 220.00], chord: [261.63, 329.63, 349.23, 440.00], bass: 73.42, tones: [293.66, 349.23, 440.00, 523.25, 587.33, 659.25] },
-        { pad: [116.54, 174.61, 261.63], chord: [233.08, 293.66, 349.23, 440.00], bass: 58.27, tones: [233.08, 293.66, 349.23, 440.00, 523.25, 587.33] },
-        { pad: [130.81, 196.00, 261.63], chord: [261.63, 329.63, 392.00, 440.00], bass: 65.41, tones: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25] },
+        { pad: [87.31, 130.81, 174.61], bass: [87.31, 130.81], marimba: [[0, 349.23], [3, 440.00], [6, 523.25], [8, 659.25], [11, 523.25], [14, 440.00]] },
+        { pad: [73.42, 110.00, 146.83], bass: [73.42, 110.00], marimba: [[0, 293.66], [3, 349.23], [6, 440.00], [8, 587.33], [11, 440.00], [14, 349.23]] },
+        { pad: [116.54, 174.61, 233.08], bass: [58.27, 87.31], marimba: [[0, 233.08], [3, 293.66], [6, 349.23], [8, 440.00], [11, 349.23], [14, 293.66]] },
+        { pad: [130.81, 196.00, 261.63], bass: [65.41, 98.00], marimba: [[0, 261.63], [3, 329.63], [6, 392.00], [8, 440.00], [11, 392.00], [14, 329.63]] },
       ],
-      filterType: "lowpass", cutoff: 430, q: 0.45, airGain: 0.042, padGain: 0.020,
-      delayTime: 0.34, delayFeedback: 0.26, reverbMix: 0.35, surfGain: 0.034,
+      filterType: "lowpass", cutoff: 420, q: 0.45, airGain: 0.036, padGain: 0.013,
+      delaySubdiv: 0.5, delayFeedback: 0.14, reverbMix: 0.28, surfGain: 0.030,
     },
     tokyo: {
-      // Midnight Rainy Tokyo: Hirajoshi scale koto cascades, warm lo-fi neon Rhodes/pad, rain hiss & rim groove
-      voice: "koto", bpm: 78, swing: 0.08,
-      pad: [164.81, 246.94, 293.66],
+      // Rainy Midnight Shibuya Lo-Fi / City Pop @ 86 BPM: Em9 -> A13 -> Dmaj9 -> B7alt
+      voice: "koto", bpm: 86, swing: 0.15,
+      pad: [82.41, 123.47, 164.81],
       chords: [
-        { pad: [164.81, 246.94, 293.66], chord: [246.94, 293.66, 329.63, 392.00], bass: 82.41, tones: [329.63, 349.23, 440.00, 493.88, 523.25, 659.25] },
-        { pad: [130.81, 196.00, 246.94], chord: [246.94, 329.63, 392.00, 493.88], bass: 65.41, tones: [329.63, 392.00, 440.00, 493.88, 523.25, 659.25] },
-        { pad: [110.00, 196.00, 261.63], chord: [246.94, 261.63, 329.63, 392.00], bass: 55.00, tones: [261.63, 329.63, 349.23, 440.00, 523.25, 659.25] },
-        { pad: [123.47, 164.81, 246.94], chord: [220.00, 246.94, 329.63, 369.99], bass: 61.74, tones: [293.66, 329.63, 349.23, 440.00, 493.88, 659.25] },
+        {
+          pad: [82.41, 123.47, 164.81], bass: [82.41, 123.47],
+          chord: [246.94, 293.66, 369.99, 493.88], // Em9
+          koto: [[6, 587.33, 0.25], [8, 659.25, 0.44], [14, 739.99, 0.26]],
+        },
+        {
+          pad: [110.00, 164.81, 220.00], bass: [55.00, 82.41],
+          chord: [246.94, 277.18, 329.63, 392.00], // A13
+          koto: [[2, 739.99, 0.42], [6, 659.25, 0.42], [10, 587.33, 0.42], [14, 554.37, 0.26]],
+        },
+        {
+          pad: [73.42, 110.00, 146.83], bass: [73.42, 110.00],
+          chord: [277.18, 329.63, 369.99, 440.00], // Dmaj9
+          koto: [[6, 587.33, 0.42], [10, 659.25, 0.42], [14, 880.00, 0.26]],
+        },
+        {
+          pad: [61.74, 123.47, 185.00], bass: [61.74, 92.50],
+          chord: [246.94, 311.13, 349.23, 440.00], // B7alt
+          koto: [[2, 739.99, 0.42], [6, 659.25, 0.42], [10, 622.25, 0.42], [14, 493.88, 0.26]],
+        },
       ],
-      filterType: "bandpass", cutoff: 780, q: 0.70, airGain: 0.036, padGain: 0.020,
-      delayTime: 0.30, delayFeedback: 0.34, reverbMix: 0.40, surfGain: 0,
+      filterType: "bandpass", cutoff: 760, q: 0.65, airGain: 0.032, padGain: 0.012,
+      delaySubdiv: 0.75, delayFeedback: 0.14, reverbMix: 0.34, surfGain: 0,
     },
     thar: {
-      // Sam Dunes Twilight: Phrygian Dominant / Hijaz (A-Bb-C#-D-E-F-G), Oud double-plucks & duff frame-drum
-      voice: "desert", bpm: 84, swing: 0,
-      pad: [110.00, 164.81, 220.00],
+      // Sam Dunes Twilight Hijaz @ 92 BPM: D - Eb - F# - G - A - Bb - C - D'
+      voice: "desert", bpm: 92, swing: 0,
+      pad: [146.83, 220.00, 293.66],
       chords: [
-        { pad: [110.00, 164.81, 277.18], bass: 55.00, tones: [220.00, 233.08, 277.18, 293.66, 329.63, 349.23, 392.00, 440.00] },
-        { pad: [116.54, 174.61, 293.66], bass: 58.27, tones: [233.08, 277.18, 293.66, 349.23, 392.00, 440.00, 466.16] },
-        { pad: [98.00, 146.83, 233.08], bass: 49.00, tones: [220.00, 233.08, 293.66, 329.63, 349.23, 392.00, 440.00] },
-        { pad: [110.00, 164.81, 277.18], bass: 55.00, tones: [220.00, 233.08, 277.18, 293.66, 329.63, 349.23, 440.00] },
+        { pad: [146.83, 220.00, 293.66], bass: 73.42, oud: [[0, 293.66], [3, 311.13], [6, 369.99], [8, 392.00], [11, 440.00]] },
+        { pad: [155.56, 233.08, 311.13], bass: 77.78, oud: [[0, 466.16], [3, 440.00], [6, 392.00], [10, 369.99], [14, 311.13]] },
+        { pad: [130.81, 196.00, 261.63], bass: 65.41, oud: [[0, 392.00], [3, 369.99], [6, 311.13], [8, 293.66], [12, 369.99]] },
+        { pad: [146.83, 220.00, 293.66], bass: 73.42, oud: [[0, 440.00], [4, 369.99], [8, 311.13], [12, 293.66]] },
       ],
-      filterType: "bandpass", cutoff: 500, q: 1.1, airGain: 0.034, padGain: 0.024,
-      delayTime: 0.44, delayFeedback: 0.34, reverbMix: 0.42, surfGain: 0.015,
+      filterType: "bandpass", cutoff: 480, q: 1.0, airGain: 0.028, padGain: 0.016,
+      delaySubdiv: 0.75, delayFeedback: 0.16, reverbMix: 0.34, surfGain: 0.014,
     },
   };
 
@@ -167,11 +235,10 @@
   let audioCtx = null, masterGain = null, airFilter = null, airGain = null, surfLfoGain = null;
   let padOscA = null, padOscB = null, padOscC = null, padFilter = null, padGain = null;
   let noiseBuffer = null, revHP = null, reverbNode = null, reverbReturn = null;
-  let chimeDelay = null, delayFeedback = null, delayWetNode = null;
-  let voiceBus = null, voiceRevBus = null;
-  let stepTimer = null, introTimer = null, suspendTimer = null, delayRestoreTimer = null;
+  let voiceBus = null, voiceRevBus = null, voiceDelayIn = null, voiceDelayNode = null, voiceDelayFB = null, voiceDelayWet = null;
+  let stepTimer = null, introTimer = null, suspendTimer = null;
   let lastTickAt = 0, lastHopAt = 0, lastLandAt = 0, lastRippleAt = 0, lastSpeedNorm = 0;
-  let stepIdx = 0, seqGen = 0;
+  let stepIdx = 0, seqGen = 0, nextNoteTime = 0;
 
   const btn = document.getElementById("sound-toggle");
 
@@ -186,6 +253,7 @@
     clearTimeout(introTimer);
     stepTimer = null;
     introTimer = null;
+    nextNoteTime = 0;
   }
 
   function makePinkNoise(ctx) {
@@ -208,60 +276,83 @@
   }
 
   function makeReverbIR(ctx) {
-    const dur = 1.9;
+    const dur = 1.55;
     const len = Math.floor(ctx.sampleRate * dur);
     const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    const preDelay = Math.floor(ctx.sampleRate * 0.016);
     for (let ch = 0; ch < 2; ch++) {
       const data = buf.getChannelData(ch);
-      for (let i = 0; i < len; i++) {
-        const t = i / len;
-        const fade = Math.min(1, i / (ctx.sampleRate * 0.018));
-        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 3.0) * fade;
+      for (let i = preDelay; i < len; i++) {
+        const t = (i - preDelay) / (len - preDelay);
+        const fade = Math.min(1, (i - preDelay) / (ctx.sampleRate * 0.014));
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 3.3) * fade;
       }
     }
     return buf;
   }
 
+  // Every biome/session gets its own dry + reverb-send + tempo-synced delay inside voiceBus.
+  // Rotating the bus fades out & disconnects ALL old notes, echoes, and reverb feeds cleanly -> ZERO overlap.
   function rotateVoiceBus(fadeOld) {
     if (!audioCtx || !masterGain) return;
     const now = audioCtx.currentTime;
     const oldDry = voiceBus;
     const oldRev = voiceRevBus;
+    const oldDelayIn = voiceDelayIn;
     if (fadeOld && oldDry) {
-      oldDry.gain.setTargetAtTime(0.0001, now, 0.035);
-      if (oldRev) oldRev.gain.setTargetAtTime(0.0001, now, 0.035);
+      oldDry.gain.setTargetAtTime(0.0001, now, 0.025);
+      if (oldRev) oldRev.gain.setTargetAtTime(0.0001, now, 0.025);
+      if (oldDelayIn) oldDelayIn.gain.setTargetAtTime(0.0001, now, 0.02);
       setTimeout(() => {
         try { oldDry.disconnect(); } catch (_) {}
         try { if (oldRev) oldRev.disconnect(); } catch (_) {}
-      }, 220);
-      if (delayWetNode && delayFeedback) {
-        clearTimeout(delayRestoreTimer);
-        delayWetNode.gain.setTargetAtTime(0.0001, now, 0.02);
-        delayFeedback.gain.setTargetAtTime(0.0001, now, 0.02);
-        const cfg = activeProfile();
-        delayRestoreTimer = setTimeout(() => {
-          if (!audioCtx) return;
-          const t = audioCtx.currentTime;
-          delayFeedback.gain.setTargetAtTime(cfg.delayFeedback || 0.24, t, 0.08);
-          delayWetNode.gain.setTargetAtTime(0.24, t, 0.08);
-        }, 260);
-      }
+        try { if (oldDelayIn) oldDelayIn.disconnect(); } catch (_) {}
+      }, 160);
     }
+
+    const cfg = activeProfile();
+    const beatSec = 60 / (cfg.bpm || 72);
+    const dTime = Math.min(1.2, Math.max(0.14, beatSec * (cfg.delaySubdiv || 0.75)));
+
     const nextDry = audioCtx.createGain();
     nextDry.gain.setValueAtTime(fadeOld ? 0.0001 : 1, now);
-    if (fadeOld) nextDry.gain.setTargetAtTime(1, now + 0.02, 0.04);
+    if (fadeOld) nextDry.gain.setTargetAtTime(1, now + 0.015, 0.03);
     nextDry.connect(masterGain);
 
     const nextRev = audioCtx.createGain();
     nextRev.gain.setValueAtTime(fadeOld ? 0.0001 : 1, now);
-    if (fadeOld) nextRev.gain.setTargetAtTime(1, now + 0.02, 0.04);
+    if (fadeOld) nextRev.gain.setTargetAtTime(1, now + 0.015, 0.03);
     if (revHP) nextRev.connect(revHP);
+
+    const nextDelayIn = audioCtx.createGain();
+    nextDelayIn.gain.value = 1;
+    const dNode = audioCtx.createDelay(1.5);
+    dNode.delayTime.value = dTime;
+    const dLP = audioCtx.createBiquadFilter();
+    dLP.type = "lowpass";
+    dLP.frequency.value = 1350;
+    const dFB = audioCtx.createGain();
+    dFB.gain.value = Math.min(0.32, cfg.delayFeedback || 0.22);
+    const dWet = audioCtx.createGain();
+    dWet.gain.value = 0.24;
+
+    nextDelayIn.connect(dNode);
+    dNode.connect(dLP);
+    dLP.connect(dFB);
+    dFB.connect(dNode);
+    dLP.connect(dWet);
+    dWet.connect(nextDry);
+    dWet.connect(nextRev);
 
     voiceBus = nextDry;
     voiceRevBus = nextRev;
+    voiceDelayIn = nextDelayIn;
+    voiceDelayNode = dNode;
+    voiceDelayFB = dFB;
+    voiceDelayWet = dWet;
   }
 
-  function connectPan(node, panVal, dryGain, wetSend) {
+  function connectPan(node, panVal, wetSend, delaySend) {
     const dryDest = voiceBus || masterGain;
     const revDest = voiceRevBus || revHP || reverbNode;
     if (audioCtx.createStereoPanner && Math.abs(panVal) > 0.01) {
@@ -275,6 +366,12 @@
         p.connect(wg);
         wg.connect(revDest);
       }
+      if (voiceDelayIn && delaySend > 0) {
+        const dg = audioCtx.createGain();
+        dg.gain.value = delaySend;
+        p.connect(dg);
+        dg.connect(voiceDelayIn);
+      }
     } else {
       node.connect(dryDest);
       if (revDest && wetSend > 0) {
@@ -283,8 +380,13 @@
         node.connect(wg);
         wg.connect(revDest);
       }
+      if (voiceDelayIn && delaySend > 0) {
+        const dg = audioCtx.createGain();
+        dg.gain.value = delaySend;
+        node.connect(dg);
+        dg.connect(voiceDelayIn);
+      }
     }
-    if (dryGain !== undefined) { /* kept simple via caller gain */ }
   }
 
   function ensureAudio() {
@@ -294,26 +396,46 @@
     audioCtx = new Ctx();
     noiseBuffer = makePinkNoise(audioCtx);
 
+    const dcHP = audioCtx.createBiquadFilter();
+    dcHP.type = "highpass";
+    dcHP.frequency.value = 32;
+
+    const warmShelf = audioCtx.createBiquadFilter();
+    warmShelf.type = "lowshelf";
+    warmShelf.frequency.value = 175;
+    warmShelf.gain.value = 2.0;
+
+    const airLP = audioCtx.createBiquadFilter();
+    airLP.type = "lowpass";
+    airLP.frequency.value = 5400;
+    airLP.Q.value = 0.55;
+
     const comp = audioCtx.createDynamicsCompressor();
-    comp.threshold.value = -14;
-    comp.knee.value = 18;
-    comp.ratio.value = 3.5;
+    comp.threshold.value = -16;
+    comp.knee.value = 20;
+    comp.ratio.value = 2.5;
+    comp.attack.value = 0.008;
+    comp.release.value = 0.16;
+
+    dcHP.connect(warmShelf);
+    warmShelf.connect(airLP);
+    airLP.connect(comp);
     comp.connect(audioCtx.destination);
 
     masterGain = audioCtx.createGain();
     masterGain.gain.value = 0.0001;
-    masterGain.connect(comp);
+    masterGain.connect(dcHP);
 
     revHP = audioCtx.createBiquadFilter();
     revHP.type = "highpass";
-    revHP.frequency.value = 190;
+    revHP.frequency.value = 240;
     reverbNode = audioCtx.createConvolver();
     reverbNode.buffer = makeReverbIR(audioCtx);
     const revLP = audioCtx.createBiquadFilter();
     revLP.type = "lowpass";
-    revLP.frequency.value = 2500;
+    revLP.frequency.value = 2100;
     reverbReturn = audioCtx.createGain();
-    reverbReturn.gain.value = 0.34;
+    reverbReturn.gain.value = 0.30;
     revHP.connect(reverbNode);
     reverbNode.connect(revLP);
     revLP.connect(reverbReturn);
@@ -321,34 +443,19 @@
 
     rotateVoiceBus(false);
 
-    chimeDelay = audioCtx.createDelay(1.0);
-    chimeDelay.delayTime.value = 0.38;
-    const delayFilter = audioCtx.createBiquadFilter();
-    delayFilter.type = "lowpass";
-    delayFilter.frequency.value = 1200;
-    delayFeedback = audioCtx.createGain();
-    delayFeedback.gain.value = 0.24;
-    delayWetNode = audioCtx.createGain();
-    delayWetNode.gain.value = 0.24;
-    chimeDelay.connect(delayFilter);
-    delayFilter.connect(delayFeedback);
-    delayFeedback.connect(chimeDelay);
-    delayFilter.connect(delayWetNode);
-    delayWetNode.connect(masterGain);
-
     const noiseSrc = audioCtx.createBufferSource();
     noiseSrc.buffer = noiseBuffer;
     noiseSrc.loop = true;
     airFilter = audioCtx.createBiquadFilter();
     airGain = audioCtx.createGain();
-    airGain.gain.value = 0.02;
+    airGain.gain.value = 0.015;
     noiseSrc.connect(airFilter);
     airFilter.connect(airGain);
     airGain.connect(masterGain);
     noiseSrc.start();
 
     const surfLfo = audioCtx.createOscillator();
-    surfLfo.frequency.value = 0.13;
+    surfLfo.frequency.value = 0.14;
     surfLfoGain = audioCtx.createGain();
     surfLfoGain.gain.value = 0;
     surfLfo.connect(surfLfoGain);
@@ -357,17 +464,17 @@
 
     padFilter = audioCtx.createBiquadFilter();
     padFilter.type = "lowpass";
-    padFilter.frequency.value = 420;
+    padFilter.frequency.value = 380;
     const padLfo = audioCtx.createOscillator();
-    padLfo.frequency.value = 0.085;
+    padLfo.frequency.value = 0.09;
     const padLfoGain = audioCtx.createGain();
-    padLfoGain.gain.value = 110;
+    padLfoGain.gain.value = 85;
     padLfo.connect(padLfoGain);
     padLfoGain.connect(padFilter.frequency);
     padLfo.start();
 
     padGain = audioCtx.createGain();
-    padGain.gain.value = 0.022;
+    padGain.gain.value = 0.016;
     padOscA = audioCtx.createOscillator();
     padOscB = audioCtx.createOscillator();
     padOscC = audioCtx.createOscillator();
@@ -375,9 +482,9 @@
     padOscB.type = "triangle";
     padOscC.type = "sine";
     const oscBGain = audioCtx.createGain();
-    oscBGain.gain.value = 0.35;
+    oscBGain.gain.value = 0.28;
     const oscCGain = audioCtx.createGain();
-    oscCGain.gain.value = 0.26;
+    oscCGain.gain.value = 0.22;
     padOscA.connect(padFilter);
     padOscB.connect(oscBGain);
     oscBGain.connect(padFilter);
@@ -400,10 +507,19 @@
     return audioCtx;
   }
 
+  function cancelAt(param, t) {
+    if (!param) return;
+    if (param.cancelAndHoldAtTime) { try { param.cancelAndHoldAtTime(t); return; } catch (_) {} }
+    param.cancelScheduledValues(t);
+  }
+
   function applyPadChord(freqs, immediate) {
     if (!audioCtx || !freqs || !freqs.length) return;
     const now = audioCtx.currentTime;
-    const tc = immediate ? 0.03 : 0.65;
+    const tc = immediate ? 0.018 : 0.085;
+    cancelAt(padOscA.frequency, now);
+    cancelAt(padOscB.frequency, now);
+    cancelAt(padOscC.frequency, now);
     padOscA.frequency.setTargetAtTime(freqs[0], now, tc);
     padOscB.frequency.setTargetAtTime(freqs[1] || freqs[0] * 1.5, now, tc);
     padOscC.frequency.setTargetAtTime(freqs[2] || freqs[0] * 2.0, now, tc);
@@ -413,21 +529,38 @@
     if (!audioCtx) return;
     const cfg = activeProfile();
     const now = audioCtx.currentTime;
-    const tc = immediate ? 0.02 : 0.45;
-    const airScale = currentBiome === "moon" ? 0.002 : currentBiome === "coast" ? 0.035 : 0.024;
+    const tc = immediate ? 0.02 : 0.22;
+    const airScale = currentBiome === "moon" ? 0.001 : currentBiome === "coast" ? 0.032 : 0.020;
     airFilter.type = cfg.filterType;
+    cancelAt(airFilter.frequency, now);
+    cancelAt(airFilter.Q, now);
+    cancelAt(airGain.gain, now);
+    cancelAt(surfLfoGain.gain, now);
     airFilter.frequency.setTargetAtTime(cfg.cutoff + lastSpeedNorm * 160, now, tc);
     airFilter.Q.setTargetAtTime(cfg.q, now, tc);
     airGain.gain.setTargetAtTime(cfg.airGain + lastSpeedNorm * airScale, now, tc);
     surfLfoGain.gain.setTargetAtTime(cfg.surfGain || 0, now, tc);
+
     const ch = cfg.chords && cfg.chords[0];
-    applyPadChord((ch && ch.pad) || cfg.pad, immediate);
-    padGain.gain.setTargetAtTime(cfg.padGain, now, tc);
-    padFilter.frequency.setTargetAtTime(cfg.voice === "sonar" ? 210 : cfg.voice === "cosmos" ? 560 : 420, now, tc);
-    if (reverbReturn) reverbReturn.gain.setTargetAtTime(cfg.reverbMix || 0.32, now, tc);
-    if (chimeDelay && delayFeedback) {
-      chimeDelay.delayTime.setTargetAtTime(cfg.delayTime || 0.36, now, tc);
-      delayFeedback.gain.setTargetAtTime(Math.min(0.38, cfg.delayFeedback || 0.24), now, tc);
+    cancelAt(padGain.gain, now);
+    if (immediate) {
+      padGain.gain.setValueAtTime(0.0001, now);
+      applyPadChord((ch && ch.pad) || cfg.pad, true);
+      padGain.gain.setTargetAtTime(cfg.padGain, now + 0.035, 0.14);
+    } else {
+      applyPadChord((ch && ch.pad) || cfg.pad, false);
+      padGain.gain.setTargetAtTime(cfg.padGain, now, tc);
+    }
+    cancelAt(padFilter.frequency, now);
+    padFilter.frequency.setTargetAtTime(cfg.voice === "sonar" ? 190 : cfg.voice === "cosmos" ? 500 : 380, now, tc);
+    if (reverbReturn) {
+      cancelAt(reverbReturn.gain, now);
+      reverbReturn.gain.setTargetAtTime(cfg.reverbMix || 0.30, now, tc);
+    }
+    if (voiceDelayNode && voiceDelayFB) {
+      const beatSec = 60 / (cfg.bpm || 72);
+      voiceDelayNode.delayTime.setTargetAtTime(Math.min(1.2, Math.max(0.14, beatSec * (cfg.delaySubdiv || 0.75))), now, tc);
+      voiceDelayFB.gain.setTargetAtTime(Math.min(0.28, cfg.delayFeedback || 0.16), now, tc);
     }
   }
 
@@ -437,115 +570,155 @@
     lastSpeedNorm = speedNorm;
     const cfg = activeProfile();
     const now = audioCtx.currentTime;
-    const airScale = currentBiome === "moon" ? 0.002 : currentBiome === "coast" ? 0.035 : 0.024;
-    airFilter.frequency.setTargetAtTime(cfg.cutoff + speedNorm * 170, now, 0.18);
+    const airScale = currentBiome === "moon" ? 0.001 : currentBiome === "coast" ? 0.032 : 0.020;
+    cancelAt(airFilter.frequency, now);
+    cancelAt(airGain.gain, now);
+    airFilter.frequency.setTargetAtTime(cfg.cutoff + speedNorm * 165, now, 0.18);
     airGain.gain.setTargetAtTime(cfg.airGain + speedNorm * airScale, now, 0.18);
   }
 
-  // --- Instrument Synthesis Primitives ---
+  // --- Expressive Instrument Primitives (scheduled at exact AudioContext timestamps t0) ---
 
-  function playRhodesChord(freqs, dur, amp, pan) {
+  function playRhodesChord(t0, freqs, dur, amp, pan) {
     if (!audioCtx || !soundOn || !freqs) return;
-    const now = audioCtx.currentTime;
     freqs.forEach((f, idx) => {
-      const t0 = now + idx * 0.016;
+      const ts = t0 + idx * 0.012;
       const osc = audioCtx.createOscillator();
+      const body2 = audioCtx.createOscillator();
       const tine = audioCtx.createOscillator();
+      const b2g = audioCtx.createGain();
       const tg = audioCtx.createGain();
       const g = audioCtx.createGain();
       osc.type = "sine";
-      osc.frequency.setValueAtTime(f * (idx % 2 === 0 ? 1.001 : 0.999), t0);
+      osc.frequency.setValueAtTime(f, ts);
+      body2.type = "triangle";
+      body2.frequency.setValueAtTime(f * 1.0012, ts);
+      b2g.gain.value = 0.24;
       tine.type = "sine";
-      tine.frequency.setValueAtTime(f * 3, t0);
-      tg.gain.setValueAtTime(0.0001, t0);
-      tg.gain.linearRampToValueAtTime(0.20, t0 + 0.004);
-      tg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.linearRampToValueAtTime(amp, t0 + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      tine.frequency.setValueAtTime(f * 4, ts);
+      tg.gain.setValueAtTime(0.0001, ts);
+      tg.gain.linearRampToValueAtTime(0.14, ts + 0.004);
+      tg.gain.exponentialRampToValueAtTime(0.0001, ts + 0.055);
+      g.gain.setValueAtTime(0.0001, ts);
+      g.gain.linearRampToValueAtTime(amp, ts + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, ts + dur);
       osc.connect(g);
-      tine.connect(tg);
-      tg.connect(g);
-      connectPan(g, pan + (idx - 1.5) * 0.14, amp, 0.28);
-      osc.start(t0); tine.start(t0);
-      osc.stop(t0 + dur + 0.05); tine.stop(t0 + dur + 0.05);
+      body2.connect(b2g); b2g.connect(g);
+      tine.connect(tg); tg.connect(g);
+      connectPan(g, pan + (idx - 1.5) * 0.12, 0.24, 0);
+      osc.start(ts); body2.start(ts); tine.start(ts);
+      osc.stop(ts + dur + 0.04); body2.stop(ts + dur + 0.04); tine.stop(ts + dur + 0.04);
     });
   }
 
-  function playUprightBass(freq, dur, amp) {
+  function playUprightBass(t0, freq, dur, amp) {
     if (!audioCtx || !soundOn) return;
-    const t0 = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     const sub = audioCtx.createOscillator();
     const filter = audioCtx.createBiquadFilter();
     const g = audioCtx.createGain();
     osc.type = "triangle";
-    osc.frequency.setValueAtTime(freq * 1.015, t0);
-    osc.frequency.exponentialRampToValueAtTime(freq, t0 + 0.024);
+    osc.frequency.setValueAtTime(freq * 1.012, t0);
+    osc.frequency.exponentialRampToValueAtTime(freq, t0 + 0.02);
     sub.type = "sine";
     sub.frequency.setValueAtTime(freq, t0);
     filter.type = "lowpass";
-    filter.frequency.setValueAtTime(400, t0);
-    filter.frequency.exponentialRampToValueAtTime(135, t0 + dur * 0.8);
+    filter.frequency.setValueAtTime(420, t0);
+    filter.frequency.exponentialRampToValueAtTime(140, t0 + dur * 0.78);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(amp, t0 + 0.01);
+    g.gain.linearRampToValueAtTime(amp, t0 + 0.009);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     osc.connect(filter); sub.connect(filter);
     filter.connect(g);
-    connectPan(g, -0.08, amp, 0.06);
+    connectPan(g, -0.06, 0.05, 0);
     osc.start(t0); sub.start(t0);
-    osc.stop(t0 + dur + 0.04); sub.stop(t0 + dur + 0.04);
+    osc.stop(t0 + dur + 0.03); sub.stop(t0 + dur + 0.03);
   }
 
-  function playBrushTick(accent, pan) {
+  function playBrushTick(t0, accent, pan) {
     if (!audioCtx || !soundOn || !noiseBuffer) return;
-    const t0 = audioCtx.currentTime;
     const src = audioCtx.createBufferSource();
     src.buffer = noiseBuffer;
     const hp = audioCtx.createBiquadFilter();
     hp.type = "bandpass";
-    hp.frequency.value = accent ? 4800 : 3900;
-    hp.Q.value = 1.1;
+    hp.frequency.value = accent ? 5400 : 4100;
+    hp.Q.value = accent ? 1.4 : 0.9;
     const g = audioCtx.createGain();
-    const peak = accent ? 0.024 : 0.013;
-    const len = accent ? 0.09 : 0.05;
+    const peak = accent ? 0.020 : 0.011;
+    const len = accent ? 0.085 : 0.042;
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(peak, t0 + 0.005);
+    g.gain.linearRampToValueAtTime(peak, t0 + 0.004);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
     src.connect(hp); hp.connect(g);
-    connectPan(g, pan, peak, 0.10);
+    connectPan(g, pan, 0.09, 0);
     src.start(t0, Math.random() * 1.5, len + 0.02);
   }
 
-  function playJazzLead(freq, dur, pan) {
+  function playLoFiPerc(t0, kind) {
     if (!audioCtx || !soundOn) return;
-    const t0 = audioCtx.currentTime;
+    if (kind === "kick") {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(118, t0);
+      osc.frequency.exponentialRampToValueAtTime(46, t0 + 0.10);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(0.052, t0 + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+      osc.connect(g);
+      connectPan(g, 0, 0.04, 0);
+      osc.start(t0); osc.stop(t0 + 0.16);
+    } else if (noiseBuffer) {
+      const src = audioCtx.createBufferSource();
+      src.buffer = noiseBuffer;
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = 1850;
+      bp.Q.value = 1.8;
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(0.024, t0 + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.075);
+      src.connect(bp); bp.connect(g);
+      connectPan(g, 0.18, 0.16, 0.08);
+      src.start(t0, Math.random() * 1.5, 0.09);
+    }
+  }
+
+  function playJazzLead(t0, freq, dur, pan) {
+    if (!audioCtx || !soundOn) return;
     const osc = audioCtx.createOscillator();
+    const sub = audioCtx.createOscillator();
+    const sg = audioCtx.createGain();
     const lfo = audioCtx.createOscillator();
     const lfoG = audioCtx.createGain();
     const flt = audioCtx.createBiquadFilter();
     const g = audioCtx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(freq * 0.96, t0);
-    osc.frequency.exponentialRampToValueAtTime(freq, t0 + 0.055);
-    lfo.frequency.value = 5.2;
-    lfoG.gain.value = 3.0;
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(freq * 0.97, t0);
+    osc.frequency.exponentialRampToValueAtTime(freq, t0 + 0.045);
+    sub.type = "triangle";
+    sub.frequency.setValueAtTime(freq, t0);
+    sg.gain.value = 0.65;
+    lfo.frequency.value = 5.4;
+    lfoG.gain.value = 2.8;
     lfo.connect(lfoG); lfoG.connect(osc.frequency);
     flt.type = "lowpass";
-    flt.frequency.setValueAtTime(1150, t0);
-    flt.frequency.exponentialRampToValueAtTime(600, t0 + dur);
+    flt.frequency.setValueAtTime(750, t0);
+    flt.frequency.linearRampToValueAtTime(1180, t0 + 0.09);
+    flt.frequency.exponentialRampToValueAtTime(520, t0 + dur);
+    flt.Q.value = 1.4;
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(0.026, t0 + 0.04);
+    g.gain.linearRampToValueAtTime(0.020, t0 + 0.032);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    osc.connect(flt); flt.connect(g);
-    connectPan(g, pan, 0.026, 0.32);
-    osc.start(t0); lfo.start(t0);
-    osc.stop(t0 + dur + 0.05); lfo.stop(t0 + dur + 0.05);
+    osc.connect(flt); sub.connect(sg); sg.connect(flt); flt.connect(g);
+    connectPan(g, pan, 0.28, 0.04);
+    osc.start(t0); sub.start(t0); lfo.start(t0);
+    osc.stop(t0 + dur + 0.04); sub.stop(t0 + dur + 0.04); lfo.stop(t0 + dur + 0.04);
   }
 
-  function playCosmosBell(freq, dur, pan, amp) {
+  function playCosmosBell(t0, freq, dur, pan, amp) {
     if (!audioCtx || !soundOn) return;
-    const t0 = audioCtx.currentTime;
     const carrier = audioCtx.createOscillator();
     const mod = audioCtx.createOscillator();
     const modG = audioCtx.createGain();
@@ -553,91 +726,84 @@
     carrier.type = "sine";
     carrier.frequency.setValueAtTime(freq, t0);
     mod.type = "sine";
-    mod.frequency.setValueAtTime(freq * 3.01, t0);
-    modG.gain.setValueAtTime(freq * 0.36, t0);
-    modG.gain.exponentialRampToValueAtTime(1, t0 + Math.min(0.75, dur * 0.5));
+    mod.frequency.setValueAtTime(freq * 2.0, t0);
+    modG.gain.setValueAtTime(freq * 0.18, t0);
+    modG.gain.exponentialRampToValueAtTime(0.5, t0 + Math.min(0.55, dur * 0.45));
     mod.connect(modG); modG.connect(carrier.frequency);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(amp || 0.026, t0 + 0.07);
+    g.gain.linearRampToValueAtTime(amp || 0.022, t0 + 0.06);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     carrier.connect(g);
-    connectPan(g, pan, amp, 0.48);
-    if (chimeDelay) g.connect(chimeDelay);
+    connectPan(g, pan, 0.44, 0.10);
     carrier.start(t0); mod.start(t0);
-    carrier.stop(t0 + dur + 0.08); mod.stop(t0 + dur + 0.08);
+    carrier.stop(t0 + dur + 0.06); mod.stop(t0 + dur + 0.06);
   }
 
-  function playQuindar(pan) {
+  function playQuindar(t0, pan) {
     if (!audioCtx || !soundOn) return;
-    const t0 = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     const g = audioCtx.createGain();
     osc.type = "sine";
     osc.frequency.setValueAtTime(2524, t0);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(0.008, t0 + 0.015);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+    g.gain.linearRampToValueAtTime(0.007, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.15);
     osc.connect(g);
-    connectPan(g, pan, 0.008, 0.40);
-    if (chimeDelay) g.connect(chimeDelay);
-    osc.start(t0); osc.stop(t0 + 0.18);
+    connectPan(g, pan, 0.36, 0.22);
+    osc.start(t0); osc.stop(t0 + 0.17);
   }
 
-  function playAbyssalSonar(freq, pan) {
+  function playAbyssalSonar(t0, freq, pan) {
     if (!audioCtx || !soundOn) return;
-    const t0 = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     const sub = audioCtx.createOscillator();
     const sg = audioCtx.createGain();
     const g = audioCtx.createGain();
     osc.type = "sine";
     osc.frequency.setValueAtTime(freq, t0);
-    osc.frequency.exponentialRampToValueAtTime(freq * 0.985, t0 + 1.65);
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.985, t0 + 1.5);
     sub.type = "sine";
     sub.frequency.setValueAtTime(freq * 0.5, t0);
-    sg.gain.value = 0.22;
+    sg.gain.value = 0.20;
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(0.032, t0 + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.75);
+    g.gain.linearRampToValueAtTime(0.028, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.55);
     osc.connect(g); sub.connect(sg); sg.connect(g);
-    connectPan(g, pan, 0.032, 0.52);
-    if (chimeDelay) g.connect(chimeDelay);
+    connectPan(g, pan, 0.50, 0.30);
     osc.start(t0); sub.start(t0);
-    osc.stop(t0 + 1.85); sub.stop(t0 + 1.85);
+    osc.stop(t0 + 1.62); sub.stop(t0 + 1.62);
   }
 
-  function playHullCreak(pan) {
+  function playHullCreak(t0, pan) {
     if (!audioCtx || !soundOn) return;
-    const t0 = audioCtx.currentTime;
     const car = audioCtx.createOscillator();
     const mod = audioCtx.createOscillator();
     const modG = audioCtx.createGain();
     const bp = audioCtx.createBiquadFilter();
     const g = audioCtx.createGain();
     car.type = "sawtooth";
-    car.frequency.setValueAtTime(145, t0);
-    car.frequency.exponentialRampToValueAtTime(92, t0 + 1.4);
+    car.frequency.setValueAtTime(148, t0);
+    car.frequency.exponentialRampToValueAtTime(92, t0 + 1.25);
     mod.type = "sine";
-    mod.frequency.setValueAtTime(53, t0);
-    mod.frequency.linearRampToValueAtTime(31, t0 + 1.4);
-    modG.gain.value = 82;
+    mod.frequency.setValueAtTime(49, t0);
+    mod.frequency.linearRampToValueAtTime(29, t0 + 1.25);
+    modG.gain.value = 76;
     mod.connect(modG); modG.connect(car.frequency);
     bp.type = "bandpass";
-    bp.frequency.setValueAtTime(420, t0);
-    bp.frequency.exponentialRampToValueAtTime(195, t0 + 1.4);
-    bp.Q.value = 5.5;
+    bp.frequency.setValueAtTime(410, t0);
+    bp.frequency.exponentialRampToValueAtTime(190, t0 + 1.25);
+    bp.Q.value = 5.2;
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(0.028, t0 + 0.28);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.55);
+    g.gain.linearRampToValueAtTime(0.026, t0 + 0.22);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.35);
     car.connect(bp); bp.connect(g);
-    connectPan(g, pan, 0.028, 0.48);
+    connectPan(g, pan, 0.44, 0.18);
     car.start(t0); mod.start(t0);
-    car.stop(t0 + 1.62); mod.stop(t0 + 1.62);
+    car.stop(t0 + 1.42); mod.stop(t0 + 1.42);
   }
 
-  function playAbyssGroan(fStart, fEnd, pan) {
+  function playAbyssGroan(t0, fStart, fEnd, pan) {
     if (!audioCtx || !soundOn) return;
-    const t0 = audioCtx.currentTime;
     const o1 = audioCtx.createOscillator();
     const o2 = audioCtx.createOscillator();
     const flt = audioCtx.createBiquadFilter();
@@ -645,45 +811,43 @@
     o1.type = "sawtooth";
     o2.type = "sine";
     o1.frequency.setValueAtTime(fStart, t0);
-    o1.frequency.exponentialRampToValueAtTime(fEnd, t0 + 1.75);
-    o2.frequency.setValueAtTime(fStart * 1.414, t0); // tritone partial
-    o2.frequency.exponentialRampToValueAtTime(fEnd * 1.414, t0 + 1.75);
+    o1.frequency.exponentialRampToValueAtTime(fEnd, t0 + 2.2);
+    o2.frequency.setValueAtTime(fStart * 1.414, t0);
+    o2.frequency.exponentialRampToValueAtTime(fEnd * 1.414, t0 + 2.2);
     flt.type = "lowpass";
-    flt.frequency.setValueAtTime(330, t0);
-    flt.frequency.linearRampToValueAtTime(140, t0 + 1.75);
+    flt.frequency.setValueAtTime(340, t0);
+    flt.frequency.linearRampToValueAtTime(145, t0 + 2.2);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(0.026, t0 + 0.42);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.85);
+    g.gain.linearRampToValueAtTime(0.024, t0 + 0.45);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.4);
     o1.connect(flt); o2.connect(flt); flt.connect(g);
-    connectPan(g, pan, 0.026, 0.46);
+    connectPan(g, pan, 0.44, 0.16);
     o1.start(t0); o2.start(t0);
-    o1.stop(t0 + 1.92); o2.stop(t0 + 1.92);
+    o1.stop(t0 + 2.48); o2.stop(t0 + 2.48);
   }
 
-  function playTanpuraPluck(freq, pan) {
+  function playTanpuraPluck(t0, freq, pan) {
     if (!audioCtx || !soundOn) return;
-    const t0 = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     const flt = audioCtx.createBiquadFilter();
     const g = audioCtx.createGain();
     osc.type = "sawtooth";
     osc.frequency.setValueAtTime(freq, t0);
     flt.type = "lowpass";
-    flt.frequency.setValueAtTime(1280, t0);
-    flt.frequency.exponentialRampToValueAtTime(320, t0 + 0.9);
-    flt.Q.value = 1.4;
+    flt.frequency.setValueAtTime(1180, t0);
+    flt.frequency.exponentialRampToValueAtTime(280, t0 + 0.48);
+    flt.Q.value = 1.2;
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(0.020, t0 + 0.025);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.95);
+    g.gain.linearRampToValueAtTime(0.017, t0 + 0.018);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.52);
     osc.connect(flt); flt.connect(g);
-    connectPan(g, pan, 0.020, 0.24);
-    osc.start(t0); osc.stop(t0 + 1.02);
+    connectPan(g, pan, 0.22, 0.06);
+    osc.start(t0); osc.stop(t0 + 0.56);
   }
 
-  function playSitarMeend(fFrom, fTo, dur, pan) {
+  function playSitarMeend(t0, fFrom, fTo, dur, pan) {
     if (!audioCtx || !soundOn) return;
-    const t0 = audioCtx.currentTime;
-    const d = dur || 1.05;
+    const d = dur || 0.85;
     const osc = audioCtx.createOscillator();
     const sym = audioCtx.createOscillator();
     const sg = audioCtx.createGain();
@@ -691,90 +855,100 @@
     const g = audioCtx.createGain();
     osc.type = "sawtooth";
     osc.frequency.setValueAtTime(fFrom, t0);
-    osc.frequency.exponentialRampToValueAtTime(fTo, t0 + 0.16);
+    osc.frequency.exponentialRampToValueAtTime(fTo, t0 + 0.14);
     sym.type = "sine";
     sym.frequency.setValueAtTime(fTo * 2, t0);
-    sg.gain.value = 0.22;
+    sg.gain.value = 0.18;
     flt.type = "bandpass";
-    flt.frequency.setValueAtTime(1550, t0);
-    flt.frequency.exponentialRampToValueAtTime(560, t0 + d * 0.85);
-    flt.Q.value = 1.3;
+    flt.frequency.setValueAtTime(1480, t0);
+    flt.frequency.exponentialRampToValueAtTime(540, t0 + d * 0.82);
+    flt.Q.value = 1.25;
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(0.032, t0 + 0.015);
+    g.gain.linearRampToValueAtTime(0.028, t0 + 0.014);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
     osc.connect(flt); sym.connect(sg); sg.connect(flt);
     flt.connect(g);
-    connectPan(g, pan, 0.032, 0.34);
+    connectPan(g, pan, 0.28, 0.05);
     osc.start(t0); sym.start(t0);
-    osc.stop(t0 + d + 0.06); sym.stop(t0 + d + 0.06);
+    osc.stop(t0 + d + 0.04); sym.stop(t0 + d + 0.04);
   }
 
-  function playHandDrum(isLow, pan) {
+  function playHandDrum(t0, isLow, pan) {
     if (!audioCtx || !soundOn) return;
-    const t0 = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     const g = audioCtx.createGain();
     osc.type = "sine";
     if (isLow) {
-      osc.frequency.setValueAtTime(140, t0);
-      osc.frequency.exponentialRampToValueAtTime(62, t0 + 0.13);
+      osc.frequency.setValueAtTime(138, t0);
+      osc.frequency.exponentialRampToValueAtTime(60, t0 + 0.12);
     } else {
-      osc.frequency.setValueAtTime(340, t0);
-      osc.frequency.exponentialRampToValueAtTime(240, t0 + 0.055);
+      osc.frequency.setValueAtTime(355, t0);
+      osc.frequency.exponentialRampToValueAtTime(245, t0 + 0.05);
     }
-    const peak = isLow ? 0.044 : 0.025;
-    const dur = isLow ? 0.21 : 0.10;
+    const peak = isLow ? 0.042 : 0.022;
+    const dur = isLow ? 0.19 : 0.09;
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(peak, t0 + 0.005);
+    g.gain.linearRampToValueAtTime(peak, t0 + 0.004);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     osc.connect(g);
-    connectPan(g, pan, peak, 0.10);
-    osc.start(t0); osc.stop(t0 + dur + 0.03);
+    connectPan(g, pan, 0.09, 0);
+    osc.start(t0); osc.stop(t0 + dur + 0.02);
   }
 
-  function playBowl(freq, pan) {
+  function playBowl(t0, freq, pan) {
     if (!audioCtx || !soundOn) return;
-    const t0 = audioCtx.currentTime;
-    [[1, 0.030, 2.6], [2.756, 0.010, 1.8], [5.404, 0.004, 1.1]].forEach(([ratio, amp, dur]) => {
+    [[1, 0.026, 2.4], [2.756, 0.008, 1.5]].forEach(([ratio, amp, dur]) => {
       const osc = audioCtx.createOscillator();
       const g = audioCtx.createGain();
       osc.type = "sine";
       osc.frequency.setValueAtTime(freq * ratio, t0);
       g.gain.setValueAtTime(0.0001, t0);
-      g.gain.linearRampToValueAtTime(amp, t0 + 0.055);
+      g.gain.linearRampToValueAtTime(amp, t0 + 0.05);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       osc.connect(g);
-      connectPan(g, pan, amp, 0.44);
-      osc.start(t0); osc.stop(t0 + dur + 0.06);
+      connectPan(g, pan, 0.40, 0.12);
+      osc.start(t0); osc.stop(t0 + dur + 0.05);
     });
   }
 
-  function playFlute(freq, dur, pan) {
+  function playFlute(t0, freq, dur, pan) {
     if (!audioCtx || !soundOn) return;
-    const t0 = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     const lfo = audioCtx.createOscillator();
     const lfoG = audioCtx.createGain();
     const g = audioCtx.createGain();
     osc.type = "sine";
-    osc.frequency.setValueAtTime(freq * 0.94, t0);
-    osc.frequency.exponentialRampToValueAtTime(freq, t0 + 0.12);
-    lfo.frequency.value = 4.6;
-    lfoG.gain.value = 3.2;
+    osc.frequency.setValueAtTime(freq * 0.95, t0);
+    osc.frequency.exponentialRampToValueAtTime(freq, t0 + 0.11);
+    lfo.frequency.value = 4.8;
+    lfoG.gain.value = 2.8;
     lfo.connect(lfoG); lfoG.connect(osc.frequency);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(0.022, t0 + 0.16);
+    g.gain.linearRampToValueAtTime(0.020, t0 + 0.14);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     osc.connect(g);
-    connectPan(g, pan, 0.022, 0.46);
-    if (chimeDelay) g.connect(chimeDelay);
+    connectPan(g, pan, 0.40, 0.10);
+    if (noiseBuffer) {
+      const puff = audioCtx.createBufferSource();
+      puff.buffer = noiseBuffer;
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = freq * 1.4;
+      bp.Q.value = 2.5;
+      const pg = audioCtx.createGain();
+      pg.gain.setValueAtTime(0.0001, t0);
+      pg.gain.linearRampToValueAtTime(0.008, t0 + 0.05);
+      pg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
+      puff.connect(bp); bp.connect(pg);
+      connectPan(pg, pan, 0.25, 0);
+      puff.start(t0, Math.random(), 0.24);
+    }
     osc.start(t0); lfo.start(t0);
-    osc.stop(t0 + dur + 0.06); lfo.stop(t0 + dur + 0.06);
+    osc.stop(t0 + dur + 0.05); lfo.stop(t0 + dur + 0.05);
   }
 
-  function playMarimba(freq, pan, amp) {
+  function playMarimba(t0, freq, pan, amp) {
     if (!audioCtx || !soundOn) return;
-    const t0 = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     const over = audioCtx.createOscillator();
     const og = audioCtx.createGain();
@@ -783,90 +957,107 @@
     osc.frequency.setValueAtTime(freq, t0);
     over.type = "triangle";
     over.frequency.setValueAtTime(freq * 4, t0);
-    og.gain.setValueAtTime(0.18, t0);
-    og.gain.exponentialRampToValueAtTime(0.001, t0 + 0.06);
+    og.gain.setValueAtTime(0.16, t0);
+    og.gain.exponentialRampToValueAtTime(0.001, t0 + 0.042);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(amp || 0.032, t0 + 0.006);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.48);
+    g.gain.linearRampToValueAtTime(amp || 0.030, t0 + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.26);
     osc.connect(g); over.connect(og); og.connect(g);
-    connectPan(g, pan, amp, 0.24);
+    connectPan(g, pan, 0.22, 0.06);
     osc.start(t0); over.start(t0);
-    osc.stop(t0 + 0.52); over.stop(t0 + 0.52);
+    osc.stop(t0 + 0.29); over.stop(t0 + 0.29);
   }
 
-  function playKotoPluck(freq, delayOff, pan, amp) {
+  function playKotoPluck(t0, freq, dur, pan, amp) {
     if (!audioCtx || !soundOn) return;
-    const t0 = audioCtx.currentTime + (delayOff || 0);
+    const d = dur || 0.34;
     const osc = audioCtx.createOscillator();
     const flt = audioCtx.createBiquadFilter();
     const g = audioCtx.createGain();
     osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(freq * 0.99, t0);
-    osc.frequency.exponentialRampToValueAtTime(freq, t0 + 0.028);
+    osc.frequency.setValueAtTime(freq * 0.992, t0);
+    osc.frequency.exponentialRampToValueAtTime(freq, t0 + 0.022);
     flt.type = "lowpass";
-    flt.frequency.setValueAtTime(2400, t0);
-    flt.frequency.exponentialRampToValueAtTime(420, t0 + 0.34);
+    flt.frequency.setValueAtTime(2200, t0);
+    flt.frequency.exponentialRampToValueAtTime(420, t0 + d * 0.75);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(amp || 0.028, t0 + 0.005);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.78);
+    g.gain.linearRampToValueAtTime(amp || 0.024, t0 + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
     osc.connect(flt); flt.connect(g);
-    connectPan(g, pan, amp, 0.30);
-    if (chimeDelay) g.connect(chimeDelay);
-    osc.start(t0); osc.stop(t0 + 0.84);
+    connectPan(g, pan, 0.28, 0.06);
+    osc.start(t0); osc.stop(t0 + d + 0.04);
   }
 
-  function playOudPluck(freq, delayOff, pan) {
+  function playOudPluck(t0, freq, pan) {
     if (!audioCtx || !soundOn) return;
-    const t0 = audioCtx.currentTime + (delayOff || 0);
     const osc = audioCtx.createOscillator();
     const over = audioCtx.createOscillator();
     const og = audioCtx.createGain();
     const flt = audioCtx.createBiquadFilter();
     const g = audioCtx.createGain();
     osc.type = "triangle";
-    osc.frequency.setValueAtTime(freq * 0.975, t0);
-    osc.frequency.exponentialRampToValueAtTime(freq, t0 + 0.042);
+    osc.frequency.setValueAtTime(freq * 0.98, t0);
+    osc.frequency.exponentialRampToValueAtTime(freq, t0 + 0.032);
     over.type = "sawtooth";
     over.frequency.setValueAtTime(freq * 2, t0);
-    og.gain.value = 0.20;
+    og.gain.value = 0.16;
     flt.type = "bandpass";
-    flt.frequency.setValueAtTime(freq * 2.4, t0);
-    flt.Q.value = 1.1;
+    flt.frequency.setValueAtTime(freq * 2.2, t0);
+    flt.Q.value = 1.0;
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(0.032, t0 + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.80);
+    g.gain.linearRampToValueAtTime(0.028, t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.27);
     osc.connect(flt); over.connect(og); og.connect(flt);
     flt.connect(g);
-    connectPan(g, pan, 0.032, 0.32);
-    if (chimeDelay) g.connect(chimeDelay);
+    connectPan(g, pan, 0.26, 0.06);
     osc.start(t0); over.start(t0);
-    osc.stop(t0 + 0.86); over.stop(t0 + 0.86);
+    osc.stop(t0 + 0.30); over.stop(t0 + 0.30);
   }
 
-  function playGentleChime(freq, pan) {
+  function playFeltNote(t0, freq, dur, pan, amp) {
     if (!audioCtx || !soundOn) return;
-    const t0 = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
+    const harm = audioCtx.createOscillator();
+    const hg = audioCtx.createGain();
+    const flt = audioCtx.createBiquadFilter();
     const g = audioCtx.createGain();
-    osc.type = "triangle";
+    osc.type = "sine";
     osc.frequency.setValueAtTime(freq, t0);
+    harm.type = "triangle";
+    harm.frequency.setValueAtTime(freq * 2, t0);
+    hg.gain.value = 0.18;
+    flt.type = "lowpass";
+    flt.frequency.setValueAtTime(980, t0);
+    flt.frequency.exponentialRampToValueAtTime(420, t0 + dur);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(0.022, t0 + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.55);
-    osc.connect(g);
-    connectPan(g, pan, 0.022, 0.36);
-    if (chimeDelay) g.connect(chimeDelay);
-    osc.start(t0); osc.stop(t0 + 1.62);
+    g.gain.linearRampToValueAtTime(amp || 0.021, t0 + 0.016);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(flt); harm.connect(hg); hg.connect(flt); flt.connect(g);
+    connectPan(g, pan, 0.28, 0.06);
+    osc.start(t0); harm.start(t0);
+    osc.stop(t0 + dur + 0.04); harm.stop(t0 + dur + 0.04);
   }
 
-  // --- Musical Sequencer Stepper (8 eighth-note steps per bar, strictly bounded inside each bar) ---
-  function runMusicalStep() {
-    if (!audioCtx || !soundOn || document.hidden) return;
+  // --- Sample-Accurate 16-Step/Bar Lookahead Scheduler (Zero timer jitter & zero overlap) ---
+
+  function stepDeltaSec(cfg, idx) {
+    const q = 60 / (cfg.bpm || 72);
+    const sw = cfg.swing || 0;
+    const sub = idx % 4;
+    if (!sw) return q * 0.25;
+    if (sub === 0) return q * 0.25 * (1 + sw);
+    if (sub === 1) return q * 0.25 * (1 + sw);
+    if (sub === 2) return q * 0.25 * (1 - sw);
+    return q * 0.25 * (1 - sw);
+  }
+
+  function triggerNoteAt(t0, sIdx) {
     const cfg = activeProfile();
     const chords = cfg.chords;
-    const bar = Math.floor(stepIdx / 8) % chords.length;
-    const beatStep = stepIdx % 8; // 8 eighth-notes per chord bar
+    const bar = Math.floor(sIdx / 16) % chords.length;
+    const beatStep = sIdx % 16;
     const ch = chords[bar];
+    const beatSec = 60 / (cfg.bpm || 72);
 
     if (beatStep === 0 && ch && ch.pad) {
       applyPadChord(ch.pad, false);
@@ -874,149 +1065,140 @@
 
     const v = cfg.voice;
     if (v === "rhodes") {
-      // NYC JAZZ: Walking quarter bass (0.38s < 0.64s beat) + crisp Rhodes comp + swing ride + alternating phrase
-      if (beatStep % 2 === 0 && ch.walk) {
-        playUprightBass(ch.walk[beatStep >> 1], 0.38, 0.056);
+      // NYC JAZZ (106 BPM, 16-step): crisp walking bass (< 1 beat), Charleston Rhodes, ride spang-a-lang, composed horn line
+      if ((beatStep % 4) === 0 && ch.walk) {
+        playUprightBass(t0, ch.walk[beatStep >> 2], beatSec * 0.72, 0.052);
       }
-      if (beatStep === 0) {
-        playRhodesChord(ch.chord, 0.92, 0.024, -0.18);
-      } else if (beatStep === 3 && Math.random() < 0.68) {
-        playRhodesChord(ch.chord, 0.52, 0.017, 0.16);
+      if ((bar % 2 === 0 && (beatStep === 0 || beatStep === 6)) || (bar % 2 === 1 && (beatStep === 2 || beatStep === 10))) {
+        playRhodesChord(t0, ch.chord, beatSec * 0.85, 0.018, beatStep < 6 ? -0.16 : 0.16);
       }
-      if (beatStep === 0 || beatStep === 2 || beatStep === 3 || beatStep === 4 || beatStep === 6 || beatStep === 7) {
-        playBrushTick(beatStep === 2 || beatStep === 6, 0.34);
+      if (beatStep === 0 || beatStep === 4 || beatStep === 6 || beatStep === 8 || beatStep === 12 || beatStep === 14) {
+        playBrushTick(t0, beatStep === 4 || beatStep === 12, 0.30);
       }
-      if (beatStep === 1 && bar % 2 === 0 && Math.random() < 0.72) {
-        const note = ch.tones[Math.floor(Math.random() * ch.tones.length)];
-        playJazzLead(note, 0.72, -0.18);
-      } else if (beatStep === 5 && bar % 2 === 1 && Math.random() < 0.72) {
-        const note = ch.tones[Math.floor(Math.random() * ch.tones.length)];
-        playJazzLead(note, 0.68, 0.22);
+      if (ch.mel) {
+        for (let i = 0; i < ch.mel.length; i++) {
+          if (ch.mel[i][0] === beatStep) {
+            playJazzLead(t0, ch.mel[i][1], beatSec * ch.mel[i][2], bar % 2 === 0 ? -0.14 : 0.18);
+          }
+        }
       }
     } else if (v === "cosmos") {
-      // MOON: Weightless floating pad + single spaced FM cosmic shimmer finishing inside bar + rare Quindar
+      // MOON (64 BPM): weightless crystalline space arpeggio + sub pulse + rare Apollo Quindar
       if (beatStep === 0 && ch.bass) {
-        playUprightBass(ch.bass, 1.85, 0.022);
+        playUprightBass(t0, ch.bass, beatSec * 1.4, 0.020);
       }
-      if (beatStep === 0) {
-        const note = ch.tones[(bar * 2) % ch.tones.length];
-        playCosmosBell(note, 1.80, -0.42, 0.024);
-      } else if (beatStep === 4 && Math.random() < 0.80) {
-        const note = ch.tones[(bar * 2 + 3) % ch.tones.length];
-        playCosmosBell(note, 1.50, 0.45, 0.020);
-      } else if (beatStep === 6 && bar === 3) {
-        playQuindar(0.42);
+      if (ch.arp) {
+        for (let i = 0; i < ch.arp.length; i++) {
+          if (ch.arp[i][0] === beatStep) {
+            playCosmosBell(t0, ch.arp[i][1], beatSec * ch.arp[i][2], (i % 2 === 0 ? -0.38 : 0.38), 0.020);
+          }
+        }
+      }
+      if (bar === 3 && beatStep === 14) {
+        playQuindar(t0, 0.40);
       }
     } else if (v === "sonar") {
-      // MARIANA CREEPY ABYSS: Sparse, tense alternating events — never crowded or stacked
-      if (beatStep === 0 && ch.bass) {
-        playUprightBass(ch.bass, 1.85, 0.046);
-      }
-      if (beatStep === 0 && bar % 2 === 0) {
-        playAbyssalSonar(bar === 0 ? 932.33 : 659.25, bar === 0 ? -0.35 : 0.35);
-      }
-      if (beatStep === 4 && bar % 2 === 0) {
-        playHullCreak((Math.random() - 0.5) * 0.75);
-      }
-      if (beatStep === 3 && bar % 2 === 1 && ch.groan) {
-        playAbyssGroan(ch.groan[0], ch.groan[1], (Math.random() - 0.5) * 0.55);
-      }
-      if (beatStep === 6 && bar === 1) {
-        const n = ch.tones[Math.floor(Math.random() * ch.tones.length)];
-        playCosmosBell(n, 0.95, 0.38, 0.015);
-      }
+      // MARIANA (58 BPM): sparse sonar pings, creaks & trench whale groan — zero overlapping sub mud
+      if (beatStep === 0 && ch.bass) playUprightBass(t0, ch.bass, beatSec * 1.5, 0.040);
+      if (beatStep === 0 && ch.sonar) playAbyssalSonar(t0, ch.sonar, bar === 0 ? -0.32 : 0.32);
+      if (beatStep === 8 && ch.creak) playHullCreak(t0, 0.42);
+      if (beatStep === 2 && ch.groan) playAbyssGroan(t0, ch.groan[0], ch.groan[1], bar === 1 ? -0.25 : 0.25);
+      if (beatStep === 12 && ch.bell) playCosmosBell(t0, ch.bell, beatSec * 0.72, 0.35, 0.014);
     } else if (v === "sitar") {
-      // DELHI RAAG YAMAN: Steady clean tanpura pulse + tabla + alternating sitar meend phrasing
-      if (beatStep % 2 === 0 && ch.tanpura) {
-        playTanpuraPluck(ch.tanpura[beatStep >> 1], -0.22);
+      // DELHI RAAG YAMAN (88 BPM): tight tanpura cycle + Teentaal tabla + composed sitar bandish
+      if ((beatStep % 4) === 0 && ch.tanpura) {
+        playTanpuraPluck(t0, ch.tanpura[beatStep >> 2], -0.22);
       }
-      if (beatStep === 0 || beatStep === 4) playHandDrum(true, 0.14);
-      else if (beatStep === 2 || beatStep === 6 || beatStep === 7) playHandDrum(false, 0.24);
-      if (beatStep === 1) {
-        const idx = Math.floor(Math.random() * (ch.tones.length - 1));
-        const dir = Math.random() < 0.5 ? 1 : -1;
-        const toIdx = Math.max(0, Math.min(ch.tones.length - 1, idx + dir));
-        playSitarMeend(ch.tones[idx], ch.tones[toIdx], 1.15, 0.26);
-      } else if (beatStep === 5 && bar % 2 === 1 && Math.random() < 0.75) {
-        const idx = Math.floor(Math.random() * (ch.tones.length - 1));
-        const dir = Math.random() < 0.5 ? 1 : -1;
-        const toIdx = Math.max(0, Math.min(ch.tones.length - 1, idx + dir));
-        playSitarMeend(ch.tones[idx], ch.tones[toIdx], 0.85, -0.20);
+      if (beatStep === 0 || beatStep === 4 || beatStep === 8) playHandDrum(t0, true, 0.14);
+      else if (beatStep === 2 || beatStep === 6 || beatStep === 10 || beatStep === 12 || beatStep === 14) playHandDrum(t0, false, 0.24);
+      if (ch.sitar) {
+        for (let i = 0; i < ch.sitar.length; i++) {
+          if (ch.sitar[i][0] === beatStep) {
+            const pair = ch.sitar[i][1];
+            playSitarMeend(t0, pair[0], pair[1], beatSec * ch.sitar[i][2], 0.20);
+          }
+        }
       }
     } else if (v === "bowl") {
-      // HIMALAYAS: One resonant singing bowl per bar + mountain bansuri response
-      if (beatStep === 0) {
-        const n = ch.tones[bar % ch.tones.length];
-        playBowl(n, bar % 2 === 0 ? -0.32 : 0.32);
-      } else if (beatStep === 4 && Math.random() < 0.78) {
-        const fn = ch.tones[(bar + 3) % ch.tones.length] * 1.5;
-        playFlute(fn, 1.65, 0.22);
+      // HIMALAYAS (68 BPM): resonant singing bowl every 2 bars + composed breathy bansuri phrases
+      if (beatStep === 0 && ch.bowl) playBowl(t0, ch.bowl, bar === 0 ? -0.30 : 0.30);
+      if (ch.flute) {
+        for (let i = 0; i < ch.flute.length; i++) {
+          if (ch.flute[i][0] === beatStep) {
+            playFlute(t0, ch.flute[i][1], beatSec * ch.flute[i][2], 0.16);
+          }
+        }
       }
     } else if (v === "marimba") {
-      // COAST: Rhythmic marimba groove + warm bass + smooth ocean swell
-      if (beatStep === 0 && ch.bass) playUprightBass(ch.bass, 0.90, 0.036);
-      if (beatStep === 0 || beatStep === 3 || beatStep === 4 || beatStep === 6) {
-        const n = ch.tones[(stepIdx + bar) % ch.tones.length];
-        playMarimba(n, (beatStep - 3) * 0.14, beatStep === 0 ? 0.034 : 0.024);
+      // COAST (98 BPM): bouncy coastal bass + syncopated wooden marimba ostinato + brushed shaker
+      if (ch.bass && (beatStep === 0 || beatStep === 8)) {
+        playUprightBass(t0, ch.bass[beatStep === 0 ? 0 : 1], beatSec * 0.85, 0.034);
       }
-      if (beatStep % 2 === 1) playBrushTick(false, -0.3);
+      if (ch.marimba) {
+        for (let i = 0; i < ch.marimba.length; i++) {
+          if (ch.marimba[i][0] === beatStep) {
+            playMarimba(t0, ch.marimba[i][1], (i - 2.5) * 0.12, i === 0 ? 0.030 : 0.022);
+          }
+        }
+      }
+      if (beatStep === 2 || beatStep === 6 || beatStep === 10 || beatStep === 14) {
+        playBrushTick(t0, false, -0.28);
+      }
     } else if (v === "koto") {
-      // TOKYO: Rainy lo-fi warm chord + clean alternating Hirajoshi koto cascade
-      if (beatStep === 0) {
-        playRhodesChord(ch.chord, 1.25, 0.018, -0.2);
-        playHandDrum(true, 0);
-      } else if (beatStep === 4) {
-        playBrushTick(true, 0.15);
+      // TOKYO (86 BPM): lo-fi city-pop groove (Em9->A13->Dmaj9->B7alt) + koto counter-melody
+      if (ch.bass && (beatStep === 0 || beatStep === 8)) {
+        playUprightBass(t0, ch.bass[beatStep === 0 ? 0 : 1], beatSec * 0.88, 0.036);
       }
-      if (beatStep === 2 && bar % 2 === 0) {
-        const base = Math.floor(Math.random() * (ch.tones.length - 2));
-        playKotoPluck(ch.tones[base], 0, 0.25, 0.026);
-        playKotoPluck(ch.tones[base + 1], 0.11, 0.34, 0.022);
-        playKotoPluck(ch.tones[base + 2], 0.22, 0.42, 0.018);
-      } else if (beatStep === 5 && bar % 2 === 1) {
-        const base = Math.floor(Math.random() * (ch.tones.length - 1));
-        playKotoPluck(ch.tones[base], 0, -0.22, 0.024);
-        playKotoPluck(ch.tones[base + 1], 0.11, -0.32, 0.020);
+      if (beatStep === 0 || beatStep === 6) {
+        playRhodesChord(t0, ch.chord, beatSec * 0.82, 0.015, -0.16);
+      }
+      if (beatStep === 0 || beatStep === 7 || beatStep === 10) playLoFiPerc(t0, "kick");
+      else if (beatStep === 4 || beatStep === 12) playLoFiPerc(t0, "rim");
+      if (ch.koto) {
+        for (let i = 0; i < ch.koto.length; i++) {
+          if (ch.koto[i][0] === beatStep) {
+            playKotoPluck(t0, ch.koto[i][1], ch.koto[i][2], 0.24, 0.022);
+          }
+        }
       }
     } else if (v === "desert") {
-      // THAR: Hijaz Oud double-plucks + duff groove finishing inside bar
-      if (beatStep === 0 && ch.bass) playUprightBass(ch.bass, 0.95, 0.034);
-      if (beatStep === 0 || beatStep === 3 || beatStep === 4) playHandDrum(true, -0.18);
-      else if (beatStep === 2 || beatStep === 6) playHandDrum(false, 0.22);
-      if (beatStep === 1) {
-        const idx = Math.floor(Math.random() * (ch.tones.length - 1));
-        playOudPluck(ch.tones[idx], 0, 0.20);
-        playOudPluck(ch.tones[idx + 1], 0.13, 0.30);
-      } else if (beatStep === 5 && bar % 2 === 0) {
-        const idx = Math.floor(Math.random() * ch.tones.length);
-        playOudPluck(ch.tones[idx], 0, -0.18);
+      // THAR (92 BPM): Hijaz oud melodic phrase + duff frame-drum groove
+      if (beatStep === 0 && ch.bass) playUprightBass(t0, ch.bass, beatSec * 0.90, 0.032);
+      if (beatStep === 0 || beatStep === 6 || beatStep === 8) playHandDrum(t0, true, -0.18);
+      else if (beatStep === 2 || beatStep === 4 || beatStep === 10 || beatStep === 12 || beatStep === 14) playHandDrum(t0, false, 0.22);
+      if (ch.oud) {
+        for (let i = 0; i < ch.oud.length; i++) {
+          if (ch.oud[i][0] === beatStep) {
+            playOudPluck(t0, ch.oud[i][1], 0.18);
+          }
+        }
       }
     } else {
-      // Home seasons: calm chord bass + single sparse harmonic chime per bar
-      if (beatStep === 0 && ch.bass) playUprightBass(ch.bass, 1.4, 0.022);
-      if (beatStep === (bar % 2 === 0 ? 2 : 5) && Math.random() < 0.78) {
-        const n = ch.tones[Math.floor(Math.random() * ch.tones.length)];
-        playGentleChime(n, (Math.random() - 0.5) * 0.6);
+      // Home seasons: delicate felt-piano arpeggio motif + warm root bass
+      if (beatStep === 0 && ch.bass) playUprightBass(t0, ch.bass, beatSec * 1.4, 0.020);
+      const arpSteps = [2, 4, 6, 10, 12, 14];
+      const idx = arpSteps.indexOf(beatStep);
+      if (idx >= 0 && ch.arp && ch.arp[idx]) {
+        playFeltNote(t0, ch.arp[idx], beatSec * (idx === 5 ? 0.40 : 0.48), (idx - 2.5) * 0.14, 0.019);
       }
     }
-
-    stepIdx = (stepIdx + 1) % (chords.length * 8);
   }
 
-  function scheduleNextStep() {
-    clearTimeout(stepTimer);
-    if (!soundOn || document.hidden) return;
-    const gen = seqGen;
+  function runScheduler(gen) {
+    if (gen !== seqGen || !audioCtx || !soundOn || document.hidden) return;
     const cfg = activeProfile();
-    const eighthMs = 30000 / (cfg.bpm || 72);
-    const swing = cfg.swing || 0;
-    const isEven = (stepIdx % 2) === 0;
-    const wait = eighthMs * (isEven ? (1 + swing) : (1 - swing));
-    stepTimer = setTimeout(() => {
-      if (gen !== seqGen || !soundOn || document.hidden) return;
-      runMusicalStep();
-      scheduleNextStep();
-    }, wait);
+    const now = audioCtx.currentTime;
+    if (!nextNoteTime || nextNoteTime < now - 0.025) {
+      nextNoteTime = now + 0.015;
+    }
+    let scheduled = 0;
+    while (nextNoteTime < now + 0.10 && scheduled < 6) {
+      triggerNoteAt(nextNoteTime, stepIdx);
+      nextNoteTime += stepDeltaSec(cfg, stepIdx);
+      stepIdx = (stepIdx + 1) % (cfg.chords.length * 16);
+      scheduled += 1;
+    }
+    stepTimer = setTimeout(() => runScheduler(gen), 25);
   }
 
   function startPlayback(playImmediate) {
@@ -1028,17 +1210,19 @@
     if (!ctx) { soundOn = false; syncSoundBtn(); return false; }
     if (!isFresh) rotateVoiceBus(true);
     if (ctx.state !== "running") ctx.resume().catch(() => {});
-    syncSoundProfile(false);
-    masterGain.gain.setTargetAtTime(1.18, ctx.currentTime, 0.28);
+    syncSoundProfile(isFresh);
+    cancelAt(masterGain.gain, ctx.currentTime);
+    masterGain.gain.setTargetAtTime(1.18, ctx.currentTime, 0.24);
     if (playImmediate) {
       stepIdx = 0;
       introTimer = setTimeout(() => {
         if (gen !== seqGen || !soundOn || document.hidden) return;
-        runMusicalStep();
-        scheduleNextStep();
-      }, 90);
+        nextNoteTime = audioCtx.currentTime + 0.02;
+        runScheduler(gen);
+      }, 65);
     } else {
-      scheduleNextStep();
+      nextNoteTime = ctx.currentTime + 0.04;
+      runScheduler(gen);
     }
     return true;
   }
@@ -1046,10 +1230,11 @@
   function stopPlayback() {
     clearSequencer();
     if (audioCtx && masterGain) {
-      masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.12);
+      cancelAt(masterGain.gain, audioCtx.currentTime);
+      masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.10);
       suspendTimer = setTimeout(() => {
         if (!soundOn && audioCtx && audioCtx.state === "running") audioCtx.suspend().catch(() => {});
-      }, 450);
+      }, 380);
     }
   }
 
@@ -1062,10 +1247,10 @@
       osc.type = "sine";
       osc.frequency.setValueAtTime(freq, now);
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(idx === 0 ? 0.026 : 0.01, now + 0.006);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + (idx === 0 ? 0.55 : 0.3));
+      g.gain.linearRampToValueAtTime(idx === 0 ? 0.024 : 0.009, now + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + (idx === 0 ? 0.50 : 0.26));
       osc.connect(g); g.connect(masterGain);
-      osc.start(now); osc.stop(now + 0.6);
+      osc.start(now); osc.stop(now + 0.55);
     });
   }
 
@@ -1080,12 +1265,12 @@
     const f1 = biome === "mariana" ? 210 : biome === "moon" ? 390 : 350;
     osc.type = "sine";
     osc.frequency.setValueAtTime(f0, now);
-    osc.frequency.exponentialRampToValueAtTime(f1, now + 0.09);
+    osc.frequency.exponentialRampToValueAtTime(f1, now + 0.085);
     g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(0.025, now + 0.008);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+    g.gain.linearRampToValueAtTime(0.024, now + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
     osc.connect(g); g.connect(masterGain);
-    osc.start(now); osc.stop(now + 0.14);
+    osc.start(now); osc.stop(now + 0.13);
   }
 
   function playLand(impactVel, biome) {
@@ -1099,10 +1284,10 @@
     const startF = biome === "moon" || biome === "mariana" ? 88 : 132;
     osc.type = "sine";
     osc.frequency.setValueAtTime(startF, now);
-    osc.frequency.exponentialRampToValueAtTime(42, now + 0.09);
+    osc.frequency.exponentialRampToValueAtTime(42, now + 0.085);
     g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(0.032 * scale, now + 0.006);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+    g.gain.linearRampToValueAtTime(0.030 * scale, now + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.10);
     osc.connect(g); g.connect(masterGain);
     osc.start(now); osc.stop(now + 0.12);
   }
@@ -1117,11 +1302,11 @@
       osc.type = "triangle";
       osc.frequency.setValueAtTime(f, t0);
       g.gain.setValueAtTime(0.0001, t0);
-      g.gain.linearRampToValueAtTime(0.03, t0 + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.42);
-      osc.connect(g); g.connect(masterGain);
-      if (chimeDelay) g.connect(chimeDelay);
-      osc.start(t0); osc.stop(t0 + 0.45);
+      g.gain.linearRampToValueAtTime(0.026, t0 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.36);
+      osc.connect(g);
+      connectPan(g, idx === 0 ? -0.15 : 0.15, 0.20, 0.10);
+      osc.start(t0); osc.stop(t0 + 0.40);
     });
   }
 
@@ -1135,12 +1320,12 @@
     src.buffer = noiseBuffer;
     const hp = audioCtx.createBiquadFilter();
     hp.type = "highpass";
-    hp.frequency.value = 1500;
+    hp.frequency.value = 1550;
     const g = audioCtx.createGain();
-    g.gain.setValueAtTime(0.026, now);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
+    g.gain.setValueAtTime(0.022, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.020);
     src.connect(hp); hp.connect(g); g.connect(masterGain);
-    src.start(now, Math.random() * 1.5, 0.025);
+    src.start(now, Math.random() * 1.5, 0.024);
   }
 
   function playRipple() {
@@ -1152,12 +1337,12 @@
     const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
     osc.type = "sine";
     osc.frequency.setValueAtTime(460, now);
-    osc.frequency.exponentialRampToValueAtTime(810, now + 0.065);
+    osc.frequency.exponentialRampToValueAtTime(810, now + 0.06);
     g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(0.02, now + 0.008);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+    g.gain.linearRampToValueAtTime(0.018, now + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
     osc.connect(g); g.connect(masterGain);
-    osc.start(now); osc.stop(now + 0.1);
+    osc.start(now); osc.stop(now + 0.095);
   }
 
   function playKiteFlutter() {
@@ -1171,10 +1356,10 @@
     bp.Q.value = 1.6;
     const g = audioCtx.createGain();
     g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(0.045, now + 0.015);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+    g.gain.linearRampToValueAtTime(0.040, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.10);
     src.connect(bp); bp.connect(g); g.connect(masterGain);
-    src.start(now, Math.random() * 1.5, 0.12);
+    src.start(now, Math.random() * 1.5, 0.11);
   }
 
   function syncSoundBtn() {
@@ -1275,7 +1460,7 @@
     if (waitingForGesture && !audioCtx) return;
     clearSequencer();
     if (audioCtx) rotateVoiceBus(true);
-    syncSoundProfile(false);
+    syncSoundProfile(true);
     if (soundOn) {
       if (!audioCtx) {
         startPlayback(true);
@@ -1284,9 +1469,9 @@
         if (audioCtx.state !== "running") audioCtx.resume().catch(() => {});
         introTimer = setTimeout(() => {
           if (gen !== seqGen || !soundOn || document.hidden) return;
-          runMusicalStep();
-          scheduleNextStep();
-        }, 120);
+          nextNoteTime = audioCtx.currentTime + 0.02;
+          runScheduler(gen);
+        }, 70);
       }
     }
   }
@@ -1308,8 +1493,10 @@
     if (document.hidden) {
       if (audioCtx.state === "running") audioCtx.suspend().catch(() => {});
     } else {
+      const gen = seqGen;
       if (audioCtx.state !== "running") audioCtx.resume().catch(() => {});
-      scheduleNextStep();
+      nextNoteTime = audioCtx.currentTime + 0.03;
+      runScheduler(gen);
     }
   });
   document.addEventListener("keydown", (e) => {
@@ -1323,6 +1510,7 @@
     isOn: () => soundOn,
     getBiome: () => currentBiome,
     getVoice: () => activeProfile().voice || "chime",
+    getBpm: () => activeProfile().bpm || 72,
     setSeason,
     setBiome,
     setSpeed,
