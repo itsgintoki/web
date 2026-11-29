@@ -872,7 +872,7 @@ html_doc = f'''<!DOCTYPE html>
   }}catch(e){{}}
 }})();
 </script>
-<script src="assets/sound.js?v=3" defer></script>
+<script src="assets/sound.js?v=4" defer></script>
 <script src="assets/cmd.js?v=2" defer></script>
 <style>
   :root {{

@@ -24,41 +24,45 @@
   };
 
   const BIOME_AUDIO = {
-    delhi: SEASON_AUDIO.spring,
+    delhi: {
+      voice: "sitar", pad: [146.83, 220.00], notes: [293.66, 329.63, 369.99, 440.00, 493.88, 554.37, 587.33],
+      motif: [0, 2, 3], filterType: "lowpass", cutoff: 340, q: 0.5, airGain: 0.020, padGain: 0.022,
+      chimeMin: 1900, chimeMax: 3400, delayTime: 0.36, delayFeedback: 0.30, chimeDecay: 2.6, surfGain: 0,
+    },
     himalayas: {
-      pad: [110.00, 164.81], notes: [220.00, 261.63, 293.66, 329.63, 392.00, 440.00, 523.25],
-      filterType: "bandpass", cutoff: 620, q: 0.9, airGain: 0.048, padGain: 0.024,
-      chimeMin: 2100, chimeMax: 4200, delayTime: 0.48, delayFeedback: 0.36, chimeDecay: 3.6, oscType: "sine", surfGain: 0.012,
+      voice: "bowl", pad: [110.00, 164.81], notes: [220.00, 261.63, 293.66, 329.63, 392.00, 440.00, 523.25],
+      motif: [0, 3, 4], filterType: "bandpass", cutoff: 660, q: 0.95, airGain: 0.052, padGain: 0.024,
+      chimeMin: 2100, chimeMax: 3800, delayTime: 0.54, delayFeedback: 0.44, chimeDecay: 4.1, surfGain: 0.015,
     },
     coast: {
-      pad: [87.31, 130.81], notes: [261.63, 293.66, 349.23, 392.00, 440.00, 523.25, 587.33],
-      filterType: "lowpass", cutoff: 440, q: 0.45, airGain: 0.056, padGain: 0.022,
-      chimeMin: 1800, chimeMax: 3500, delayTime: 0.34, delayFeedback: 0.26, chimeDecay: 2.0, oscType: "triangle", surfGain: 0.036,
+      voice: "marimba", pad: [87.31, 130.81], notes: [261.63, 293.66, 349.23, 392.00, 440.00, 523.25, 587.33],
+      motif: [0, 2, 4], filterType: "lowpass", cutoff: 430, q: 0.45, airGain: 0.054, padGain: 0.020,
+      chimeMin: 1600, chimeMax: 2900, delayTime: 0.32, delayFeedback: 0.25, chimeDecay: 1.7, surfGain: 0.042,
     },
     nyc: {
-      pad: [130.81, 196.00], notes: [261.63, 293.66, 329.63, 392.00, 493.88, 587.33],
-      filterType: "lowpass", cutoff: 290, q: 0.7, airGain: 0.026, padGain: 0.026,
-      chimeMin: 2200, chimeMax: 4200, delayTime: 0.32, delayFeedback: 0.28, chimeDecay: 2.5, oscType: "triangle", surfGain: 0,
+      voice: "rhodes", pad: [130.81, 155.56], notes: [261.63, 311.13, 392.00, 466.16, 587.33, 622.25],
+      motif: [0, 2, 3], filterType: "lowpass", cutoff: 270, q: 0.7, airGain: 0.022, padGain: 0.025,
+      chimeMin: 1800, chimeMax: 3200, delayTime: 0.30, delayFeedback: 0.26, chimeDecay: 2.3, surfGain: 0,
     },
     moon: {
-      pad: [73.42, 110.00], notes: [293.66, 440.00, 587.33, 659.25, 739.99, 880.00],
-      filterType: "lowpass", cutoff: 190, q: 0.4, airGain: 0.004, padGain: 0.028,
-      chimeMin: 2500, chimeMax: 5000, delayTime: 0.62, delayFeedback: 0.44, chimeDecay: 4.1, oscType: "sine", surfGain: 0,
+      voice: "cosmos", pad: [55.00, 82.41], notes: [440.00, 659.25, 830.61, 987.77, 1318.51],
+      motif: [0, 1, 2], filterType: "lowpass", cutoff: 140, q: 0.35, airGain: 0.0006, padGain: 0.024,
+      chimeMin: 2200, chimeMax: 4100, delayTime: 0.66, delayFeedback: 0.50, chimeDecay: 4.4, surfGain: 0,
     },
     tokyo: {
-      pad: [146.83, 220.00], notes: [293.66, 329.63, 392.00, 440.00, 587.33, 659.25],
-      filterType: "bandpass", cutoff: 680, q: 0.7, airGain: 0.034, padGain: 0.022,
-      chimeMin: 1700, chimeMax: 3300, delayTime: 0.29, delayFeedback: 0.32, chimeDecay: 2.1, oscType: "triangle", surfGain: 0,
+      voice: "koto", pad: [146.83, 220.00], notes: [293.66, 311.13, 392.00, 440.00, 466.16, 587.33, 622.25],
+      motif: [4, 3, 0], filterType: "bandpass", cutoff: 700, q: 0.75, airGain: 0.028, padGain: 0.019,
+      chimeMin: 1300, chimeMax: 2300, delayTime: 0.28, delayFeedback: 0.34, chimeDecay: 1.8, surfGain: 0,
     },
     thar: {
-      pad: [110.00, 164.81], notes: [220.00, 233.08, 277.18, 293.66, 329.63, 440.00],
-      filterType: "bandpass", cutoff: 510, q: 1.1, airGain: 0.042, padGain: 0.024,
-      chimeMin: 2000, chimeMax: 4100, delayTime: 0.44, delayFeedback: 0.31, chimeDecay: 2.6, oscType: "triangle", surfGain: 0.015,
+      voice: "desert", pad: [110.00, 164.81], notes: [220.00, 233.08, 277.18, 293.66, 329.63, 349.23, 440.00],
+      motif: [2, 1, 0], filterType: "bandpass", cutoff: 520, q: 1.15, airGain: 0.044, padGain: 0.024,
+      chimeMin: 1650, chimeMax: 3000, delayTime: 0.44, delayFeedback: 0.33, chimeDecay: 2.4, surfGain: 0.016,
     },
     mariana: {
-      pad: [55.00, 82.41], notes: [523.25, 659.25, 783.99, 1046.50],
-      filterType: "lowpass", cutoff: 160, q: 0.4, airGain: 0.018, padGain: 0.032,
-      chimeMin: 2600, chimeMax: 5200, delayTime: 0.58, delayFeedback: 0.46, chimeDecay: 4.5, oscType: "sine", surfGain: 0.016,
+      voice: "sonar", pad: [49.00, 73.42], notes: [523.25, 783.99, 1046.50, 1318.51],
+      motif: [2, 0], filterType: "lowpass", cutoff: 150, q: 0.4, airGain: 0.018, padGain: 0.030,
+      chimeMin: 2400, chimeMax: 4400, delayTime: 0.60, delayFeedback: 0.48, chimeDecay: 4.5, surfGain: 0.018,
     },
   };
 
@@ -119,11 +123,11 @@
     chimeDelay.delayTime.value = 0.38;
     const delayFilter = audioCtx.createBiquadFilter();
     delayFilter.type = "lowpass";
-    delayFilter.frequency.value = 920;
+    delayFilter.frequency.value = 1080;
     delayFeedback = audioCtx.createGain();
     delayFeedback.gain.value = 0.28;
     const delayWet = audioCtx.createGain();
-    delayWet.gain.value = 0.36;
+    delayWet.gain.value = 0.38;
     chimeDelay.connect(delayFilter);
     delayFilter.connect(delayFeedback);
     delayFeedback.connect(chimeDelay);
@@ -176,11 +180,12 @@
     if (!audioCtx) return;
     const cfg = activeProfile();
     const now = audioCtx.currentTime;
-    const tc = immediate ? 0.02 : 0.65;
+    const tc = immediate ? 0.02 : 0.45;
+    const airScale = currentBiome === "moon" ? 0.004 : 0.026;
     airFilter.type = cfg.filterType;
     airFilter.frequency.setTargetAtTime(cfg.cutoff + lastSpeedNorm * 160, now, tc);
     airFilter.Q.setTargetAtTime(cfg.q, now, tc);
-    airGain.gain.setTargetAtTime(cfg.airGain + lastSpeedNorm * 0.026, now, tc);
+    airGain.gain.setTargetAtTime(cfg.airGain + lastSpeedNorm * airScale, now, tc);
     surfLfoGain.gain.setTargetAtTime(cfg.surfGain || 0, now, tc);
     padOscA.frequency.setTargetAtTime(cfg.pad[0], now, tc);
     padOscB.frequency.setTargetAtTime(cfg.pad[1], now, tc);
@@ -197,42 +202,133 @@
     lastSpeedNorm = speedNorm;
     const cfg = activeProfile();
     const now = audioCtx.currentTime;
+    const airScale = currentBiome === "moon" ? 0.004 : 0.026;
     airFilter.frequency.setTargetAtTime(cfg.cutoff + speedNorm * 160, now, 0.18);
-    airGain.gain.setTargetAtTime(cfg.airGain + speedNorm * 0.026, now, 0.18);
+    airGain.gain.setTargetAtTime(cfg.airGain + speedNorm * airScale, now, 0.18);
+  }
+
+  function playVoiceNote(freq, delayOffset, cfg, peak) {
+    if (!audioCtx || !soundOn) return;
+    const voice = cfg.voice || "chime";
+    const t0 = audioCtx.currentTime + (delayOffset || 0);
+    const decay = cfg.chimeDecay || 2.8;
+    const osc = audioCtx.createOscillator();
+    const overtone = audioCtx.createOscillator();
+    const filter = audioCtx.createBiquadFilter();
+    const g = audioCtx.createGain();
+    const og = audioCtx.createGain();
+
+    if (voice === "koto") {
+      osc.type = "triangle";
+      overtone.type = "sawtooth";
+      overtone.frequency.setValueAtTime(freq * 2, t0);
+      og.gain.value = 0.16;
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(2400, t0);
+      filter.frequency.exponentialRampToValueAtTime(420, t0 + 0.35);
+      osc.frequency.setValueAtTime(freq * 0.992, t0);
+      osc.frequency.exponentialRampToValueAtTime(freq, t0 + 0.035);
+    } else if (voice === "desert") {
+      osc.type = "triangle";
+      overtone.type = "sine";
+      overtone.frequency.setValueAtTime(freq * 1.5, t0);
+      og.gain.value = 0.18;
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(freq * 2.1, t0);
+      filter.Q.value = 1.4;
+      osc.frequency.setValueAtTime(freq * 0.975, t0);
+      osc.frequency.exponentialRampToValueAtTime(freq, t0 + 0.06);
+    } else if (voice === "cosmos") {
+      osc.type = "sine";
+      overtone.type = "sine";
+      overtone.frequency.setValueAtTime(freq * 3, t0);
+      og.gain.value = 0.14;
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(3200, t0);
+      osc.frequency.setValueAtTime(freq, t0);
+    } else if (voice === "sonar") {
+      osc.type = "sine";
+      overtone.type = "sine";
+      overtone.frequency.setValueAtTime(freq * 0.5, t0);
+      og.gain.value = 0.20;
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(1750, t0);
+      osc.frequency.setValueAtTime(freq, t0);
+    } else if (voice === "bowl") {
+      osc.type = "sine";
+      overtone.type = "sine";
+      overtone.frequency.setValueAtTime(freq * 2.756, t0);
+      og.gain.value = 0.18;
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(1600, t0);
+      osc.frequency.setValueAtTime(freq, t0);
+    } else if (voice === "marimba") {
+      osc.type = "sine";
+      overtone.type = "triangle";
+      overtone.frequency.setValueAtTime(freq * 4, t0);
+      og.gain.value = 0.12;
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(1650, t0);
+      filter.frequency.exponentialRampToValueAtTime(380, t0 + 0.18);
+      osc.frequency.setValueAtTime(freq, t0);
+    } else if (voice === "rhodes") {
+      osc.type = "sine";
+      overtone.type = "triangle";
+      overtone.frequency.setValueAtTime(freq * 1.498, t0);
+      og.gain.value = 0.28;
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(1350, t0);
+      osc.frequency.setValueAtTime(freq, t0);
+    } else {
+      osc.type = cfg.oscType || "triangle";
+      overtone.type = "sine";
+      overtone.frequency.setValueAtTime(freq * 2, t0);
+      og.gain.value = voice === "sitar" ? 0.30 : 0.22;
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(voice === "sitar" ? 1900 : 1450, t0);
+      filter.frequency.exponentialRampToValueAtTime(420, t0 + 0.55);
+      osc.frequency.setValueAtTime(freq, t0);
+    }
+
+    const atk = voice === "bowl" ? 0.065 : (voice === "koto" || voice === "marimba") ? 0.008 : 0.024;
+    const amp = peak || (voice === "sonar" ? 0.038 : 0.034);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(amp, t0 + atk);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + decay);
+
+    osc.connect(filter);
+    overtone.connect(og);
+    og.connect(filter);
+    filter.connect(g);
+    g.connect(masterGain);
+    if (chimeDelay) g.connect(chimeDelay);
+    osc.start(t0);
+    overtone.start(t0);
+    osc.stop(t0 + decay + 0.12);
+    overtone.stop(t0 + decay + 0.12);
   }
 
   function triggerChime() {
     if (!audioCtx || !soundOn || document.hidden) return;
     const cfg = activeProfile();
-    const freq = cfg.notes[Math.floor(Math.random() * cfg.notes.length)];
-    const decay = cfg.chimeDecay || 2.8;
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const overtone = audioCtx.createOscillator();
-    const hammerFilter = audioCtx.createBiquadFilter();
-    const g = audioCtx.createGain();
-    const og = audioCtx.createGain();
-    osc.type = cfg.oscType || "triangle";
-    osc.frequency.setValueAtTime(freq, now);
-    overtone.type = "sine";
-    overtone.frequency.setValueAtTime(freq * 2, now);
-    og.gain.value = 0.22;
-    hammerFilter.type = "lowpass";
-    hammerFilter.frequency.setValueAtTime(1450, now);
-    hammerFilter.frequency.exponentialRampToValueAtTime(420, now + 0.55);
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(0.034, now + 0.025);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + decay);
-    osc.connect(hammerFilter);
-    overtone.connect(og);
-    og.connect(hammerFilter);
-    hammerFilter.connect(g);
-    g.connect(masterGain);
-    if (chimeDelay) g.connect(chimeDelay);
-    osc.start(now);
-    overtone.start(now);
-    osc.stop(now + decay + 0.1);
-    overtone.stop(now + decay + 0.1);
+    const notes = cfg.notes;
+    const idx = Math.floor(Math.random() * notes.length);
+    playVoiceNote(notes[idx], 0, cfg, 0.034);
+    if (cfg.voice === "koto" || cfg.voice === "desert" || cfg.voice === "marimba") {
+      const nextIdx = (idx + (Math.random() < 0.5 ? 1 : -1) + notes.length) % notes.length;
+      playVoiceNote(notes[nextIdx], cfg.voice === "koto" ? 0.14 : 0.20, cfg, 0.025);
+    } else if (cfg.voice === "cosmos" && Math.random() < 0.65) {
+      const fifthIdx = (idx + 1) % notes.length;
+      playVoiceNote(notes[fifthIdx], 0.24, cfg, 0.024);
+    }
+  }
+
+  function playBiomeSignature(cfg) {
+    if (!audioCtx || !soundOn || document.hidden || !cfg || !cfg.motif) return;
+    cfg.motif.forEach((nIdx, step) => {
+      const freq = cfg.notes[nIdx % cfg.notes.length];
+      playVoiceNote(freq, 0.04 + step * 0.15, cfg, 0.036);
+    });
   }
 
   function scheduleChime() {
@@ -253,7 +349,11 @@
     scheduleChime();
     if (playImmediateChime) {
       clearTimeout(introChimeTimer);
-      introChimeTimer = setTimeout(triggerChime, 450);
+      introChimeTimer = setTimeout(() => {
+        const cfg = activeProfile();
+        if (cfg.motif) playBiomeSignature(cfg);
+        else triggerChime();
+      }, 280);
     }
     return true;
   }
@@ -430,10 +530,19 @@
     if (currentBiome === name) return;
     currentBiome = name;
     syncSoundProfile(false);
-    if (soundOn && audioCtx && audioCtx.state === "running") {
-      clearTimeout(introChimeTimer);
-      introChimeTimer = setTimeout(triggerChime, 260);
-      scheduleChime();
+    if (soundOn) {
+      if (!audioCtx) {
+        startPlayback(true);
+      } else {
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        clearTimeout(introChimeTimer);
+        introChimeTimer = setTimeout(() => {
+          const cfg = activeProfile();
+          if (cfg.motif) playBiomeSignature(cfg);
+          else triggerChime();
+        }, 160);
+        scheduleChime();
+      }
     }
   }
 
@@ -465,6 +574,8 @@
   window.SiteSound = {
     toggle,
     isOn: () => soundOn,
+    getBiome: () => currentBiome,
+    getVoice: () => activeProfile().voice || "chime",
     setSeason,
     setBiome,
     setSpeed,
