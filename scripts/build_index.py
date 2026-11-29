@@ -702,13 +702,13 @@ def build_svg():
     kite_tail = "M1296 104c4 28 6 58-10 106"
 
     spring_petals = []
-    for i in range(16):
-        px_p = 90 + i * 84 + rng.randint(-20, 20)
-        py_p = 82 + (i * 37) % 115
+    for i in range(22):
+        px_p = 55 + i * 62 + rng.randint(-14, 14)
+        py_p = 78 + (i * 41) % 120
         ang = rng.uniform(-35, 35)
         rad = math.radians(ang)
-        dx, dy = 3.4 * math.cos(rad), 3.4 * math.sin(rad)
-        nx, ny = -1.7 * math.sin(rad), 1.7 * math.cos(rad)
+        dx, dy = 3.8 * math.cos(rad), 3.8 * math.sin(rad)
+        nx, ny = -1.9 * math.sin(rad), 1.9 * math.cos(rad)
         d = f"M{px_p - dx:.1f} {py_p - dy:.1f}Q{px_p + nx:.1f} {py_p + ny:.1f} {px_p + dx:.1f} {py_p + dy:.1f}Q{px_p - nx:.1f} {py_p - ny:.1f} {px_p - dx:.1f} {py_p - dy:.1f}Z"
         cls = "illus-red" if i % 3 == 0 else ("illus-amber" if i % 3 == 1 else "illus-gold")
         spring_petals.append(f'<path class="{cls} petal-fill" d="{d}"/>')
@@ -716,40 +716,56 @@ def build_svg():
     summer_rays = []
     for k in range(12):
         a = 2 * math.pi * k / 12
-        x1 = 132 + 25 * math.cos(a)
-        y1 = 100 + 25 * math.sin(a)
-        x2 = 132 + 31 * math.cos(a)
-        y2 = 100 + 31 * math.sin(a)
+        r_outer = 32 if k % 2 == 0 else 28
+        x1 = 132 + 23 * math.cos(a)
+        y1 = 100 + 23 * math.sin(a)
+        x2 = 132 + r_outer * math.cos(a)
+        y2 = 100 + r_outer * math.sin(a)
         summer_rays.append(f'<path d="M{x1:.1f} {y1:.1f}L{x2:.1f} {y2:.1f}"/>')
+
+    summer_shimmer = []
+    for i in range(12):
+        sx_s = 110 + i * 112 + rng.randint(-18, 18)
+        sy_s = 92 + (i * 37) % 105
+        summer_shimmer.append(f'<circle class="illus-gold" fill="var(--illus-gold)" fill-opacity=".42" cx="{sx_s}" cy="{sy_s}" r="1.25"/>')
+    for hx, hy, hw in [(180, 174, 42), (485, 166, 50), (745, 170, 48), (945, 164, 44), (1180, 172, 46)]:
+        summer_shimmer.append(f'<path class="illus-amber" stroke-opacity=".28" stroke-width=".9" d="M{hx} {hy}q{hw*0.25:.1f} -3.5 {hw*0.5:.1f} 0t{hw*0.5:.1f} 0"/>')
 
     rain_a = []
     rain_b = []
-    for i in range(28):
-        rx_r = 40 + i * 50 + rng.randint(-12, 12)
-        ry_r = 74 + (i * 43) % 140
-        ln = rng.randint(14, 22)
+    for i in range(40):
+        rx_r = 35 + i * 35 + rng.randint(-9, 9)
+        ry_r = 72 + (i * 41) % 142
+        ln = rng.randint(15, 24)
         seg_r = f'<path d="M{rx_r} {ry_r}l{-ln*0.26:.1f} {ln:.1f}"/>'
         if i % 2 == 0:
             rain_a.append(seg_r)
         else:
             rain_b.append(seg_r)
+    monsoon_wisps = [
+        wobble_line(150, 82, 240, 82, step=16, amp=0.9),
+        wobble_line(490, 80, 585, 80, step=16, amp=0.9),
+        wobble_line(835, 84, 935, 84, step=16, amp=0.9),
+        wobble_line(1150, 81, 1255, 81, step=16, amp=0.9),
+    ]
 
     autumn_leaves = []
-    for i in range(12):
-        lx_f = 100 + i * 112 + rng.randint(-25, 25)
-        ly_f = 80 + (i * 47) % 115
+    for i in range(18):
+        lx_f = 60 + i * 78 + rng.randint(-18, 18)
+        ly_f = 78 + (i * 43) % 118
         ang = rng.uniform(-40, 40)
         rad = math.radians(ang)
-        dx, dy = 5.2 * math.cos(rad), 5.2 * math.sin(rad)
-        nx, ny = -2.3 * math.sin(rad), 2.3 * math.cos(rad)
+        dx, dy = 5.4 * math.cos(rad), 5.4 * math.sin(rad)
+        nx, ny = -2.4 * math.sin(rad), 2.4 * math.cos(rad)
         d = f"M{lx_f - dx:.1f} {ly_f - dy:.1f}Q{lx_f + nx:.1f} {ly_f + ny:.1f} {lx_f + dx:.1f} {ly_f + dy:.1f}Q{lx_f - nx:.1f} {ly_f - ny:.1f} {lx_f - dx:.1f} {ly_f - dy:.1f}Z"
         cls = "illus-gold" if i % 2 == 0 else "illus-amber"
         autumn_leaves.append(f'<path class="{cls} leaf-fill" d="{d}"/>')
 
     mist_lines = [
         wobble_line(140, 241, 380, 241, step=20, amp=0.5),
-        wobble_line(560, 244, 880, 244, step=20, amp=0.5),
-        wobble_line(1020, 241, 1290, 241, step=20, amp=0.5),
+        wobble_line(495, 243, 710, 243, step=20, amp=0.5),
+        wobble_line(750, 240, 945, 240, step=20, amp=0.5),
+        wobble_line(1030, 242, 1290, 242, step=20, amp=0.5),
     ]
 
     night_stars = []
@@ -789,7 +805,7 @@ def build_svg():
         '      <g class="sun-group" id="sun-group">',
         '        <circle class="illus-gold sun-core" cx="132" cy="100" r="17" stroke-width="1.2"/>',
         '        <circle class="illus-amber sun-halo" cx="132" cy="100" r="22" stroke-width=".75" stroke-dasharray="3 6"/>',
-        f'        <g class="wx wx-summer illus-gold" stroke-width="1.1">{"".join(summer_rays)}</g>',
+        f'        <g class="wx wx-summer wx-summer-rays illus-gold" stroke-width="1.1">{"".join(summer_rays)}</g>',
         '      </g>',
         '      <g class="night-sky" id="night-sky">',
         '        <path class="illus-gold moon-crescent" d="M138.3 86.4A15 15 0 1 0 145.0 107.5A12.5 12.5 0 1 1 138.3 86.4Z" stroke-width="1.2"/>',
@@ -803,10 +819,11 @@ def build_svg():
         '    </g>',
         '    <g id="world-track"></g>',
         '    <g id="water-track"><use href="#water-tile"/><use href="#water-tile" x="2880"/></g>',
+        f'    <g class="wx wx-summer"><g class="summer-rise">{"".join(summer_shimmer)}</g></g>',
         f'    <g class="wx wx-autumn illus-water" stroke-width="1" stroke-dasharray="14 10">{"".join(f"<path d=\"{p}\"/>" for p in mist_lines)}</g>',
         f'    <g class="wx wx-spring"><g class="petal-drift">{"".join(spring_petals)}</g></g>',
         f'    <g class="wx wx-autumn"><g class="leaf-drift">{"".join(autumn_leaves)}</g></g>',
-        f'    <g class="wx wx-monsoon illus-water" stroke-width=".95"><g class="rain-a">{"".join(rain_a)}</g><g class="rain-b">{"".join(rain_b)}</g></g>',
+        f'    <g class="wx wx-monsoon illus-water" stroke-width="1.0"><g stroke-opacity=".34" stroke-width="1.3">{"".join(f"<path d=\"{p}\"/>" for p in monsoon_wisps)}</g><g class="rain-a">{"".join(rain_a)}</g><g class="rain-b">{"".join(rain_b)}</g></g>',
         '    <g id="ripples"></g>',
     ]
     rx_runner = 556
@@ -838,7 +855,7 @@ segments_js = json.dumps(segments_meta, separators=(",", ":"))
 
 
 html_doc = f'''<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-season="spring">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -869,6 +886,8 @@ html_doc = f'''<!DOCTYPE html>
   try{{
     var t = localStorage.getItem("theme");
     if(t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    var s = localStorage.getItem("season");
+    if(s === "spring" || s === "summer" || s === "monsoon" || s === "autumn") document.documentElement.setAttribute("data-season", s);
   }}catch(e){{}}
 }})();
 </script>
@@ -1815,8 +1834,8 @@ html_doc = f'''<!DOCTYPE html>
   .illus-trunk  {{ stroke: var(--illus-trunk); transition: stroke 3s ease; }}
   .illus-water  {{ stroke: var(--illus-water); transition: stroke 3s ease; }}
   .illus-ink    {{ stroke: var(--illus-ink); transition: stroke 1.2s ease; }}
-  .leaf-fill    {{ fill: var(--illus-gold); fill-opacity: 0.24; }}
-  .petal-fill   {{ fill: var(--illus-amber); fill-opacity: 0.2; }}
+  .leaf-fill    {{ fill: var(--illus-gold); fill-opacity: 0.34; }}
+  .petal-fill   {{ fill: var(--illus-amber); fill-opacity: 0.32; }}
   .runner-head  {{ fill: var(--paper); transition: fill 1.4s ease; }}
 
   .sun-core {{ opacity: var(--sun-opacity); transition: opacity 1.8s ease, stroke 3s ease; }}
@@ -1842,15 +1861,21 @@ html_doc = f'''<!DOCTYPE html>
   @media (prefers-color-scheme: dark) {{
     :root:not([data-theme="light"]) .sun-core,
     :root:not([data-theme="light"]) .sun-halo,
-    :root:not([data-theme="light"]) .wx-summer {{ opacity: 0; }}
+    :root:not([data-theme="light"]) .wx-summer.wx-summer-rays {{ opacity: 0; }}
     :root:not([data-theme="light"]) .night-sky {{ opacity: 0.92; }}
     :root:not([data-theme="light"]) .fireflies {{ opacity: 0.82; }}
+    :root:not([data-theme="light"])[data-season="summer"] .fireflies {{ opacity: 0.90; }}
+    :root:not([data-theme="light"])[data-season="autumn"] .fireflies {{ opacity: 0.36; }}
+    :root:not([data-theme="light"])[data-season="monsoon"] .fireflies {{ opacity: 0; }}
   }}
   :root[data-theme="dark"] .sun-core,
   :root[data-theme="dark"] .sun-halo,
-  :root[data-theme="dark"] .wx-summer {{ opacity: 0; }}
+  :root[data-theme="dark"] .wx-summer.wx-summer-rays {{ opacity: 0; }}
   :root[data-theme="dark"] .night-sky {{ opacity: 0.92; }}
   :root[data-theme="dark"] .fireflies {{ opacity: 0.82; }}
+  :root[data-theme="dark"][data-season="summer"] .fireflies {{ opacity: 0.90; }}
+  :root[data-theme="dark"][data-season="autumn"] .fireflies {{ opacity: 0.36; }}
+  :root[data-theme="dark"][data-season="monsoon"] .fireflies {{ opacity: 0; }}
 
   .sec-notes {{
     margin-top: 0.95em;
@@ -1868,13 +1893,21 @@ html_doc = f'''<!DOCTYPE html>
   .wx {{
     opacity: 0;
     pointer-events: none;
-    transition: opacity 2.2s ease;
+    transition: opacity 0.65s ease;
   }}
-  :root[data-season="spring"] .wx-spring {{ opacity: 0.78; }}
-  :root[data-season="summer"] .wx-summer {{ opacity: 0.65; }}
-  :root[data-season="monsoon"] .wx-monsoon {{ opacity: 0.62; }}
-  :root[data-season="monsoon"]:not(.is-cycling) .wx-monsoon {{ opacity: 0.24; }}
-  :root[data-season="autumn"] .wx-autumn {{ opacity: 0.72; }}
+  :root[data-season="spring"] .wx-spring {{ opacity: 0.82; }}
+  :root[data-season="summer"] .wx-summer {{ opacity: 0.74; }}
+  :root[data-season="monsoon"] .wx-monsoon {{ opacity: 0.65; }}
+  :root[data-season="monsoon"].is-cycling .wx-monsoon {{ opacity: 0.78; }}
+  :root[data-season="autumn"] .wx-autumn {{ opacity: 0.76; }}
+
+  .summer-rise {{
+    animation: summer-shimmer 7.5s ease-in-out -2.4s infinite;
+  }}
+  @keyframes summer-shimmer {{
+    0%, 100% {{ transform: translate(0, 5px); opacity: 0.55; }}
+    50% {{ transform: translate(0, -9px); opacity: 1; }}
+  }}
 
   .petal-drift {{
     animation: petal-fall 9s linear -3.2s infinite;
@@ -1908,7 +1941,7 @@ html_doc = f'''<!DOCTYPE html>
   .kite {{
     transform-origin: 1296px 104px;
     animation: kite-sway 7s ease-in-out infinite;
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 2s ease;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
   }}
   :root[data-season="monsoon"] .kite {{
     opacity: 0.25;
@@ -1919,15 +1952,6 @@ html_doc = f'''<!DOCTYPE html>
   @keyframes kite-sway {{
     0%, 100% {{ transform: translate(0, 0) rotate(0deg); }}
     50% {{ transform: translate(-2px, -3px) rotate(1.6deg); }}
-  }}
-
-  :root:not(.is-cycling) .kite,
-  :root:not(.is-cycling) .petal-drift,
-  :root:not(.is-cycling) .leaf-drift,
-  :root:not(.is-cycling) .rain-a,
-  :root:not(.is-cycling) .rain-b,
-  :root:not(.is-cycling) .firefly {{
-    animation-play-state: paused;
   }}
 
   .yamuna-boat {{
@@ -2043,7 +2067,7 @@ html_doc = f'''<!DOCTYPE html>
   }}
 
   @media (prefers-reduced-motion: reduce) {{
-    body, a, .theme-toggle, .sound-toggle, .keys-toggle, .whisper, .section, #sky-layer, .kite, .wx, .petal-drift, .leaf-drift, .rain-a, .rain-b, .night-star, .firefly, .yamuna-boat {{
+    body, a, .theme-toggle, .sound-toggle, .keys-toggle, .whisper, .section, #sky-layer, .kite, .wx, .summer-rise, .petal-drift, .leaf-drift, .rain-a, .rain-b, .night-star, .firefly, .yamuna-boat {{
       transition: none;
       animation: none;
     }}
@@ -2423,19 +2447,27 @@ html_doc = f'''<!DOCTYPE html>
   function playRipple(){{ if(window.SiteSound) window.SiteSound.playRipple(); }}
   function playKiteFlutter(){{ if(window.SiteSound) window.SiteSound.playKiteFlutter(); }}
 
-  function setSeason(idx){{
+  var seasonPinned = false;
+
+  function setSeason(idx, manual){{
     seasonIdx = (idx + SEASONS.length) % SEASONS.length;
     var name = SEASONS[seasonIdx];
     document.documentElement.setAttribute("data-season", name);
     if(seasonPill) seasonPill.textContent = name;
-    try{{ localStorage.setItem("season", name); }}catch(e){{}}
+    if(manual){{
+      seasonPinned = true;
+      try{{
+        localStorage.setItem("season", name);
+        localStorage.setItem("season_pinned", "1");
+      }}catch(e){{}}
+    }}
     syncThemeColor();
     syncFavicon();
     if(window.SiteSound) window.SiteSound.setSeason(name);
   }}
 
   function nextSeason(){{
-    setSeason(seasonIdx + 1);
+    setSeason(seasonIdx + 1, true);
   }}
 
   var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2884,20 +2916,35 @@ html_doc = f'''<!DOCTYPE html>
     var stopIdx = Math.floor(wrapMod(worldX + STOP_STEP * 0.5, STOP_CYCLE) / STOP_STEP);
     if(stopIdx !== activeSecIdx){{
       syncSectionState(stopIdx, dx >= 0 ? 1 : -1);
-      setSeason(stopIdx);
+      if(!seasonPinned) setSeason(stopIdx, false);
     }}
   }}
 
   renderWorldChunks();
 
+  var savedSeason = null;
+  var savedPinned = false;
+  try{{
+    savedSeason = localStorage.getItem("season");
+    savedPinned = localStorage.getItem("season_pinned") === "1";
+  }}catch(e){{}}
+  var savedIdx = savedSeason ? SEASONS.indexOf(savedSeason) : -1;
+  if(savedPinned && savedIdx >= 0) seasonPinned = true;
+
   var initStop = hashToStop(location.hash);
   if(initStop > 0){{
     advanceWorld(initStop * STOP_STEP);
     syncSectionState(initStop, 1, true);
-    setSeason(initStop);
+    if(savedPinned && savedIdx >= 0){{
+      setSeason(savedIdx, false);
+    }}else{{
+      setSeason(initStop, false);
+    }}
     totalDist = 0;
+  }}else if(savedIdx >= 0){{
+    setSeason(savedIdx, false);
   }}else{{
-    setSeason(0);
+    setSeason(0, false);
   }}
   window.addEventListener("hashchange", function(){{
     var s = hashToStop(location.hash);
