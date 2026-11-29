@@ -166,15 +166,26 @@
 
   let audioCtx = null, masterGain = null, airFilter = null, airGain = null, surfLfoGain = null;
   let padOscA = null, padOscB = null, padOscC = null, padFilter = null, padGain = null;
-  let noiseBuffer = null, reverbNode = null, reverbReturn = null, chimeDelay = null, delayFeedback = null;
-  let stepTimer = null, introTimer = null, suspendTimer = null, lastTickAt = 0, lastSpeedNorm = 0;
-  let stepIdx = 0;
+  let noiseBuffer = null, revHP = null, reverbNode = null, reverbReturn = null;
+  let chimeDelay = null, delayFeedback = null, delayWetNode = null;
+  let voiceBus = null, voiceRevBus = null;
+  let stepTimer = null, introTimer = null, suspendTimer = null, delayRestoreTimer = null;
+  let lastTickAt = 0, lastHopAt = 0, lastLandAt = 0, lastRippleAt = 0, lastSpeedNorm = 0;
+  let stepIdx = 0, seqGen = 0;
 
   const btn = document.getElementById("sound-toggle");
 
   function activeProfile() {
     if (currentBiome && BIOME_AUDIO[currentBiome]) return BIOME_AUDIO[currentBiome];
     return SEASON_AUDIO[currentSeason] || SEASON_AUDIO.spring;
+  }
+
+  function clearSequencer() {
+    seqGen += 1;
+    clearTimeout(stepTimer);
+    clearTimeout(introTimer);
+    stepTimer = null;
+    introTimer = null;
   }
 
   function makePinkNoise(ctx) {
@@ -197,7 +208,7 @@
   }
 
   function makeReverbIR(ctx) {
-    const dur = 2.2;
+    const dur = 1.9;
     const len = Math.floor(ctx.sampleRate * dur);
     const buf = ctx.createBuffer(2, len, ctx.sampleRate);
     for (let ch = 0; ch < 2; ch++) {
@@ -205,31 +216,72 @@
       for (let i = 0; i < len; i++) {
         const t = i / len;
         const fade = Math.min(1, i / (ctx.sampleRate * 0.018));
-        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 2.7) * fade;
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 3.0) * fade;
       }
     }
     return buf;
   }
 
+  function rotateVoiceBus(fadeOld) {
+    if (!audioCtx || !masterGain) return;
+    const now = audioCtx.currentTime;
+    const oldDry = voiceBus;
+    const oldRev = voiceRevBus;
+    if (fadeOld && oldDry) {
+      oldDry.gain.setTargetAtTime(0.0001, now, 0.035);
+      if (oldRev) oldRev.gain.setTargetAtTime(0.0001, now, 0.035);
+      setTimeout(() => {
+        try { oldDry.disconnect(); } catch (_) {}
+        try { if (oldRev) oldRev.disconnect(); } catch (_) {}
+      }, 220);
+      if (delayWetNode && delayFeedback) {
+        clearTimeout(delayRestoreTimer);
+        delayWetNode.gain.setTargetAtTime(0.0001, now, 0.02);
+        delayFeedback.gain.setTargetAtTime(0.0001, now, 0.02);
+        const cfg = activeProfile();
+        delayRestoreTimer = setTimeout(() => {
+          if (!audioCtx) return;
+          const t = audioCtx.currentTime;
+          delayFeedback.gain.setTargetAtTime(cfg.delayFeedback || 0.24, t, 0.08);
+          delayWetNode.gain.setTargetAtTime(0.24, t, 0.08);
+        }, 260);
+      }
+    }
+    const nextDry = audioCtx.createGain();
+    nextDry.gain.setValueAtTime(fadeOld ? 0.0001 : 1, now);
+    if (fadeOld) nextDry.gain.setTargetAtTime(1, now + 0.02, 0.04);
+    nextDry.connect(masterGain);
+
+    const nextRev = audioCtx.createGain();
+    nextRev.gain.setValueAtTime(fadeOld ? 0.0001 : 1, now);
+    if (fadeOld) nextRev.gain.setTargetAtTime(1, now + 0.02, 0.04);
+    if (revHP) nextRev.connect(revHP);
+
+    voiceBus = nextDry;
+    voiceRevBus = nextRev;
+  }
+
   function connectPan(node, panVal, dryGain, wetSend) {
+    const dryDest = voiceBus || masterGain;
+    const revDest = voiceRevBus || revHP || reverbNode;
     if (audioCtx.createStereoPanner && Math.abs(panVal) > 0.01) {
       const p = audioCtx.createStereoPanner();
       p.pan.value = Math.max(-0.85, Math.min(0.85, panVal));
       node.connect(p);
-      p.connect(masterGain);
-      if (reverbNode && wetSend > 0) {
+      p.connect(dryDest);
+      if (revDest && wetSend > 0) {
         const wg = audioCtx.createGain();
         wg.gain.value = wetSend;
         p.connect(wg);
-        wg.connect(reverbNode);
+        wg.connect(revDest);
       }
     } else {
-      node.connect(masterGain);
-      if (reverbNode && wetSend > 0) {
+      node.connect(dryDest);
+      if (revDest && wetSend > 0) {
         const wg = audioCtx.createGain();
         wg.gain.value = wetSend;
         node.connect(wg);
-        wg.connect(reverbNode);
+        wg.connect(revDest);
       }
     }
     if (dryGain !== undefined) { /* kept simple via caller gain */ }
@@ -252,32 +304,37 @@
     masterGain.gain.value = 0.0001;
     masterGain.connect(comp);
 
+    revHP = audioCtx.createBiquadFilter();
+    revHP.type = "highpass";
+    revHP.frequency.value = 190;
     reverbNode = audioCtx.createConvolver();
     reverbNode.buffer = makeReverbIR(audioCtx);
     const revLP = audioCtx.createBiquadFilter();
     revLP.type = "lowpass";
-    revLP.frequency.value = 2600;
+    revLP.frequency.value = 2500;
     reverbReturn = audioCtx.createGain();
-    reverbReturn.gain.value = 0.36;
+    reverbReturn.gain.value = 0.34;
+    revHP.connect(reverbNode);
     reverbNode.connect(revLP);
     revLP.connect(reverbReturn);
     reverbReturn.connect(masterGain);
+
+    rotateVoiceBus(false);
 
     chimeDelay = audioCtx.createDelay(1.0);
     chimeDelay.delayTime.value = 0.38;
     const delayFilter = audioCtx.createBiquadFilter();
     delayFilter.type = "lowpass";
-    delayFilter.frequency.value = 1250;
+    delayFilter.frequency.value = 1200;
     delayFeedback = audioCtx.createGain();
-    delayFeedback.gain.value = 0.28;
-    const delayWet = audioCtx.createGain();
-    delayWet.gain.value = 0.32;
+    delayFeedback.gain.value = 0.24;
+    delayWetNode = audioCtx.createGain();
+    delayWetNode.gain.value = 0.24;
     chimeDelay.connect(delayFilter);
     delayFilter.connect(delayFeedback);
     delayFeedback.connect(chimeDelay);
-    delayFilter.connect(delayWet);
-    delayWet.connect(masterGain);
-    delayWet.connect(reverbNode);
+    delayFilter.connect(delayWetNode);
+    delayWetNode.connect(masterGain);
 
     const noiseSrc = audioCtx.createBufferSource();
     noiseSrc.buffer = noiseBuffer;
@@ -328,7 +385,6 @@
     oscCGain.connect(padFilter);
     padFilter.connect(padGain);
     padGain.connect(masterGain);
-    padGain.connect(reverbNode);
     padOscA.start();
     padOscB.start();
     padOscC.start();
@@ -361,10 +417,10 @@
     applyPadChord((ch && ch.pad) || cfg.pad, immediate);
     padGain.gain.setTargetAtTime(cfg.padGain, now, tc);
     padFilter.frequency.setTargetAtTime(cfg.voice === "sonar" ? 210 : cfg.voice === "cosmos" ? 560 : 420, now, tc);
-    if (reverbReturn) reverbReturn.gain.setTargetAtTime(cfg.reverbMix || 0.34, now, tc);
+    if (reverbReturn) reverbReturn.gain.setTargetAtTime(cfg.reverbMix || 0.32, now, tc);
     if (chimeDelay && delayFeedback) {
-      chimeDelay.delayTime.setTargetAtTime(cfg.delayTime || 0.38, now, tc);
-      delayFeedback.gain.setTargetAtTime(cfg.delayFeedback || 0.28, now, tc);
+      chimeDelay.delayTime.setTargetAtTime(cfg.delayTime || 0.36, now, tc);
+      delayFeedback.gain.setTargetAtTime(Math.min(0.38, cfg.delayFeedback || 0.24), now, tc);
     }
   }
 
@@ -385,7 +441,7 @@
     if (!audioCtx || !soundOn || !freqs) return;
     const now = audioCtx.currentTime;
     freqs.forEach((f, idx) => {
-      const t0 = now + idx * 0.018;
+      const t0 = now + idx * 0.016;
       const osc = audioCtx.createOscillator();
       const tine = audioCtx.createOscillator();
       const tg = audioCtx.createGain();
@@ -395,17 +451,17 @@
       tine.type = "sine";
       tine.frequency.setValueAtTime(f * 3, t0);
       tg.gain.setValueAtTime(0.0001, t0);
-      tg.gain.linearRampToValueAtTime(0.22, t0 + 0.004);
-      tg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+      tg.gain.linearRampToValueAtTime(0.20, t0 + 0.004);
+      tg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
       g.gain.setValueAtTime(0.0001, t0);
       g.gain.linearRampToValueAtTime(amp, t0 + 0.012);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       osc.connect(g);
       tine.connect(tg);
       tg.connect(g);
-      connectPan(g, pan + (idx - 1.5) * 0.14, amp, 0.35);
+      connectPan(g, pan + (idx - 1.5) * 0.14, amp, 0.28);
       osc.start(t0); tine.start(t0);
-      osc.stop(t0 + dur + 0.06); tine.stop(t0 + dur + 0.06);
+      osc.stop(t0 + dur + 0.05); tine.stop(t0 + dur + 0.05);
     });
   }
 
@@ -418,20 +474,20 @@
     const g = audioCtx.createGain();
     osc.type = "triangle";
     osc.frequency.setValueAtTime(freq * 1.015, t0);
-    osc.frequency.exponentialRampToValueAtTime(freq, t0 + 0.025);
+    osc.frequency.exponentialRampToValueAtTime(freq, t0 + 0.024);
     sub.type = "sine";
     sub.frequency.setValueAtTime(freq, t0);
     filter.type = "lowpass";
-    filter.frequency.setValueAtTime(420, t0);
-    filter.frequency.exponentialRampToValueAtTime(140, t0 + dur * 0.8);
+    filter.frequency.setValueAtTime(400, t0);
+    filter.frequency.exponentialRampToValueAtTime(135, t0 + dur * 0.8);
     g.gain.setValueAtTime(0.0001, t0);
     g.gain.linearRampToValueAtTime(amp, t0 + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     osc.connect(filter); sub.connect(filter);
     filter.connect(g);
-    connectPan(g, -0.1, amp, 0.12);
+    connectPan(g, -0.08, amp, 0.06);
     osc.start(t0); sub.start(t0);
-    osc.stop(t0 + dur + 0.05); sub.stop(t0 + dur + 0.05);
+    osc.stop(t0 + dur + 0.04); sub.stop(t0 + dur + 0.04);
   }
 
   function playBrushTick(accent, pan) {
@@ -444,13 +500,13 @@
     hp.frequency.value = accent ? 4800 : 3900;
     hp.Q.value = 1.1;
     const g = audioCtx.createGain();
-    const peak = accent ? 0.026 : 0.014;
-    const len = accent ? 0.095 : 0.055;
+    const peak = accent ? 0.024 : 0.013;
+    const len = accent ? 0.09 : 0.05;
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(peak, t0 + 0.006);
+    g.gain.linearRampToValueAtTime(peak, t0 + 0.005);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
     src.connect(hp); hp.connect(g);
-    connectPan(g, pan, peak, 0.18);
+    connectPan(g, pan, peak, 0.10);
     src.start(t0, Math.random() * 1.5, len + 0.02);
   }
 
@@ -464,21 +520,20 @@
     const g = audioCtx.createGain();
     osc.type = "triangle";
     osc.frequency.setValueAtTime(freq * 0.96, t0);
-    osc.frequency.exponentialRampToValueAtTime(freq, t0 + 0.06);
+    osc.frequency.exponentialRampToValueAtTime(freq, t0 + 0.055);
     lfo.frequency.value = 5.2;
-    lfoG.gain.value = 3.2;
+    lfoG.gain.value = 3.0;
     lfo.connect(lfoG); lfoG.connect(osc.frequency);
     flt.type = "lowpass";
     flt.frequency.setValueAtTime(1150, t0);
-    flt.frequency.exponentialRampToValueAtTime(620, t0 + dur);
+    flt.frequency.exponentialRampToValueAtTime(600, t0 + dur);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(0.026, t0 + 0.045);
+    g.gain.linearRampToValueAtTime(0.026, t0 + 0.04);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     osc.connect(flt); flt.connect(g);
-    connectPan(g, pan, 0.026, 0.42);
-    if (chimeDelay) g.connect(chimeDelay);
+    connectPan(g, pan, 0.026, 0.32);
     osc.start(t0); lfo.start(t0);
-    osc.stop(t0 + dur + 0.06); lfo.stop(t0 + dur + 0.06);
+    osc.stop(t0 + dur + 0.05); lfo.stop(t0 + dur + 0.05);
   }
 
   function playCosmosBell(freq, dur, pan, amp) {
@@ -492,17 +547,17 @@
     carrier.frequency.setValueAtTime(freq, t0);
     mod.type = "sine";
     mod.frequency.setValueAtTime(freq * 3.01, t0);
-    modG.gain.setValueAtTime(freq * 0.42, t0);
-    modG.gain.exponentialRampToValueAtTime(1, t0 + 0.9);
+    modG.gain.setValueAtTime(freq * 0.36, t0);
+    modG.gain.exponentialRampToValueAtTime(1, t0 + Math.min(0.75, dur * 0.5));
     mod.connect(modG); modG.connect(carrier.frequency);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(amp || 0.028, t0 + 0.09);
+    g.gain.linearRampToValueAtTime(amp || 0.026, t0 + 0.07);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     carrier.connect(g);
-    connectPan(g, pan, amp, 0.65);
+    connectPan(g, pan, amp, 0.48);
     if (chimeDelay) g.connect(chimeDelay);
     carrier.start(t0); mod.start(t0);
-    carrier.stop(t0 + dur + 0.1); mod.stop(t0 + dur + 0.1);
+    carrier.stop(t0 + dur + 0.08); mod.stop(t0 + dur + 0.08);
   }
 
   function playQuindar(pan) {
@@ -513,10 +568,10 @@
     osc.type = "sine";
     osc.frequency.setValueAtTime(2524, t0);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(0.0085, t0 + 0.015);
+    g.gain.linearRampToValueAtTime(0.008, t0 + 0.015);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
     osc.connect(g);
-    connectPan(g, pan, 0.0085, 0.55);
+    connectPan(g, pan, 0.008, 0.40);
     if (chimeDelay) g.connect(chimeDelay);
     osc.start(t0); osc.stop(t0 + 0.18);
   }
@@ -530,18 +585,18 @@
     const g = audioCtx.createGain();
     osc.type = "sine";
     osc.frequency.setValueAtTime(freq, t0);
-    osc.frequency.exponentialRampToValueAtTime(freq * 0.985, t0 + 2.4);
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.985, t0 + 1.65);
     sub.type = "sine";
     sub.frequency.setValueAtTime(freq * 0.5, t0);
-    sg.gain.value = 0.25;
+    sg.gain.value = 0.22;
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(0.036, t0 + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.6);
+    g.gain.linearRampToValueAtTime(0.032, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.75);
     osc.connect(g); sub.connect(sg); sg.connect(g);
-    connectPan(g, pan, 0.036, 0.72);
+    connectPan(g, pan, 0.032, 0.52);
     if (chimeDelay) g.connect(chimeDelay);
     osc.start(t0); sub.start(t0);
-    osc.stop(t0 + 2.7); sub.stop(t0 + 2.7);
+    osc.stop(t0 + 1.85); sub.stop(t0 + 1.85);
   }
 
   function playHullCreak(pan) {
@@ -554,23 +609,23 @@
     const g = audioCtx.createGain();
     car.type = "sawtooth";
     car.frequency.setValueAtTime(145, t0);
-    car.frequency.exponentialRampToValueAtTime(92, t0 + 1.8);
+    car.frequency.exponentialRampToValueAtTime(92, t0 + 1.4);
     mod.type = "sine";
     mod.frequency.setValueAtTime(53, t0);
-    mod.frequency.linearRampToValueAtTime(31, t0 + 1.8);
-    modG.gain.value = 88;
+    mod.frequency.linearRampToValueAtTime(31, t0 + 1.4);
+    modG.gain.value = 82;
     mod.connect(modG); modG.connect(car.frequency);
     bp.type = "bandpass";
     bp.frequency.setValueAtTime(420, t0);
-    bp.frequency.exponentialRampToValueAtTime(190, t0 + 1.8);
+    bp.frequency.exponentialRampToValueAtTime(195, t0 + 1.4);
     bp.Q.value = 5.5;
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(0.030, t0 + 0.35);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.1);
+    g.gain.linearRampToValueAtTime(0.028, t0 + 0.28);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.55);
     car.connect(bp); bp.connect(g);
-    connectPan(g, pan, 0.030, 0.7);
+    connectPan(g, pan, 0.028, 0.48);
     car.start(t0); mod.start(t0);
-    car.stop(t0 + 2.2); mod.stop(t0 + 2.2);
+    car.stop(t0 + 1.62); mod.stop(t0 + 1.62);
   }
 
   function playAbyssGroan(fStart, fEnd, pan) {
@@ -583,19 +638,19 @@
     o1.type = "sawtooth";
     o2.type = "sine";
     o1.frequency.setValueAtTime(fStart, t0);
-    o1.frequency.exponentialRampToValueAtTime(fEnd, t0 + 2.8);
+    o1.frequency.exponentialRampToValueAtTime(fEnd, t0 + 1.75);
     o2.frequency.setValueAtTime(fStart * 1.414, t0); // tritone partial
-    o2.frequency.exponentialRampToValueAtTime(fEnd * 1.414, t0 + 2.8);
+    o2.frequency.exponentialRampToValueAtTime(fEnd * 1.414, t0 + 1.75);
     flt.type = "lowpass";
-    flt.frequency.setValueAtTime(340, t0);
-    flt.frequency.linearRampToValueAtTime(140, t0 + 2.8);
+    flt.frequency.setValueAtTime(330, t0);
+    flt.frequency.linearRampToValueAtTime(140, t0 + 1.75);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(0.028, t0 + 0.65);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 3.0);
+    g.gain.linearRampToValueAtTime(0.026, t0 + 0.42);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.85);
     o1.connect(flt); o2.connect(flt); flt.connect(g);
-    connectPan(g, pan, 0.028, 0.68);
+    connectPan(g, pan, 0.026, 0.46);
     o1.start(t0); o2.start(t0);
-    o1.stop(t0 + 3.1); o2.stop(t0 + 3.1);
+    o1.stop(t0 + 1.92); o2.stop(t0 + 1.92);
   }
 
   function playTanpuraPluck(freq, pan) {
@@ -607,20 +662,21 @@
     osc.type = "sawtooth";
     osc.frequency.setValueAtTime(freq, t0);
     flt.type = "lowpass";
-    flt.frequency.setValueAtTime(1450, t0);
-    flt.frequency.exponentialRampToValueAtTime(340, t0 + 1.8);
-    flt.Q.value = 1.6;
+    flt.frequency.setValueAtTime(1280, t0);
+    flt.frequency.exponentialRampToValueAtTime(320, t0 + 0.9);
+    flt.Q.value = 1.4;
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(0.024, t0 + 0.03);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.2);
+    g.gain.linearRampToValueAtTime(0.020, t0 + 0.025);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.95);
     osc.connect(flt); flt.connect(g);
-    connectPan(g, pan, 0.024, 0.40);
-    osc.start(t0); osc.stop(t0 + 2.3);
+    connectPan(g, pan, 0.020, 0.24);
+    osc.start(t0); osc.stop(t0 + 1.02);
   }
 
-  function playSitarMeend(fFrom, fTo, pan) {
+  function playSitarMeend(fFrom, fTo, dur, pan) {
     if (!audioCtx || !soundOn) return;
     const t0 = audioCtx.currentTime;
+    const d = dur || 1.05;
     const osc = audioCtx.createOscillator();
     const sym = audioCtx.createOscillator();
     const sg = audioCtx.createGain();
@@ -628,23 +684,22 @@
     const g = audioCtx.createGain();
     osc.type = "sawtooth";
     osc.frequency.setValueAtTime(fFrom, t0);
-    osc.frequency.exponentialRampToValueAtTime(fTo, t0 + 0.18);
+    osc.frequency.exponentialRampToValueAtTime(fTo, t0 + 0.16);
     sym.type = "sine";
     sym.frequency.setValueAtTime(fTo * 2, t0);
-    sg.gain.value = 0.28;
+    sg.gain.value = 0.22;
     flt.type = "bandpass";
-    flt.frequency.setValueAtTime(1650, t0);
-    flt.frequency.exponentialRampToValueAtTime(580, t0 + 1.2);
+    flt.frequency.setValueAtTime(1550, t0);
+    flt.frequency.exponentialRampToValueAtTime(560, t0 + d * 0.85);
     flt.Q.value = 1.3;
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(0.034, t0 + 0.015);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.8);
+    g.gain.linearRampToValueAtTime(0.032, t0 + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
     osc.connect(flt); sym.connect(sg); sg.connect(flt);
     flt.connect(g);
-    connectPan(g, pan, 0.034, 0.45);
-    if (chimeDelay) g.connect(chimeDelay);
+    connectPan(g, pan, 0.032, 0.34);
     osc.start(t0); sym.start(t0);
-    osc.stop(t0 + 1.9); sym.stop(t0 + 1.9);
+    osc.stop(t0 + d + 0.06); sym.stop(t0 + d + 0.06);
   }
 
   function playHandDrum(isLow, pan) {
@@ -655,25 +710,25 @@
     osc.type = "sine";
     if (isLow) {
       osc.frequency.setValueAtTime(140, t0);
-      osc.frequency.exponentialRampToValueAtTime(62, t0 + 0.14);
+      osc.frequency.exponentialRampToValueAtTime(62, t0 + 0.13);
     } else {
       osc.frequency.setValueAtTime(340, t0);
-      osc.frequency.exponentialRampToValueAtTime(240, t0 + 0.06);
+      osc.frequency.exponentialRampToValueAtTime(240, t0 + 0.055);
     }
-    const peak = isLow ? 0.048 : 0.028;
-    const dur = isLow ? 0.24 : 0.11;
+    const peak = isLow ? 0.044 : 0.025;
+    const dur = isLow ? 0.21 : 0.10;
     g.gain.setValueAtTime(0.0001, t0);
     g.gain.linearRampToValueAtTime(peak, t0 + 0.005);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     osc.connect(g);
-    connectPan(g, pan, peak, 0.20);
+    connectPan(g, pan, peak, 0.10);
     osc.start(t0); osc.stop(t0 + dur + 0.03);
   }
 
   function playBowl(freq, pan) {
     if (!audioCtx || !soundOn) return;
     const t0 = audioCtx.currentTime;
-    [[1, 0.032, 3.8], [2.756, 0.011, 2.4], [5.404, 0.004, 1.4]].forEach(([ratio, amp, dur]) => {
+    [[1, 0.030, 2.6], [2.756, 0.010, 1.8], [5.404, 0.004, 1.1]].forEach(([ratio, amp, dur]) => {
       const osc = audioCtx.createOscillator();
       const g = audioCtx.createGain();
       osc.type = "sine";
@@ -682,9 +737,8 @@
       g.gain.linearRampToValueAtTime(amp, t0 + 0.055);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       osc.connect(g);
-      connectPan(g, pan, amp, 0.55);
-      if (chimeDelay) g.connect(chimeDelay);
-      osc.start(t0); osc.stop(t0 + dur + 0.08);
+      connectPan(g, pan, amp, 0.44);
+      osc.start(t0); osc.stop(t0 + dur + 0.06);
     });
   }
 
@@ -699,16 +753,16 @@
     osc.frequency.setValueAtTime(freq * 0.94, t0);
     osc.frequency.exponentialRampToValueAtTime(freq, t0 + 0.12);
     lfo.frequency.value = 4.6;
-    lfoG.gain.value = 3.5;
+    lfoG.gain.value = 3.2;
     lfo.connect(lfoG); lfoG.connect(osc.frequency);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(0.022, t0 + 0.18);
+    g.gain.linearRampToValueAtTime(0.022, t0 + 0.16);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     osc.connect(g);
-    connectPan(g, pan, 0.022, 0.58);
+    connectPan(g, pan, 0.022, 0.46);
     if (chimeDelay) g.connect(chimeDelay);
     osc.start(t0); lfo.start(t0);
-    osc.stop(t0 + dur + 0.08); lfo.stop(t0 + dur + 0.08);
+    osc.stop(t0 + dur + 0.06); lfo.stop(t0 + dur + 0.06);
   }
 
   function playMarimba(freq, pan, amp) {
@@ -723,15 +777,14 @@
     over.type = "triangle";
     over.frequency.setValueAtTime(freq * 4, t0);
     og.gain.setValueAtTime(0.18, t0);
-    og.gain.exponentialRampToValueAtTime(0.001, t0 + 0.07);
+    og.gain.exponentialRampToValueAtTime(0.001, t0 + 0.06);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(amp || 0.034, t0 + 0.006);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.65);
+    g.gain.linearRampToValueAtTime(amp || 0.032, t0 + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.48);
     osc.connect(g); over.connect(og); og.connect(g);
-    connectPan(g, pan, amp, 0.34);
-    if (chimeDelay) g.connect(chimeDelay);
+    connectPan(g, pan, amp, 0.24);
     osc.start(t0); over.start(t0);
-    osc.stop(t0 + 0.7); over.stop(t0 + 0.7);
+    osc.stop(t0 + 0.52); over.stop(t0 + 0.52);
   }
 
   function playKotoPluck(freq, delayOff, pan, amp) {
@@ -742,17 +795,17 @@
     const g = audioCtx.createGain();
     osc.type = "sawtooth";
     osc.frequency.setValueAtTime(freq * 0.99, t0);
-    osc.frequency.exponentialRampToValueAtTime(freq, t0 + 0.03);
+    osc.frequency.exponentialRampToValueAtTime(freq, t0 + 0.028);
     flt.type = "lowpass";
-    flt.frequency.setValueAtTime(2600, t0);
-    flt.frequency.exponentialRampToValueAtTime(420, t0 + 0.38);
+    flt.frequency.setValueAtTime(2400, t0);
+    flt.frequency.exponentialRampToValueAtTime(420, t0 + 0.34);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(amp || 0.030, t0 + 0.005);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.15);
+    g.gain.linearRampToValueAtTime(amp || 0.028, t0 + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.78);
     osc.connect(flt); flt.connect(g);
-    connectPan(g, pan, amp, 0.42);
+    connectPan(g, pan, amp, 0.30);
     if (chimeDelay) g.connect(chimeDelay);
-    osc.start(t0); osc.stop(t0 + 1.25);
+    osc.start(t0); osc.stop(t0 + 0.84);
   }
 
   function playOudPluck(freq, delayOff, pan) {
@@ -765,22 +818,22 @@
     const g = audioCtx.createGain();
     osc.type = "triangle";
     osc.frequency.setValueAtTime(freq * 0.975, t0);
-    osc.frequency.exponentialRampToValueAtTime(freq, t0 + 0.045);
+    osc.frequency.exponentialRampToValueAtTime(freq, t0 + 0.042);
     over.type = "sawtooth";
     over.frequency.setValueAtTime(freq * 2, t0);
-    og.gain.value = 0.22;
+    og.gain.value = 0.20;
     flt.type = "bandpass";
     flt.frequency.setValueAtTime(freq * 2.4, t0);
     flt.Q.value = 1.1;
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(0.034, t0 + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.35);
+    g.gain.linearRampToValueAtTime(0.032, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.80);
     osc.connect(flt); over.connect(og); og.connect(flt);
     flt.connect(g);
-    connectPan(g, pan, 0.034, 0.44);
+    connectPan(g, pan, 0.032, 0.32);
     if (chimeDelay) g.connect(chimeDelay);
     osc.start(t0); over.start(t0);
-    osc.stop(t0 + 1.4); over.stop(t0 + 1.4);
+    osc.stop(t0 + 0.86); over.stop(t0 + 0.86);
   }
 
   function playGentleChime(freq, pan) {
@@ -792,14 +845,14 @@
     osc.frequency.setValueAtTime(freq, t0);
     g.gain.setValueAtTime(0.0001, t0);
     g.gain.linearRampToValueAtTime(0.022, t0 + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.2);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.55);
     osc.connect(g);
-    connectPan(g, pan, 0.022, 0.45);
+    connectPan(g, pan, 0.022, 0.36);
     if (chimeDelay) g.connect(chimeDelay);
-    osc.start(t0); osc.stop(t0 + 2.3);
+    osc.start(t0); osc.stop(t0 + 1.62);
   }
 
-  // --- Musical Sequencer Stepper (16 eighth-note steps per 2 bars / chord) ---
+  // --- Musical Sequencer Stepper (8 eighth-note steps per bar, strictly bounded inside each bar) ---
   function runMusicalStep() {
     if (!audioCtx || !soundOn || document.hidden) return;
     const cfg = activeProfile();
@@ -814,118 +867,129 @@
 
     const v = cfg.voice;
     if (v === "rhodes") {
-      // NYC JAZZ: Walking quarter bass + comped Rhodes chord + swing brush ride + bluesy melody
+      // NYC JAZZ: Walking quarter bass (0.38s < 0.64s beat) + crisp Rhodes comp + swing ride + alternating phrase
       if (beatStep % 2 === 0 && ch.walk) {
-        playUprightBass(ch.walk[beatStep >> 1], 0.42, 0.056);
+        playUprightBass(ch.walk[beatStep >> 1], 0.38, 0.056);
       }
       if (beatStep === 0) {
-        playRhodesChord(ch.chord, 1.45, 0.024, -0.18);
-      } else if (beatStep === 3 && Math.random() < 0.72) {
-        playRhodesChord(ch.chord, 0.75, 0.017, 0.16);
+        playRhodesChord(ch.chord, 0.92, 0.024, -0.18);
+      } else if (beatStep === 3 && Math.random() < 0.68) {
+        playRhodesChord(ch.chord, 0.52, 0.017, 0.16);
       }
-      // Classic swing ride: beat 1, beat 2, "and" of 2, beat 3, beat 4, "and" of 4
       if (beatStep === 0 || beatStep === 2 || beatStep === 3 || beatStep === 4 || beatStep === 6 || beatStep === 7) {
         playBrushTick(beatStep === 2 || beatStep === 6, 0.34);
       }
-      if ((beatStep === 1 || beatStep === 5) && Math.random() < 0.55) {
+      if (beatStep === 1 && bar % 2 === 0 && Math.random() < 0.72) {
         const note = ch.tones[Math.floor(Math.random() * ch.tones.length)];
-        playJazzLead(note, 0.95, (Math.random() - 0.5) * 0.5);
+        playJazzLead(note, 0.72, -0.18);
+      } else if (beatStep === 5 && bar % 2 === 1 && Math.random() < 0.72) {
+        const note = ch.tones[Math.floor(Math.random() * ch.tones.length)];
+        playJazzLead(note, 0.68, 0.22);
       }
     } else if (v === "cosmos") {
-      // MOON: Deep weightless pad, wide stereo cosmic FM bells, rare Apollo Quindar chirp
+      // MOON: Weightless floating pad + single spaced FM cosmic shimmer finishing inside bar + rare Quindar
       if (beatStep === 0 && ch.bass) {
-        playUprightBass(ch.bass, 2.2, 0.022);
+        playUprightBass(ch.bass, 1.85, 0.022);
       }
-      if (beatStep === 0 || beatStep === 3 || beatStep === 5) {
-        if (Math.random() < 0.78) {
-          const note = ch.tones[(bar * 2 + beatStep) % ch.tones.length];
-          playCosmosBell(note, 3.2, beatStep === 3 ? 0.52 : -0.45, 0.025);
-        }
-      }
-      if (beatStep === 6 && bar % 2 === 1 && Math.random() < 0.65) {
+      if (beatStep === 0) {
+        const note = ch.tones[(bar * 2) % ch.tones.length];
+        playCosmosBell(note, 1.80, -0.42, 0.024);
+      } else if (beatStep === 4 && Math.random() < 0.80) {
+        const note = ch.tones[(bar * 2 + 3) % ch.tones.length];
+        playCosmosBell(note, 1.50, 0.45, 0.020);
+      } else if (beatStep === 6 && bar === 3) {
         playQuindar(0.42);
       }
     } else if (v === "sonar") {
-      // MARIANA CREEPY ABYSS: Deep sub pressure pulse, haunted sonar echoes, steel hull creaks, dissonant groans
+      // MARIANA CREEPY ABYSS: Sparse, tense alternating events — never crowded or stacked
       if (beatStep === 0 && ch.bass) {
-        playUprightBass(ch.bass, 2.6, 0.048);
+        playUprightBass(ch.bass, 1.85, 0.046);
       }
       if (beatStep === 0 && bar % 2 === 0) {
         playAbyssalSonar(bar === 0 ? 932.33 : 659.25, bar === 0 ? -0.35 : 0.35);
       }
-      if (beatStep === 4 && Math.random() < 0.68) {
-        playHullCreak((Math.random() - 0.5) * 0.8);
+      if (beatStep === 4 && bar % 2 === 0) {
+        playHullCreak((Math.random() - 0.5) * 0.75);
       }
-      if (beatStep === 2 && ch.groan && (bar % 2 === 1 || Math.random() < 0.55)) {
-        playAbyssGroan(ch.groan[0], ch.groan[1], (Math.random() - 0.5) * 0.6);
+      if (beatStep === 3 && bar % 2 === 1 && ch.groan) {
+        playAbyssGroan(ch.groan[0], ch.groan[1], (Math.random() - 0.5) * 0.55);
       }
-      if (beatStep === 6 && Math.random() < 0.50) {
+      if (beatStep === 6 && bar === 1) {
         const n = ch.tones[Math.floor(Math.random() * ch.tones.length)];
-        playCosmosBell(n, 2.4, (Math.random() - 0.5) * 0.7, 0.016);
+        playCosmosBell(n, 0.95, 0.38, 0.015);
       }
     } else if (v === "sitar") {
-      // DELHI RAAG YAMAN: 4-string tanpura pluck + tabla pulse + sitar meend slides
+      // DELHI RAAG YAMAN: Steady clean tanpura pulse + tabla + alternating sitar meend phrasing
       if (beatStep % 2 === 0 && ch.tanpura) {
         playTanpuraPluck(ch.tanpura[beatStep >> 1], -0.22);
       }
       if (beatStep === 0 || beatStep === 4) playHandDrum(true, 0.14);
       else if (beatStep === 2 || beatStep === 6 || beatStep === 7) playHandDrum(false, 0.24);
-      if (beatStep === 1 || beatStep === 5) {
+      if (beatStep === 1) {
         const idx = Math.floor(Math.random() * (ch.tones.length - 1));
         const dir = Math.random() < 0.5 ? 1 : -1;
         const toIdx = Math.max(0, Math.min(ch.tones.length - 1, idx + dir));
-        playSitarMeend(ch.tones[idx], ch.tones[toIdx], 0.28);
+        playSitarMeend(ch.tones[idx], ch.tones[toIdx], 1.15, 0.26);
+      } else if (beatStep === 5 && bar % 2 === 1 && Math.random() < 0.75) {
+        const idx = Math.floor(Math.random() * (ch.tones.length - 1));
+        const dir = Math.random() < 0.5 ? 1 : -1;
+        const toIdx = Math.max(0, Math.min(ch.tones.length - 1, idx + dir));
+        playSitarMeend(ch.tones[idx], ch.tones[toIdx], 0.85, -0.20);
       }
     } else if (v === "bowl") {
-      // HIMALAYAS: Deep singing bowls & misty bansuri mountain flute
-      if (beatStep === 0 || beatStep === 4) {
-        const n = ch.tones[(bar + beatStep) % ch.tones.length];
-        playBowl(n, beatStep === 0 ? -0.35 : 0.35);
-      }
-      if (beatStep === 2 && Math.random() < 0.65) {
+      // HIMALAYAS: One resonant singing bowl per bar + mountain bansuri response
+      if (beatStep === 0) {
+        const n = ch.tones[bar % ch.tones.length];
+        playBowl(n, bar % 2 === 0 ? -0.32 : 0.32);
+      } else if (beatStep === 4 && Math.random() < 0.78) {
         const fn = ch.tones[(bar + 3) % ch.tones.length] * 1.5;
-        playFlute(fn, 2.2, 0.2);
+        playFlute(fn, 1.65, 0.22);
       }
     } else if (v === "marimba") {
-      // COAST: Rhythmic marimba calypso groove + warm bass + coastal swell
-      if (beatStep === 0 && ch.bass) playUprightBass(ch.bass, 1.1, 0.036);
+      // COAST: Rhythmic marimba groove + warm bass + smooth ocean swell
+      if (beatStep === 0 && ch.bass) playUprightBass(ch.bass, 0.90, 0.036);
       if (beatStep === 0 || beatStep === 3 || beatStep === 4 || beatStep === 6) {
         const n = ch.tones[(stepIdx + bar) % ch.tones.length];
-        playMarimba(n, (beatStep - 3) * 0.14, beatStep === 0 ? 0.036 : 0.025);
+        playMarimba(n, (beatStep - 3) * 0.14, beatStep === 0 ? 0.034 : 0.024);
       }
       if (beatStep % 2 === 1) playBrushTick(false, -0.3);
     } else if (v === "koto") {
-      // TOKYO: Rainy lo-fi warm chord + rapid Hirajoshi koto cascades + subtle rim beat
+      // TOKYO: Rainy lo-fi warm chord + clean alternating Hirajoshi koto cascade
       if (beatStep === 0) {
-        playRhodesChord(ch.chord, 1.5, 0.018, -0.2);
+        playRhodesChord(ch.chord, 1.25, 0.018, -0.2);
         playHandDrum(true, 0);
       } else if (beatStep === 4) {
         playBrushTick(true, 0.15);
       }
-      if (beatStep === 2 || beatStep === 5) {
+      if (beatStep === 2 && bar % 2 === 0) {
         const base = Math.floor(Math.random() * (ch.tones.length - 2));
-        playKotoPluck(ch.tones[base], 0, 0.25, 0.028);
-        playKotoPluck(ch.tones[base + 1], 0.11, 0.34, 0.024);
-        if (Math.random() < 0.65) playKotoPluck(ch.tones[base + 2], 0.22, 0.42, 0.020);
+        playKotoPluck(ch.tones[base], 0, 0.25, 0.026);
+        playKotoPluck(ch.tones[base + 1], 0.11, 0.34, 0.022);
+        playKotoPluck(ch.tones[base + 2], 0.22, 0.42, 0.018);
+      } else if (beatStep === 5 && bar % 2 === 1) {
+        const base = Math.floor(Math.random() * (ch.tones.length - 1));
+        playKotoPluck(ch.tones[base], 0, -0.22, 0.024);
+        playKotoPluck(ch.tones[base + 1], 0.11, -0.32, 0.020);
       }
     } else if (v === "desert") {
-      // THAR: Hijaz Oud double-plucks + frame-drum duff groove
-      if (beatStep === 0 && ch.bass) playUprightBass(ch.bass, 1.2, 0.034);
+      // THAR: Hijaz Oud double-plucks + duff groove finishing inside bar
+      if (beatStep === 0 && ch.bass) playUprightBass(ch.bass, 0.95, 0.034);
       if (beatStep === 0 || beatStep === 3 || beatStep === 4) playHandDrum(true, -0.18);
       else if (beatStep === 2 || beatStep === 6) playHandDrum(false, 0.22);
-      if (beatStep === 1 || beatStep === 5) {
+      if (beatStep === 1) {
         const idx = Math.floor(Math.random() * (ch.tones.length - 1));
-        playOudPluck(ch.tones[idx], 0, 0.22);
-        playOudPluck(ch.tones[idx + 1], 0.13, 0.32);
+        playOudPluck(ch.tones[idx], 0, 0.20);
+        playOudPluck(ch.tones[idx + 1], 0.13, 0.30);
+      } else if (beatStep === 5 && bar % 2 === 0) {
+        const idx = Math.floor(Math.random() * ch.tones.length);
+        playOudPluck(ch.tones[idx], 0, -0.18);
       }
     } else {
-      // Home seasons: calm chord bass + sparse warm harmonic chime
-      if (beatStep === 0 && ch.bass) playUprightBass(ch.bass, 1.8, 0.022);
-      if (beatStep === 2 || beatStep === 5) {
-        if (Math.random() < 0.72) {
-          const n = ch.tones[Math.floor(Math.random() * ch.tones.length)];
-          playGentleChime(n, (Math.random() - 0.5) * 0.6);
-        }
+      // Home seasons: calm chord bass + single sparse harmonic chime per bar
+      if (beatStep === 0 && ch.bass) playUprightBass(ch.bass, 1.4, 0.022);
+      if (beatStep === (bar % 2 === 0 ? 2 : 5) && Math.random() < 0.78) {
+        const n = ch.tones[Math.floor(Math.random() * ch.tones.length)];
+        playGentleChime(n, (Math.random() - 0.5) * 0.6);
       }
     }
 
@@ -935,12 +999,14 @@
   function scheduleNextStep() {
     clearTimeout(stepTimer);
     if (!soundOn || document.hidden) return;
+    const gen = seqGen;
     const cfg = activeProfile();
     const eighthMs = 30000 / (cfg.bpm || 72);
     const swing = cfg.swing || 0;
     const isEven = (stepIdx % 2) === 0;
     const wait = eighthMs * (isEven ? (1 + swing) : (1 - swing));
     stepTimer = setTimeout(() => {
+      if (gen !== seqGen || !soundOn || document.hidden) return;
       runMusicalStep();
       scheduleNextStep();
     }, wait);
@@ -948,15 +1014,19 @@
 
   function startPlayback(playImmediate) {
     clearTimeout(suspendTimer);
+    clearSequencer();
+    const gen = seqGen;
+    const isFresh = !audioCtx;
     const ctx = ensureAudio();
     if (!ctx) { soundOn = false; syncSoundBtn(); return false; }
+    if (!isFresh) rotateVoiceBus(true);
     if (ctx.state === "suspended") ctx.resume().catch(() => {});
     syncSoundProfile(false);
     masterGain.gain.setTargetAtTime(1.18, ctx.currentTime, 0.28);
-    clearTimeout(introTimer);
     if (playImmediate) {
       stepIdx = 0;
       introTimer = setTimeout(() => {
+        if (gen !== seqGen || !soundOn || document.hidden) return;
         runMusicalStep();
         scheduleNextStep();
       }, 90);
@@ -967,8 +1037,7 @@
   }
 
   function stopPlayback() {
-    clearTimeout(stepTimer);
-    clearTimeout(introTimer);
+    clearSequencer();
     if (audioCtx && masterGain) {
       masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.12);
       suspendTimer = setTimeout(() => {
@@ -995,6 +1064,9 @@
 
   function playHop(biome) {
     if (!audioCtx || !soundOn) return;
+    const nowMs = performance.now();
+    if (nowMs - lastHopAt < 90) return;
+    lastHopAt = nowMs;
     const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
     const f0 = biome === "mariana" ? 115 : biome === "moon" ? 210 : 190;
@@ -1011,6 +1083,9 @@
 
   function playLand(impactVel, biome) {
     if (!audioCtx || !soundOn) return;
+    const nowMs = performance.now();
+    if (nowMs - lastLandAt < 90) return;
+    lastLandAt = nowMs;
     const scale = Math.min(1, Math.max(0.22, Math.abs(impactVel || 150) / 240));
     const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
@@ -1063,6 +1138,9 @@
 
   function playRipple() {
     if (!audioCtx || !soundOn) return;
+    const nowMs = performance.now();
+    if (nowMs - lastRippleAt < 90) return;
+    lastRippleAt = nowMs;
     const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
     osc.type = "sine";
@@ -1109,6 +1187,7 @@
     waitingForGesture = false;
     window.removeEventListener("pointerdown", onFirstGesture, true);
     window.removeEventListener("keydown", onFirstGesture, true);
+    window.removeEventListener("click", onFirstGesture, true);
   }
   function onFirstGesture(e) {
     clearGestureArm();
@@ -1138,18 +1217,21 @@
     if (currentBiome === name) return;
     currentBiome = name;
     stepIdx = 0;
+    if (waitingForGesture && !audioCtx) return;
+    clearSequencer();
+    if (audioCtx) rotateVoiceBus(true);
     syncSoundProfile(false);
     if (soundOn) {
       if (!audioCtx) {
         startPlayback(true);
       } else {
+        const gen = seqGen;
         if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-        clearTimeout(stepTimer);
-        clearTimeout(introTimer);
         introTimer = setTimeout(() => {
+          if (gen !== seqGen || !soundOn || document.hidden) return;
           runMusicalStep();
           scheduleNextStep();
-        }, 90);
+        }, 120);
       }
     }
   }
@@ -1159,15 +1241,15 @@
     waitingForGesture = true;
     window.addEventListener("pointerdown", onFirstGesture, true);
     window.addEventListener("keydown", onFirstGesture, true);
+    window.addEventListener("click", onFirstGesture, true);
   }
   if (btn) {
     btn.addEventListener("click", (e) => { e.stopPropagation(); toggle(); });
   }
   document.addEventListener("visibilitychange", () => {
-    if (!audioCtx || !soundOn) return;
+    if (!audioCtx || !soundOn || waitingForGesture) return;
+    clearSequencer();
     if (document.hidden) {
-      clearTimeout(stepTimer);
-      clearTimeout(introTimer);
       if (audioCtx.state === "running") audioCtx.suspend().catch(() => {});
     } else {
       if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
