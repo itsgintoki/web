@@ -390,6 +390,13 @@
     padOscC.start();
 
     syncSoundProfile(true);
+    if (audioCtx.addEventListener) {
+      audioCtx.addEventListener("statechange", () => {
+        if (!soundOn || !audioCtx) return;
+        if (audioCtx.state === "running") clearResumeArm();
+        else if (!document.hidden && !waitingForGesture) armResumeFallback();
+      });
+    }
     return audioCtx;
   }
 
@@ -1020,7 +1027,7 @@
     const ctx = ensureAudio();
     if (!ctx) { soundOn = false; syncSoundBtn(); return false; }
     if (!isFresh) rotateVoiceBus(true);
-    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    if (ctx.state !== "running") ctx.resume().catch(() => {});
     syncSoundProfile(false);
     masterGain.gain.setTargetAtTime(1.18, ctx.currentTime, 0.28);
     if (playImmediate) {
@@ -1182,10 +1189,46 @@
   }
 
   let waitingForGesture = false;
+  let resumeArmed = false;
+  function unlockSilent(ctx) {
+    try {
+      const b = ctx.createBuffer(1, 1, 22050);
+      const s = ctx.createBufferSource();
+      s.buffer = b;
+      s.connect(ctx.destination);
+      s.start(0);
+    } catch (_) {}
+  }
+  function onResumeFallback() {
+    if (!audioCtx || !soundOn) { clearResumeArm(); return; }
+    if (audioCtx.state !== "running") {
+      unlockSilent(audioCtx);
+      audioCtx.resume().then(() => {
+        if (audioCtx && audioCtx.state === "running") clearResumeArm();
+      }).catch(() => {});
+    } else {
+      clearResumeArm();
+    }
+  }
+  function armResumeFallback() {
+    if (resumeArmed) return;
+    resumeArmed = true;
+    window.addEventListener("touchend", onResumeFallback, true);
+    window.addEventListener("click", onResumeFallback, true);
+    window.addEventListener("keydown", onResumeFallback, true);
+  }
+  function clearResumeArm() {
+    if (!resumeArmed) return;
+    resumeArmed = false;
+    window.removeEventListener("touchend", onResumeFallback, true);
+    window.removeEventListener("click", onResumeFallback, true);
+    window.removeEventListener("keydown", onResumeFallback, true);
+  }
   function clearGestureArm() {
     if (!waitingForGesture) return;
     waitingForGesture = false;
     window.removeEventListener("pointerdown", onFirstGesture, true);
+    window.removeEventListener("touchend", onFirstGesture, true);
     window.removeEventListener("keydown", onFirstGesture, true);
     window.removeEventListener("click", onFirstGesture, true);
   }
@@ -1195,14 +1238,26 @@
     if (btn && btn.contains(e.target)) return;
     if (e.type === "keydown" && (e.key === "m" || e.key === "M")) return;
     startPlayback(true);
+    if (audioCtx) {
+      unlockSilent(audioCtx);
+      if (audioCtx.state !== "running") armResumeFallback();
+    }
   }
 
   function toggle() {
     clearGestureArm();
     soundOn = !soundOn;
     persistSound();
-    if (soundOn) startPlayback(true);
-    else stopPlayback();
+    if (soundOn) {
+      startPlayback(true);
+      if (audioCtx) {
+        unlockSilent(audioCtx);
+        if (audioCtx.state !== "running") armResumeFallback();
+      }
+    } else {
+      clearResumeArm();
+      stopPlayback();
+    }
     syncSoundBtn();
   }
 
@@ -1226,7 +1281,7 @@
         startPlayback(true);
       } else {
         const gen = seqGen;
-        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        if (audioCtx.state !== "running") audioCtx.resume().catch(() => {});
         introTimer = setTimeout(() => {
           if (gen !== seqGen || !soundOn || document.hidden) return;
           runMusicalStep();
@@ -1240,6 +1295,7 @@
   if (soundOn) {
     waitingForGesture = true;
     window.addEventListener("pointerdown", onFirstGesture, true);
+    window.addEventListener("touchend", onFirstGesture, true);
     window.addEventListener("keydown", onFirstGesture, true);
     window.addEventListener("click", onFirstGesture, true);
   }
@@ -1252,7 +1308,7 @@
     if (document.hidden) {
       if (audioCtx.state === "running") audioCtx.suspend().catch(() => {});
     } else {
-      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      if (audioCtx.state !== "running") audioCtx.resume().catch(() => {});
       scheduleNextStep();
     }
   });

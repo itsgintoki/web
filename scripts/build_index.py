@@ -872,7 +872,7 @@ html_doc = f'''<!DOCTYPE html>
   }}catch(e){{}}
 }})();
 </script>
-<script src="assets/sound.js?v=6" defer></script>
+<script src="assets/sound.js?v=7" defer></script>
 <script src="assets/cmd.js?v=2" defer></script>
 <style>
   :root {{
@@ -1251,16 +1251,17 @@ html_doc = f'''<!DOCTYPE html>
     position: fixed;
     top: calc(max(14px, env(safe-area-inset-top, 14px)) + 42px);
     right: max(16px, env(safe-area-inset-right, 16px));
-    z-index: 20;
+    z-index: 35;
     max-width: calc(100vw - 32px);
-    padding: 5px 10px;
+    padding: 7px 11px;
     border: 1px solid var(--badge-border);
-    border-radius: 4px;
+    border-radius: 6px;
     background: var(--paper);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
     color: var(--ink-muted);
     font-family: var(--mono);
     font-size: 10.5px;
-    line-height: 1.4;
+    line-height: 1.45;
     letter-spacing: 0.015em;
     text-align: right;
     opacity: 0;
@@ -1269,8 +1270,9 @@ html_doc = f'''<!DOCTYPE html>
     transition: opacity 0.16s ease, transform 0.16s ease, background-color 1.4s ease;
   }}
   .keys-whisper.visible {{
-    opacity: 0.94;
+    opacity: 1;
     transform: translateY(0);
+    pointer-events: auto;
   }}
   .sound-toggle .icon-sound-on {{ display: none; }}
   .sound-toggle .icon-sound-off {{ display: block; }}
@@ -1619,7 +1621,7 @@ html_doc = f'''<!DOCTYPE html>
     overflow: hidden;
     user-select: none;
     -webkit-user-select: none;
-    touch-action: pan-y;
+    touch-action: none;
     cursor: grab;
     -webkit-tap-highlight-color: transparent;
   }}
@@ -1655,13 +1657,17 @@ html_doc = f'''<!DOCTYPE html>
     background: transparent;
     border: 1px solid transparent;
     border-radius: 999px;
-    padding: 2px 7px;
+    padding: 4px 8px;
     font-family: var(--mono);
     font-size: 11.5px;
     line-height: 1.25;
     color: var(--ink-muted);
     opacity: 0.56;
     cursor: pointer;
+    touch-action: none;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
     transition: opacity 0.16s ease, color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
   }}
   .ride-btn:hover,
@@ -1976,6 +1982,7 @@ html_doc = f'''<!DOCTYPE html>
     .whisper {{
       display: none;
     }}
+    .whisper.visible,
     .whisper.force-show {{
       display: block;
     }}
@@ -2399,6 +2406,11 @@ html_doc = f'''<!DOCTYPE html>
     keysBtn.addEventListener("click", function(e){{
       e.stopPropagation();
       setKeysOpen(!keysOpen);
+    }});
+    document.addEventListener("click", function(e){{
+      if(keysOpen && !keysBtn.contains(e.target) && (!keysWhisper || !keysWhisper.contains(e.target))){{
+        setKeysOpen(false);
+      }}
     }});
   }}
 
@@ -3055,10 +3067,13 @@ html_doc = f'''<!DOCTYPE html>
       autoActive = false;
       btnDir = dir;
       el.classList.add("active");
+      if(el.setPointerCapture){{ try{{ el.setPointerCapture(e.pointerId); }}catch(_){{}} }}
       syncInputDir();
     }}
     function stopHold(e){{
       e.stopPropagation();
+      if(e.type === "pointerleave" && el.hasPointerCapture && e.pointerId !== undefined && el.hasPointerCapture(e.pointerId)) return;
+      if(el.releasePointerCapture && e.pointerId !== undefined){{ try{{ el.releasePointerCapture(e.pointerId); }}catch(_){{}} }}
       if(btnDir === dir) btnDir = 0;
       el.classList.remove("active");
       syncInputDir();
@@ -3066,6 +3081,7 @@ html_doc = f'''<!DOCTYPE html>
     el.addEventListener("pointerdown", startHold);
     el.addEventListener("pointerup", stopHold);
     el.addEventListener("pointercancel", stopHold);
+    el.addEventListener("lostpointercapture", stopHold);
     el.addEventListener("pointerleave", stopHold);
     el.addEventListener("click", function(e){{ e.stopPropagation(); }});
   }}
