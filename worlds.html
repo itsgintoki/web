@@ -68,6 +68,12 @@
     --illus-sage:#8796b2;--illus-trunk:#7e869c;--illus-water:#7aa5e8;--illus-ink:#e6e8ef;
     --sky-glow:rgba(122,165,232,0.11);--horizon-glow:rgba(230,232,239,0.05);--star-opacity:0.95;
   }
+  :root[data-world="moon"][data-sky="dusk"]{--sky-glow:rgba(229,169,94,0.14);}
+  :root[data-world="moon"][data-sky="night"]{--sky-glow:rgba(122,165,232,0.19);}
+  :root[data-world="moon"] #water-band .water-surface,
+  :root[data-world="thar"] #water-band .water-surface{
+    stroke:var(--illus-amber);stroke-dasharray:5 9;opacity:.32;
+  }
   :root[data-world="mariana"]{
     --bg:#07131a;--paper:#07131a;--bg-soft:#0b1b24;--surface:#102430;--surface-hover:#163140;
     --text:#dff1f6;--muted:#9ec4d1;--dim:#6e94a3;--line:rgba(158,196,209,0.15);--line-strong:rgba(158,196,209,0.28);--rule:rgba(158,196,209,0.24);
@@ -202,6 +208,7 @@
   .sky-stars{opacity:var(--star-opacity);transition:opacity .7s ease;}
   .headlamp-cone{opacity:0;transition:opacity .45s ease;pointer-events:none;}
   :root[data-sky="night"] .headlamp-cone,
+  :root[data-world="moon"] .headlamp-cone,
   :root[data-world="mariana"] .headlamp-cone,
   :root[data-theme="dark"] .headlamp-cone{opacity:1;}
   @media(prefers-color-scheme:dark){
@@ -323,7 +330,7 @@
     <g id="milestone-layer" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
     <g id="fx-layer" fill="none" stroke-linecap="round" pointer-events="none"></g>
     <g id="water-band" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <path class="illus-water" stroke-width="1.2" opacity="0.6" d="M0 242 Q360 240 720 242 T1440 242"/>
+      <path class="illus-water water-surface" stroke-width="1.2" opacity="0.6" d="M0 242 Q360 240 720 242 T1440 242"/>
       <g id="water-track"></g>
       <g id="water-ripples"></g>
     </g>
@@ -401,12 +408,13 @@
 
   function updateTerrainPath(){
     var dLine = "", dFill = "";
+    var sloped = !!(pack && pack.terrain && pack.terrain.amp);
     for(var sx = -96; sx <= 1536; sx += 24){
       var y = terrainY(sx + worldX).toFixed(1);
       dLine += (sx === -96 ? "M" : "L") + sx + " " + y;
-      dFill += (sx === -96 ? "M" : "L") + sx + " " + y;
+      if(sloped) dFill += (sx === -96 ? "M" : "L") + sx + " " + y;
     }
-    dFill += "L1536 230L-96 230Z";
+    if(sloped) dFill += "L1536 241L-96 241Z";
     terrainLine.setAttribute("d", dLine);
     terrainFill.setAttribute("d", dFill);
   }
@@ -460,9 +468,9 @@
       var el = document.createElementNS(SVG_NS, "line");
       var x = (i * 109 + 37) % 1440;
       var y = 84 + (i * 43) % 126;
-      var len = worldId === "tokyo" ? 11 : worldId === "mariana" ? 2 : 6;
+      var len = worldId === "tokyo" ? 11 : (worldId === "mariana" || worldId === "moon") ? 1.6 : 6;
       el.setAttribute("class", "fx-mote");
-      el.setAttribute("stroke-width", worldId === "mariana" ? "1.3" : "0.95");
+      el.setAttribute("stroke-width", (worldId === "mariana" || worldId === "moon") ? "1.3" : "0.95");
       fxLayer.appendChild(el);
       particles.push({ el: el, x: x, y: y, len: len, spd: 18 + (i % 5) * 9 });
     }
@@ -472,14 +480,15 @@
   function updateParticles(dt){
     if(!particles.length || !pack) return;
     var isMariana = pack.id === "mariana";
-    var wind = (isMariana ? -8 : -22) - vel * 0.48;
+    var isMoon = pack.id === "moon";
+    var wind = isMoon ? (-vel * 0.28) : ((isMariana ? -8 : -22) - vel * 0.48);
     for(var i = 0; i < particles.length; i++){
       var p = particles[i];
       if(dt > 0){
-        p.x = wrapMod(p.x + (wind - (isMariana ? 0 : p.spd)) * dt, 1460);
+        p.x = wrapMod(p.x + (wind - ((isMariana || isMoon) ? 0 : p.spd)) * dt, 1460);
         if(isMariana) p.y = 84 + wrapMod(p.y - 84 - p.spd * 0.55 * dt, 132);
       }
-      var len = p.len + Math.min(18, Math.abs(vel) * 0.032);
+      var len = isMoon ? (1.4 + Math.min(6, Math.abs(vel) * 0.015)) : (p.len + Math.min(18, Math.abs(vel) * 0.032));
       p.el.setAttribute("x1", p.x.toFixed(1));
       p.el.setAttribute("y1", p.y.toFixed(1));
       p.el.setAttribute("x2", (isMariana ? p.x : p.x + len).toFixed(1));
@@ -562,7 +571,7 @@
 
     if(mode === "lunar"){
       skyLayer.innerHTML = stars +
-        '<g class="sky-orb" style="cursor:pointer"><circle class="illus-water" cx="235" cy="104" r="17" stroke-width="1.4"/><path class="illus-sage" stroke-width="1.2" d="M226 98q7-4 13 2t-3 10q-6 2-11-3Z"/><path class="illus-ink" opacity="0.55" stroke-width="0.9" d="M231 93q9 2 14 8"/></g>' +
+        '<g class="sky-orb" style="cursor:pointer"><circle class="illus-water" cx="235" cy="104" r="16.5" stroke-width="1.35"/><path class="illus-sage" stroke-width="1.15" d="M225 99q5-6 11-2t4 8q-4 5-10 2t-5-8Z"/><path class="illus-sage" stroke-width="1.05" d="M240 107q4-1 5 4t-5 4"/><path class="illus-ink" opacity="0.45" stroke-width="0.9" d="M224 92a17 17 0 0 1 22 22"/></g>' +
         '<path id="meteor-hit" class="lunar-meteor illus-gold" stroke-width="1.2" d="M840 78l34 14"/>';
     }else if(mode === "abyss"){
       skyLayer.innerHTML = stars +
@@ -973,7 +982,12 @@
     if(suppressClick){ suppressClick = false; return; }
     var pt = svgCoords(e); if(!pt || !pack){ hop(); return; }
     if(pt.sy >= 242){
-      spawnRipple(pt.sx, Math.min(273, Math.max(248, pt.sy)));
+      if(pack.id === "moon" || pack.id === "thar"){
+        spawnLandPuff(pt.sx, Math.min(266, Math.max(246, pt.sy)));
+        if(window.SiteSound && window.SiteSound.playLand) window.SiteSound.playLand(120, pack.biomeSound);
+      }else{
+        spawnRipple(pt.sx, Math.min(273, Math.max(248, pt.sy)));
+      }
       factEl.textContent = pack.waterFact;
     }else if(e.target && e.target.id === "meteor-hit"){
       cueEl.textContent = "perseid bolide · lunar sky";
