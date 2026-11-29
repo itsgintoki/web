@@ -2756,6 +2756,9 @@ html_doc = f'''<!DOCTYPE html>
   var totalDist = 0;
   var jumpOffset = 0;
   var jumpVel = 0;
+  var jumpBuffer = 0;
+  var runnerLean = 0;
+  var leanPending = false;
   var lastTime = null;
   var vel = 0;
   var CRUISE_SPEED = 325;
@@ -2923,9 +2926,14 @@ html_doc = f'''<!DOCTYPE html>
   }});
 
   function hop(){{
-    if(jumpOffset >= -1 && jumpVel === 0){{
+    if(jumpOffset >= -2 && jumpVel >= -20){{
+      jumpOffset = Math.min(0, jumpOffset);
       jumpVel = -185;
+      jumpBuffer = 0;
       playBell();
+      ensureLoop();
+    }}else{{
+      jumpBuffer = 0.18;
       ensureLoop();
     }}
   }}
@@ -2997,12 +3005,18 @@ html_doc = f'''<!DOCTYPE html>
       }}
     }}
 
+    if(jumpBuffer > 0) jumpBuffer = Math.max(0, jumpBuffer - dt);
     if(jumpOffset < 0 || jumpVel !== 0){{
       jumpOffset += jumpVel * dt;
       jumpVel += 760 * dt;
       if(jumpOffset >= 0 && jumpVel > 0){{
         jumpOffset = 0;
         jumpVel = 0;
+        if(jumpBuffer > 0){{
+          jumpBuffer = 0;
+          jumpVel = -185;
+          playBell();
+        }}
       }}
     }}
 
@@ -3011,19 +3025,21 @@ html_doc = f'''<!DOCTYPE html>
     if(runner){{
       runner.setAttribute("transform", "translate(" + BASE_X + " " + (BASE_Y + jumpOffset + bob).toFixed(2) + ")");
     }}
+    var targetLean = jumpOffset < 0 ? Math.max(-5.5, Math.min(4.5, jumpVel * 0.025)) : Math.max(-2.5, Math.min(2.5, vel * 0.014));
+    runnerLean += (targetLean - runnerLean) * Math.min(1, 14 * dt);
+    if(Math.abs(runnerLean - targetLean) < 0.08) runnerLean = targetLean;
+    leanPending = Math.abs(runnerLean - targetLean) > 0.08;
     if(runnerTilt){{
-      var lean = jumpOffset < 0 ? Math.max(-5.5, Math.min(4.5, jumpVel * 0.025)) : Math.max(-2.5, Math.min(2.5, vel * 0.014));
-      runnerTilt.setAttribute("transform", Math.abs(lean) > 0.15 ? "rotate(" + lean.toFixed(1) + " 0 -6)" : "");
+      runnerTilt.setAttribute("transform", Math.abs(runnerLean) > 0.15 ? "rotate(" + runnerLean.toFixed(1) + " 0 -6)" : "");
     }}
   }}
 
   function tick(now){{
     rafId = null;
-    if(lastTime === null) lastTime = now;
-    var dt = Math.min(0.05, (now - lastTime) / 1000);
+    var dt = lastTime === null ? 0.016 : Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
     lastTime = now;
     renderFrame(dt);
-    if(autoActive || inputDir !== 0 || vel !== 0 || dragging || jumpOffset < 0 || jumpVel !== 0){{
+    if(autoActive || inputDir !== 0 || vel !== 0 || dragging || jumpOffset < 0 || jumpVel !== 0 || leanPending){{
       rafId = requestAnimationFrame(tick);
     }}else{{
       setCycling(false);
@@ -3260,9 +3276,17 @@ html_doc = f'''<!DOCTYPE html>
     }}
   }}
 
+  document.addEventListener("click", function(e){{
+    if(e.detail > 0 && e.target && e.target.closest){{
+      var el = e.target.closest("button, a[href]");
+      if(el) el.blur();
+    }}
+  }}, true);
+
   document.addEventListener("keydown", function(e){{
     if(e.metaKey || e.ctrlKey || e.altKey) return;
-    if(e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.isContentEditable)) return;
+    if(document.querySelector(".cmd-backdrop.is-open")) return;
+    if(e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT" || e.target.isContentEditable)) return;
     shiftDown = !!e.shiftKey;
     if(e.key === "ArrowRight"){{
       e.preventDefault();
@@ -3272,9 +3296,12 @@ html_doc = f'''<!DOCTYPE html>
       e.preventDefault();
       leftDown = true;
       syncInputDir();
-    }}else if(e.code === "Space" && e.target === document.body){{
-      e.preventDefault();
-      hop();
+    }}else if(e.code === "Space" || e.key === " "){{
+      var focusedCtrl = e.target && e.target.closest ? e.target.closest("button, a[href], [role='button']") : null;
+      if(!focusedCtrl){{
+        e.preventDefault();
+        if(!e.repeat) hop();
+      }}
     }}else if(e.key === "d" || e.key === "D"){{
       toggleTheme();
     }}else if(e.key === "s" || e.key === "S"){{
