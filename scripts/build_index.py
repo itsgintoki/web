@@ -768,6 +768,33 @@ def build_svg():
         wobble_line(1030, 242, 1290, 242, step=20, amp=0.5),
     ]
 
+    snow_a = []
+    snow_b = []
+    for i in range(28):
+        sx_n = 36 + i * 51 + rng.randint(-12, 12)
+        sy_n = 70 + (i * 43) % 138
+        sr_n = 1.15 + (i % 3) * 0.45
+        dot = f'<circle cx="{sx_n}" cy="{sy_n}" r="{sr_n:.2f}"/>'
+        if i % 2 == 0:
+            snow_a.append(dot)
+        else:
+            snow_b.append(dot)
+
+    dust_streaks = []
+    for i in range(18):
+        dx_d = 45 + i * 76 + rng.randint(-14, 14)
+        dy_d = 88 + (i * 37) % 130
+        dw_d = rng.randint(18, 42)
+        dust_streaks.append(wobble_line(dx_d, dy_d, dx_d + dw_d, dy_d + rng.uniform(-1.5, 1.5), step=10, amp=0.5))
+
+    biolum_motes = []
+    for i in range(18):
+        bx_m = 52 + i * 78 + rng.randint(-16, 16)
+        by_m = 82 + (i * 47) % 142
+        br_m = 1.2 + (i % 3) * 0.55
+        cls_m = "illus-gold" if i % 2 == 0 else "illus-water"
+        biolum_motes.append(f'<circle class="biolum-mote {cls_m}" style="animation-delay:{-(i * 0.55):.2f}s" cx="{bx_m}" cy="{by_m}" r="{br_m:.2f}"/>')
+
     night_stars = []
     star_coords = [
         (58, 74, 0.9), (96, 86, 0.7), (192, 72, 1.05), (268, 82, 0.75), (344, 70, 0.9),
@@ -790,7 +817,11 @@ def build_svg():
 
     svg_parts = [
         '<svg id="horizon-svg" viewBox="0 62 1440 214" preserveAspectRatio="xMidYMax slice" role="presentation">',
-        '  <defs>',
+        '  <defs id="static-defs">',
+        '    <linearGradient id="headlamp-grad" x1="0%" y1="50%" x2="100%" y2="50%">',
+        '      <stop offset="0%" stop-color="var(--illus-gold)" stop-opacity="0.30"/>',
+        '      <stop offset="100%" stop-color="var(--illus-gold)" stop-opacity="0"/>',
+        '    </linearGradient>',
         '    <g id="sky-tile">',
         f'      <g class="illus-ink" stroke-width="1.05" stroke-opacity=".62">{"".join(f"<path d=\"{p}\"/>" for p in sky_drift_birds)}</g>',
         f'      <g class="illus-amber" stroke-width=".75" stroke-opacity=".28">{"".join(f"<path d=\"{p}\"/>" for p in sky_drift_clouds)}</g>',
@@ -800,49 +831,66 @@ def build_svg():
         f'      <g class="illus-water" stroke-width="1.15" stroke-opacity=".85">{"".join(f"<path d=\"{p}\"/>" for p in water_paths)}{"".join(water_boats)}</g>',
         '    </g>',
         '  </defs>',
+        '  <defs id="biome-defs"></defs>',
         '  <g fill="none" stroke-linecap="round" stroke-linejoin="round">',
         '    <g id="sky-layer">',
-        '      <g class="sun-group" id="sun-group">',
-        '        <circle class="illus-gold sun-core" cx="132" cy="100" r="17" stroke-width="1.2"/>',
-        '        <circle class="illus-amber sun-halo" cx="132" cy="100" r="22" stroke-width=".75" stroke-dasharray="3 6"/>',
-        f'        <g class="wx wx-summer wx-summer-rays illus-gold" stroke-width="1.1">{"".join(summer_rays)}</g>',
+        '      <g id="delhi-sky">',
+        '        <g class="sun-group" id="sun-group">',
+        '          <circle class="illus-gold sun-core" cx="132" cy="100" r="17" stroke-width="1.2"/>',
+        '          <circle class="illus-amber sun-halo" cx="132" cy="100" r="22" stroke-width=".75" stroke-dasharray="3 6"/>',
+        f'          <g class="wx wx-summer wx-summer-rays illus-gold" stroke-width="1.1">{"".join(summer_rays)}</g>',
+        '        </g>',
+        '        <g class="night-sky" id="night-sky">',
+        '          <path class="illus-gold moon-crescent" d="M138.3 86.4A15 15 0 1 0 145.0 107.5A12.5 12.5 0 1 1 138.3 86.4Z" stroke-width="1.2"/>',
+        f'          <g class="night-stars" stroke="none">{"".join(night_stars)}</g>',
+        '        </g>',
+        '        <g id="sky-track"><use href="#sky-tile"/><use href="#sky-tile" x="2880"/></g>',
+        '        <g class="kite" id="kite">',
+        f'          <g class="illus-amber" stroke-width="1.2">{"".join(f"<path d=\"{p}\"/>" for p in kite_paths)}</g>',
+        f'          <path class="illus-ink" d="{kite_tail}" stroke-width=".75" stroke-opacity=".45"/>',
+        '        </g>',
         '      </g>',
-        '      <g class="night-sky" id="night-sky">',
-        '        <path class="illus-gold moon-crescent" d="M138.3 86.4A15 15 0 1 0 145.0 107.5A12.5 12.5 0 1 1 138.3 86.4Z" stroke-width="1.2"/>',
-        f'        <g class="night-stars" stroke="none">{"".join(night_stars)}</g>',
-        '      </g>',
-        '      <g id="sky-track"><use href="#sky-tile"/><use href="#sky-tile" x="2880"/></g>',
-        '      <g class="kite" id="kite">',
-        f'        <g class="illus-amber" stroke-width="1.2">{"".join(f"<path d=\"{p}\"/>" for p in kite_paths)}</g>',
-        f'        <path class="illus-ink" d="{kite_tail}" stroke-width=".75" stroke-opacity=".45"/>',
-        '      </g>',
+        '      <g id="biome-sky"></g>',
         '    </g>',
+        '    <g id="bg-parallax" opacity="0.25"></g>',
         '    <g id="world-track"></g>',
-        '    <g id="water-track"><use href="#water-tile"/><use href="#water-tile" x="2880"/></g>',
+        '    <path id="terrain-fill" fill="var(--paper)" stroke="none"/>',
+        '    <path id="terrain-line" class="illus-red" fill="none" stroke-width="1.4" stroke-linecap="round"/>',
+        '    <g id="water-band">',
+        '      <path id="biome-water-surface" class="illus-water water-surface" stroke-width="1.2" opacity="0" d="M0 242 Q360 240 720 242 T1440 242"/>',
+        '      <g id="water-track"><use href="#water-tile"/><use href="#water-tile" x="2880"/></g>',
+        '    </g>',
+        '    <g id="fx-layer" pointer-events="none"></g>',
         f'    <g class="wx wx-summer"><g class="summer-rise">{"".join(summer_shimmer)}</g></g>',
-        f'    <g class="wx wx-autumn illus-water" stroke-width="1" stroke-dasharray="14 10">{"".join(f"<path d=\"{p}\"/>" for p in mist_lines)}</g>',
+        f'    <g class="wx wx-mist illus-water" stroke-width="1" stroke-dasharray="14 10">{"".join(f"<path d=\"{p}\"/>" for p in mist_lines)}</g>',
         f'    <g class="wx wx-spring"><g class="petal-drift">{"".join(spring_petals)}</g></g>',
         f'    <g class="wx wx-autumn"><g class="leaf-drift">{"".join(autumn_leaves)}</g></g>',
         f'    <g class="wx wx-monsoon illus-water" stroke-width="1.0"><g stroke-opacity=".34" stroke-width="1.3">{"".join(f"<path d=\"{p}\"/>" for p in monsoon_wisps)}</g><g class="rain-a">{"".join(rain_a)}</g><g class="rain-b">{"".join(rain_b)}</g></g>',
+        f'    <g class="wx wx-snow" stroke="none"><g class="snow-a">{"".join(snow_a)}</g><g class="snow-b">{"".join(snow_b)}</g></g>',
+        f'    <g class="wx wx-dust illus-amber" stroke-width=".95" stroke-opacity=".46"><g class="dust-drift">{"".join(f"<path d=\"{p}\"/>" for p in dust_streaks)}</g></g>',
+        f'    <g class="wx wx-biolum" stroke="none">{"".join(biolum_motes)}</g>',
         '    <g id="ripples"></g>',
     ]
     rx_runner = 556
     ry_runner = GROUND_Y - 12
     svg_parts.append(f'''    <g class="runner" id="runner" transform="translate({rx_runner} {ry_runner})">
       <g id="runner-tilt" class="illus-ink" stroke-width="1.5" fill="none">
-        <g id="wheel-back" transform="translate(-7 -6)">
-          <circle cx="0" cy="0" r="5"/>
-          <path d="M0 0L4.6 0M0 0L-2.3 3.98M0 0L-2.3 -3.98" stroke-width=".85" stroke-opacity=".65"/>
+        <path id="headlamp" class="headlamp-cone" d="M10 -12 L154 -38 L154 8 Z" fill="url(#headlamp-grad)" stroke="none"/>
+        <g id="vehicle-body">
+          <g id="wheel-back" transform="translate(-7 -6)">
+            <circle cx="0" cy="0" r="5"/>
+            <path d="M0 0L4.6 0M0 0L-2.3 3.98M0 0L-2.3 -3.98" stroke-width=".85" stroke-opacity=".65"/>
+          </g>
+          <g id="wheel-front" transform="translate(9 -6)">
+            <circle cx="0" cy="0" r="5"/>
+            <path d="M0 0L4.6 0M0 0L-2.3 3.98M0 0L-2.3 -3.98" stroke-width=".85" stroke-opacity=".65"/>
+          </g>
+          <path id="leg-back" d="M0-14L2.0 -11.4L-2.3 -8.6" stroke-opacity=".46"/>
+          <path d="M-7-6 0-14h7l2 8M0-14l-2-4m9 4 2-3"/>
+          <circle class="runner-head" cx="2" cy="-23" r="2.6"/>
+          <path d="M2-20l-2 6M0-17l6-1"/>
+          <path id="leg-front" d="M0-14L3.8 -10.3L1.3 -5.4"/>
         </g>
-        <g id="wheel-front" transform="translate(9 -6)">
-          <circle cx="0" cy="0" r="5"/>
-          <path d="M0 0L4.6 0M0 0L-2.3 3.98M0 0L-2.3 -3.98" stroke-width=".85" stroke-opacity=".65"/>
-        </g>
-        <path id="leg-back" d="M0-14L2.0 -11.4L-2.3 -8.6" stroke-opacity=".46"/>
-        <path d="M-7-6 0-14h7l2 8M0-14l-2-4m9 4 2-3"/>
-        <circle class="runner-head" cx="2" cy="-23" r="2.6"/>
-        <path d="M2-20l-2 6M0-17l6-1"/>
-        <path id="leg-front" d="M0-14L3.8 -10.3L1.3 -5.4"/>
       </g>
     </g>''')
     svg_parts.append('  </g>')
@@ -853,9 +901,259 @@ import json
 svg_markup, segments_meta = build_svg()
 segments_js = json.dumps(segments_meta, separators=(",", ":"))
 
+WORLD_IDS = ["delhi", "himalayas", "coast", "nyc", "moon", "tokyo", "thar", "mariana"]
+WORLD_WEATHERS = {
+    "delhi": ["spring", "summer", "monsoon", "autumn"],
+    "himalayas": ["clear", "mist", "snow", "autumn"],
+    "coast": ["breeze", "sun", "monsoon", "mist"],
+    "nyc": ["spring", "summer", "autumn", "snow"],
+    "moon": ["earthshine", "solar", "eclipse", "night"],
+    "tokyo": ["sakura", "summer", "autumn", "rain"],
+    "thar": ["clear", "mirage", "dust", "night-wind"],
+    "mariana": ["abyss", "vents", "biolum", "current"],
+}
+WORLD_LABELS = {
+    "delhi": "New Delhi",
+    "himalayas": "Himalayas",
+    "coast": "Coast",
+    "nyc": "NYC",
+    "moon": "Moon",
+    "tokyo": "Tokyo",
+    "thar": "Thar",
+    "mariana": "Mariana",
+}
+
+def _theme(paper, ink, muted, rule_rgb, sky, hor, red, gold, amber, sage, trunk, water, sun="0.85", badge_alpha="0.04", border_alpha="0.22", hover_alpha="0.06"):
+    return {
+        "--paper": paper,
+        "--ink": ink,
+        "--ink-muted": muted,
+        "--rule": f"rgba({rule_rgb}, 0.25)",
+        "--badge-bg": f"rgba({rule_rgb}, {badge_alpha})",
+        "--badge-border": f"rgba({rule_rgb}, {border_alpha})",
+        "--toggle-hover": f"rgba({rule_rgb}, {hover_alpha})",
+        "--sky-glow": sky,
+        "--horizon-glow": hor,
+        "--illus-red": red,
+        "--illus-gold": gold,
+        "--illus-amber": amber,
+        "--illus-sage": sage,
+        "--illus-trunk": trunk,
+        "--illus-water": water,
+        "--illus-ink": ink,
+        "--sun-opacity": sun,
+    }
+
+WORLD_THEMES = {
+    "delhi": {
+        "spring": {
+            "light": _theme("#ffffff", "#191918", "#5a5955", "25, 25, 24", "rgba(222, 176, 56, 0.055)", "rgba(105, 155, 86, 0.045)", "#c84b31", "#deb038", "#dc7248", "#699b56", "#7d5a44", "#5892cb", "0.85"),
+            "dark":  _theme("#0d0d0c", "#ece9e1", "#9d978c", "236, 233, 225", "rgba(236, 192, 84, 0.055)", "rgba(126, 181, 107, 0.045)", "#e06b50", "#ecc054", "#ea8861", "#7eb56b", "#9c7a62", "#70a8df", "0.85", "0.06", "0.22", "0.08"),
+        },
+        "summer": {
+            "light": _theme("#fdf6e7", "#221c13", "#6e5f4a", "34, 28, 19", "rgba(230, 163, 24, 0.14)", "rgba(216, 95, 37, 0.09)", "#cf5628", "#e6a318", "#d85f25", "#939843", "#7d5a44", "#4b8dc9", "0.96", "0.04", "0.21", "0.06"),
+            "dark":  _theme("#16110b", "#f4ead7", "#b09b7e", "244, 234, 215", "rgba(242, 183, 56, 0.11)", "rgba(234, 120, 70, 0.08)", "#ea7846", "#f2b738", "#e8743c", "#a7ab56", "#9c7a62", "#649fd8", "0.96", "0.06", "0.22", "0.08"),
+        },
+        "monsoon": {
+            "light": _theme("#eef3f7", "#141c24", "#4f5f6e", "20, 28, 36", "rgba(58, 117, 173, 0.15)", "rgba(72, 125, 88, 0.08)", "#9f5244", "#8a9b68", "#7a8a6b", "#487d58", "#7d5a44", "#3a75ad", "0.28", "0.045", "0.21", "0.06"),
+            "dark":  _theme("#0a1118", "#e2ebf3", "#8497aa", "226, 235, 243", "rgba(89, 149, 204, 0.13)", "rgba(95, 153, 112, 0.08)", "#bf7363", "#9fb07c", "#8c9b7c", "#5f9970", "#9c7a62", "#5995cc", "0.28", "0.06", "0.22", "0.08"),
+        },
+        "autumn": {
+            "light": _theme("#faf1eb", "#221714", "#6e5750", "34, 23, 20", "rgba(217, 142, 38, 0.11)", "rgba(199, 83, 40, 0.09)", "#b8442a", "#d98e26", "#c75328", "#8c7b42", "#7d5a44", "#698eb3", "0.72", "0.04", "0.21", "0.06"),
+            "dark":  _theme("#150e0c", "#f2e5df", "#ad9187", "242, 229, 223", "rgba(229, 163, 60, 0.10)", "rgba(217, 108, 62, 0.09)", "#d46246", "#e5a33c", "#d96c3e", "#a89554", "#9c7a62", "#799ec2", "0.72", "0.06", "0.22", "0.08"),
+        },
+    },
+    "tokyo": {
+        "sakura": {
+            "light": _theme("#fff9fa", "#1e1619", "#69555c", "30, 22, 25", "rgba(200, 62, 99, 0.10)", "rgba(232, 128, 152, 0.08)", "#c83e63", "#cf9b42", "#d96b83", "#5f8c66", "#7a5b52", "#4b7ec9", "0.82"),
+            "dark":  _theme("#110d10", "#f1e6eb", "#ab949e", "241, 230, 235", "rgba(232, 106, 138, 0.12)", "rgba(232, 106, 138, 0.07)", "#e86a8a", "#e5b85c", "#eb899f", "#7ab082", "#99786e", "#6da0e8", "0.82", "0.06", "0.22", "0.08"),
+        },
+        "summer": {
+            "light": _theme("#fcfaf2", "#191916", "#5d5b51", "25, 25, 22", "rgba(224, 168, 46, 0.12)", "rgba(75, 126, 201, 0.07)", "#c83e63", "#dda22c", "#d96842", "#598c54", "#785c48", "#3d78c2", "0.94"),
+            "dark":  _theme("#11110e", "#ece9df", "#a19c8e", "236, 233, 223", "rgba(232, 184, 72, 0.10)", "rgba(102, 156, 228, 0.08)", "#e66384", "#ecc054", "#ea835c", "#7cb076", "#967862", "#669ee6", "0.94", "0.06", "0.22", "0.08"),
+        },
+        "autumn": {
+            "light": _theme("#faf2ec", "#211714", "#6b544d", "33, 23, 20", "rgba(214, 118, 44, 0.11)", "rgba(184, 62, 54, 0.09)", "#b83c34", "#d68c28", "#cc5b2e", "#7d7a42", "#755342", "#5d84ad", "0.74"),
+            "dark":  _theme("#140e0c", "#f0e4de", "#ab9087", "240, 228, 222", "rgba(226, 146, 56, 0.11)", "rgba(218, 94, 72, 0.09)", "#dc5f56", "#e6a444", "#de7446", "#9c9656", "#94705d", "#749bc4", "0.74", "0.06", "0.22", "0.08"),
+        },
+        "rain": {
+            "light": _theme("#edf2f7", "#141c24", "#4d5e6e", "20, 28, 36", "rgba(58, 117, 173, 0.15)", "rgba(200, 62, 99, 0.07)", "#b54868", "#7d96b0", "#6c84a2", "#4c7d6e", "#635a58", "#3a75ad", "0.26"),
+            "dark":  _theme("#0a1018", "#e2ebf3", "#8599ad", "226, 235, 243", "rgba(92, 156, 218, 0.14)", "rgba(232, 106, 138, 0.08)", "#e26e8e", "#9cb4cf", "#829cb8", "#659c8c", "#857a77", "#5ea0de", "0.26", "0.06", "0.22", "0.08"),
+        },
+    },
+    "nyc": {
+        "spring": {
+            "light": _theme("#ffffff", "#191918", "#5a5955", "25, 25, 24", "rgba(105, 155, 86, 0.07)", "rgba(88, 146, 203, 0.06)", "#c84b31", "#cf9f34", "#d47044", "#5c8f52", "#7d5a44", "#4e86be", "0.84"),
+            "dark":  _theme("#0d0d0c", "#ece9e1", "#9d978c", "236, 233, 225", "rgba(126, 181, 107, 0.07)", "rgba(112, 168, 223, 0.06)", "#e06b50", "#ecc054", "#ea8861", "#7eb56b", "#9c7a62", "#70a8df", "0.84", "0.06", "0.22", "0.08"),
+        },
+        "summer": {
+            "light": _theme("#fdf8ec", "#211c14", "#6b5d49", "33, 28, 20", "rgba(226, 168, 38, 0.13)", "rgba(207, 94, 42, 0.08)", "#cf5e2a", "#df9e1e", "#d66832", "#7f8f46", "#7a5b44", "#4a84bc", "0.95"),
+            "dark":  _theme("#15120c", "#f2e9d6", "#ab997d", "242, 233, 214", "rgba(240, 184, 58, 0.11)", "rgba(234, 128, 76, 0.08)", "#ea804c", "#f0b942", "#e47d48", "#98a65a", "#99785e", "#689fd4", "0.95", "0.06", "0.22", "0.08"),
+        },
+        "autumn": {
+            "light": _theme("#faf2eb", "#221814", "#6d5750", "34, 24, 20", "rgba(217, 142, 38, 0.11)", "rgba(184, 68, 42, 0.09)", "#b8442a", "#d98e26", "#c75328", "#8a7842", "#785742", "#5d84aa", "0.74"),
+            "dark":  _theme("#150f0c", "#f0e5de", "#aa9086", "240, 229, 222", "rgba(229, 163, 60, 0.10)", "rgba(216, 104, 75, 0.08)", "#d8684b", "#e5a33c", "#d96c3e", "#a59355", "#96745e", "#769cc2", "0.74", "0.06", "0.22", "0.08"),
+        },
+        "snow": {
+            "light": _theme("#f1f5f9", "#161e27", "#4f6070", "22, 30, 39", "rgba(104, 145, 188, 0.13)", "rgba(70, 107, 145, 0.08)", "#a84f47", "#9ba7b5", "#8393a3", "#587b6f", "#695d56", "#466b91", "0.42"),
+            "dark":  _theme("#0c1117", "#e4ecf3", "#8899aa", "228, 236, 243", "rgba(120, 168, 216, 0.12)", "rgba(100, 140, 180, 0.08)", "#cf766b", "#b2bfd0", "#95a7ba", "#729c8e", "#8a7c73", "#78a8d8", "0.42", "0.06", "0.22", "0.08"),
+        },
+    },
+    "himalayas": {
+        "clear": {
+            "light": _theme("#f8fbfe", "#141d26", "#4b5f72", "20, 29, 38", "rgba(75, 137, 194, 0.12)", "rgba(63, 110, 89, 0.07)", "#c84b31", "#c69638", "#cf7246", "#3f6e59", "#725b4c", "#3b6f9c", "0.92"),
+            "dark":  _theme("#0b1016", "#e4edf5", "#869aad", "228, 237, 245", "rgba(100, 165, 220, 0.12)", "rgba(96, 152, 126, 0.07)", "#e06e54", "#e4b75a", "#e4885c", "#629c82", "#917868", "#64a5dc", "0.92", "0.06", "0.22", "0.08"),
+        },
+        "mist": {
+            "light": _theme("#edf2f5", "#172028", "#506272", "23, 32, 40", "rgba(94, 134, 166, 0.14)", "rgba(75, 115, 145, 0.08)", "#a85748", "#a49f78", "#8f8b76", "#4b7667", "#6b5f58", "#4b7391", "0.34"),
+            "dark":  _theme("#0d1319", "#dfe8ef", "#8396a6", "223, 232, 239", "rgba(120, 162, 194, 0.13)", "rgba(96, 138, 168, 0.08)", "#cc7868", "#bfb98e", "#aba68f", "#6b9c8b", "#8a7c74", "#78a2c2", "0.34", "0.06", "0.22", "0.08"),
+        },
+        "snow": {
+            "light": _theme("#f2f6fa", "#151e27", "#4f6173", "21, 30, 39", "rgba(98, 146, 192, 0.13)", "rgba(62, 107, 148, 0.08)", "#b34d3e", "#9aa9b8", "#8597a8", "#4d786b", "#6c615b", "#3e6b94", "0.46"),
+            "dark":  _theme("#0a1017", "#e6eef6", "#879bb0", "230, 238, 246", "rgba(112, 164, 212, 0.13)", "rgba(88, 138, 184, 0.08)", "#d67262", "#b4c3d4", "#98abc0", "#6c9e8e", "#8b7e77", "#70a4d4", "0.46", "0.06", "0.22", "0.08"),
+        },
+        "autumn": {
+            "light": _theme("#faf4ec", "#211a14", "#69594b", "33, 26, 20", "rgba(212, 152, 48, 0.12)", "rgba(181, 84, 50, 0.08)", "#b55432", "#d49630", "#c46838", "#757842", "#755844", "#4d7ea8", "0.78"),
+            "dark":  _theme("#14100c", "#efe6db", "#a89482", "239, 230, 219", "rgba(226, 170, 68, 0.11)", "rgba(223, 123, 84, 0.08)", "#df7b54", "#e5ac4c", "#d8814f", "#969856", "#94745d", "#6e9ec7", "0.78", "0.06", "0.22", "0.08"),
+        },
+    },
+    "coast": {
+        "breeze": {
+            "light": _theme("#f7fbfb", "#132020", "#496363", "19, 32, 32", "rgba(43, 130, 168, 0.11)", "rgba(43, 122, 120, 0.07)", "#c8563c", "#c99b38", "#d27c44", "#3e7c4f", "#745c49", "#2b82a8", "0.86"),
+            "dark":  _theme("#091214", "#e0eded", "#829d9d", "224, 237, 237", "rgba(74, 162, 198, 0.12)", "rgba(85, 184, 181, 0.07)", "#e0755b", "#e3b656", "#e4935c", "#5fa672", "#947a66", "#55b0d6", "0.86", "0.06", "0.22", "0.08"),
+        },
+        "sun": {
+            "light": _theme("#fdf8ea", "#201c13", "#695d47", "32, 28, 19", "rgba(226, 166, 36, 0.14)", "rgba(43, 130, 168, 0.07)", "#c46d29", "#e0a21e", "#d6772f", "#5e8f4b", "#785b44", "#2e84aa", "0.96"),
+            "dark":  _theme("#15120b", "#f1e9d7", "#aa9a7d", "241, 233, 215", "rgba(240, 182, 54, 0.12)", "rgba(78, 166, 202, 0.08)", "#e5924c", "#efc042", "#e48c44", "#7eb06a", "#96785e", "#56aed4", "0.96", "0.06", "0.22", "0.08"),
+        },
+        "monsoon": {
+            "light": _theme("#e9f0f4", "#141d24", "#495d6b", "20, 29, 36", "rgba(53, 111, 153, 0.16)", "rgba(56, 118, 92, 0.08)", "#9f5648", "#7c9472", "#6c8676", "#3b765c", "#6b5950", "#356f99", "0.24"),
+            "dark":  _theme("#081017", "#dfeaf2", "#8096a6", "223, 234, 242", "rgba(93, 158, 208, 0.15)", "rgba(78, 152, 120, 0.08)", "#c47768", "#96b08c", "#839e8e", "#58997c", "#8c776c", "#5d9ed0", "0.24", "0.06", "0.22", "0.08"),
+        },
+        "mist": {
+            "light": _theme("#eff4f5", "#172124", "#4f6468", "23, 33, 36", "rgba(72, 130, 142, 0.14)", "rgba(58, 122, 130, 0.08)", "#ad5d4c", "#97a382", "#849280", "#467a68", "#6e5d54", "#3a7a82", "0.34"),
+            "dark":  _theme("#0b1215", "#e2ecef", "#849a9f", "226, 236, 239", "rgba(103, 173, 181, 0.13)", "rgba(80, 146, 154, 0.08)", "#cf7e6d", "#b0bc9a", "#97a694", "#649e8a", "#8e7b70", "#67adb5", "0.34", "0.06", "0.22", "0.08"),
+        },
+    },
+    "thar": {
+        "clear": {
+            "light": _theme("#fcf7ed", "#231b12", "#6c5a44", "35, 27, 18", "rgba(218, 145, 42, 0.12)", "rgba(196, 106, 34, 0.08)", "#c46a22", "#c78726", "#d47c2a", "#7e8a4a", "#7d5c40", "#5d87a8", "0.92"),
+            "dark":  _theme("#15110a", "#f2e7d5", "#ab9678", "242, 231, 213", "rgba(232, 166, 62, 0.11)", "rgba(229, 141, 66, 0.08)", "#e58d42", "#e5a844", "#e89848", "#98a462", "#9c7a5c", "#7ba6c7", "0.92", "0.06", "0.22", "0.08"),
+        },
+        "mirage": {
+            "light": _theme("#fdf2dc", "#261b10", "#705940", "38, 27, 16", "rgba(232, 154, 28, 0.16)", "rgba(204, 100, 31, 0.10)", "#cc641f", "#df941a", "#dc7422", "#8e8c44", "#7e5a3c", "#6286a4", "0.98"),
+            "dark":  _theme("#181209", "#f5e6cc", "#b09672", "245, 230, 204", "rgba(242, 172, 48, 0.14)", "rgba(238, 138, 64, 0.10)", "#ee8a40", "#f0af3c", "#eb8e42", "#a8a45a", "#9c7654", "#80a2be", "0.98", "0.06", "0.22", "0.08"),
+        },
+        "dust": {
+            "light": _theme("#f6ead9", "#241b13", "#6d5948", "36, 27, 19", "rgba(198, 132, 64, 0.15)", "rgba(181, 98, 44, 0.10)", "#b5622c", "#bd8642", "#c4743c", "#7e7c4e", "#765944", "#6b8296", "0.48"),
+            "dark":  _theme("#17110b", "#efe2d0", "#a8917c", "239, 226, 208", "rgba(218, 152, 82, 0.14)", "rgba(217, 135, 79, 0.09)", "#d9874f", "#d8a460", "#dc8e56", "#9a9668", "#94755e", "#879eb2", "0.48", "0.06", "0.22", "0.08"),
+        },
+        "night-wind": {
+            "light": _theme("#eee9e2", "#1c191f", "#5b5462", "28, 25, 31", "rgba(116, 112, 154, 0.12)", "rgba(155, 92, 66, 0.08)", "#9b5c42", "#b38d58", "#ab6c4e", "#68785e", "#6d5a52", "#5f7a9e", "0.35"),
+            "dark":  _theme("#0d0c10", "#eae5ec", "#968fa0", "234, 229, 236", "rgba(136, 132, 182, 0.12)", "rgba(212, 141, 104, 0.08)", "#d48d68", "#d9b478", "#cc8964", "#85987a", "#8e786e", "#829ec4", "0.35", "0.06", "0.22", "0.08"),
+        },
+    },
+    "moon": {
+        "earthshine": {
+            "light": _theme("#0b0c10", "#e6e8ef", "#a6acbe", "230, 232, 239", "rgba(122, 165, 232, 0.13)", "rgba(230, 232, 239, 0.05)", "#e5a95e", "#dcd4b8", "#9aa5c4", "#8796b2", "#7e869c", "#7aa5e8", "0.85", "0.06", "0.20", "0.10"),
+            "dark":  _theme("#0b0c10", "#e6e8ef", "#a6acbe", "230, 232, 239", "rgba(122, 165, 232, 0.13)", "rgba(230, 232, 239, 0.05)", "#e5a95e", "#dcd4b8", "#9aa5c4", "#8796b2", "#7e869c", "#7aa5e8", "0.85", "0.06", "0.20", "0.10"),
+        },
+        "solar": {
+            "light": _theme("#10121a", "#eef0f6", "#b2b8ca", "238, 240, 246", "rgba(235, 208, 120, 0.14)", "rgba(238, 240, 246, 0.06)", "#ebd078", "#f0e6c2", "#b8c0d8", "#97a4bc", "#8d95aa", "#8cb6f2", "0.96", "0.06", "0.22", "0.10"),
+            "dark":  _theme("#10121a", "#eef0f6", "#b2b8ca", "238, 240, 246", "rgba(235, 208, 120, 0.14)", "rgba(238, 240, 246, 0.06)", "#ebd078", "#f0e6c2", "#b8c0d8", "#97a4bc", "#8d95aa", "#8cb6f2", "0.96", "0.06", "0.22", "0.10"),
+        },
+        "eclipse": {
+            "light": _theme("#0d090c", "#efe4e8", "#b09aa2", "239, 228, 232", "rgba(224, 107, 80, 0.18)", "rgba(224, 107, 80, 0.08)", "#e06b50", "#e29a7c", "#b88a8c", "#968590", "#8c747a", "#889cc4", "0.75", "0.06", "0.22", "0.10"),
+            "dark":  _theme("#0d090c", "#efe4e8", "#b09aa2", "239, 228, 232", "rgba(224, 107, 80, 0.18)", "rgba(224, 107, 80, 0.08)", "#e06b50", "#e29a7c", "#b88a8c", "#968590", "#8c747a", "#889cc4", "0.75", "0.06", "0.22", "0.10"),
+        },
+        "night": {
+            "light": _theme("#08090d", "#dfe3ee", "#99a0b4", "223, 227, 238", "rgba(100, 130, 190, 0.10)", "rgba(223, 227, 238, 0.04)", "#c99858", "#c8c2aa", "#8a95b4", "#7b89a4", "#727a90", "#6e98d8", "0.65", "0.06", "0.20", "0.10"),
+            "dark":  _theme("#08090d", "#dfe3ee", "#99a0b4", "223, 227, 238", "rgba(100, 130, 190, 0.10)", "rgba(223, 227, 238, 0.04)", "#c99858", "#c8c2aa", "#8a95b4", "#7b89a4", "#727a90", "#6e98d8", "0.65", "0.06", "0.20", "0.10"),
+        },
+    },
+    "mariana": {
+        "abyss": {
+            "light": _theme("#07131a", "#dff1f6", "#95bcc9", "158, 196, 209", "rgba(66, 184, 212, 0.14)", "rgba(90, 210, 200, 0.08)", "#f08a6c", "#7ee0d2", "#5aa8c9", "#4fb99f", "#4a768a", "#5ec2eb", "0.85", "0.06", "0.22", "0.11"),
+            "dark":  _theme("#07131a", "#dff1f6", "#95bcc9", "158, 196, 209", "rgba(66, 184, 212, 0.14)", "rgba(90, 210, 200, 0.08)", "#f08a6c", "#7ee0d2", "#5aa8c9", "#4fb99f", "#4a768a", "#5ec2eb", "0.85", "0.06", "0.22", "0.11"),
+        },
+        "vents": {
+            "light": _theme("#0a1216", "#e6eff2", "#a0b8c0", "160, 184, 192", "rgba(90, 168, 201, 0.12)", "rgba(240, 138, 108, 0.18)", "#f29168", "#ebb86c", "#d9805a", "#5cb39c", "#5d7480", "#64b6d9", "0.85", "0.06", "0.22", "0.11"),
+            "dark":  _theme("#0a1216", "#e6eff2", "#a0b8c0", "160, 184, 192", "rgba(90, 168, 201, 0.12)", "rgba(240, 138, 108, 0.18)", "#f29168", "#ebb86c", "#d9805a", "#5cb39c", "#5d7480", "#64b6d9", "0.85", "0.06", "0.22", "0.11"),
+        },
+        "biolum": {
+            "light": _theme("#06151c", "#dff6f4", "#8ec4c0", "142, 196, 192", "rgba(110, 232, 216, 0.18)", "rgba(94, 194, 235, 0.12)", "#6ee8d8", "#8ef2e0", "#5cc8e8", "#5ad4ae", "#4d7d8c", "#68d4f5", "0.90", "0.06", "0.22", "0.11"),
+            "dark":  _theme("#06151c", "#dff6f4", "#8ec4c0", "142, 196, 192", "rgba(110, 232, 216, 0.18)", "rgba(94, 194, 235, 0.12)", "#6ee8d8", "#8ef2e0", "#5cc8e8", "#5ad4ae", "#4d7d8c", "#68d4f5", "0.90", "0.06", "0.22", "0.11"),
+        },
+        "current": {
+            "light": _theme("#081620", "#deeff6", "#8db4c8", "141, 180, 200", "rgba(94, 194, 235, 0.16)", "rgba(79, 185, 159, 0.10)", "#eb896c", "#7ad4cc", "#5daed4", "#4eb5a2", "#4b778c", "#62c8f0", "0.85", "0.06", "0.22", "0.11"),
+            "dark":  _theme("#081620", "#deeff6", "#8db4c8", "141, 180, 200", "rgba(94, 194, 235, 0.16)", "rgba(79, 185, 159, 0.10)", "#eb896c", "#7ad4cc", "#5daed4", "#4eb5a2", "#4b778c", "#62c8f0", "0.85", "0.06", "0.22", "0.11"),
+        },
+    },
+}
+
+def _css_props(d):
+    return " ".join(f"{k}: {v};" for k, v in d.items())
+
+def build_world_css():
+    lines = []
+    # Default light rules (Delhi spring is already in :root, so skip emitting duplicate :root[data-world="delhi"][data-season="spring"] unless needed)
+    for w in WORLD_IDS:
+        weathers = WORLD_WEATHERS[w]
+        # World base fallback (matches first weather state)
+        if w != "delhi":
+            lines.append(f'  :root[data-world="{w}"] {{ {_css_props(WORLD_THEMES[w][weathers[0]]["light"])} }}')
+        for idx, s in enumerate(weathers):
+            if w == "delhi" and idx == 0:
+                continue
+            lines.append(f'  :root[data-world="{w}"][data-season="{s}"] {{ {_css_props(WORLD_THEMES[w][s]["light"])} }}')
+
+    lines.append('  @media (prefers-color-scheme: dark) {')
+    for w in WORLD_IDS:
+        weathers = WORLD_WEATHERS[w]
+        if w == "delhi":
+            lines.append(f'    :root:not([data-theme="light"]) {{ {_css_props(WORLD_THEMES["delhi"]["spring"]["dark"])} }}')
+        else:
+            lines.append(f'    :root:not([data-theme="light"])[data-world="{w}"] {{ {_css_props(WORLD_THEMES[w][weathers[0]]["dark"])} }}')
+        for idx, s in enumerate(weathers):
+            if w == "delhi" and idx == 0:
+                continue
+            lines.append(f'    :root:not([data-theme="light"])[data-world="{w}"][data-season="{s}"] {{ {_css_props(WORLD_THEMES[w][s]["dark"])} }}')
+    lines.append('  }')
+
+    lines.append('  :root[data-theme="light"] { color-scheme: light; }')
+    lines.append('  :root[data-theme="dark"] {')
+    lines.append('    color-scheme: dark;')
+    lines.append(f'    {_css_props(WORLD_THEMES["delhi"]["spring"]["dark"])}')
+    lines.append('  }')
+    for w in WORLD_IDS:
+        weathers = WORLD_WEATHERS[w]
+        if w != "delhi":
+            lines.append(f'  :root[data-theme="dark"][data-world="{w}"] {{ {_css_props(WORLD_THEMES[w][weathers[0]]["dark"])} }}')
+        for idx, s in enumerate(weathers):
+            if w == "delhi" and idx == 0:
+                continue
+            lines.append(f'  :root[data-theme="dark"][data-world="{w}"][data-season="{s}"] {{ {_css_props(WORLD_THEMES[w][s]["dark"])} }}')
+    return "\n".join(lines)
+
+world_css_block = build_world_css()
+paper_colors_map = {
+    "light": {w: {s: WORLD_THEMES[w][s]["light"]["--paper"] for s in WORLD_WEATHERS[w]} for w in WORLD_IDS},
+    "dark": {w: {s: WORLD_THEMES[w][s]["dark"]["--paper"] for s in WORLD_WEATHERS[w]} for w in WORLD_IDS},
+}
+fav_accents_map = {
+    "light": {w: {s: WORLD_THEMES[w][s]["light"]["--illus-red"] for s in WORLD_WEATHERS[w]} for w in WORLD_IDS},
+    "dark": {w: {s: WORLD_THEMES[w][s]["dark"]["--illus-red"] for s in WORLD_WEATHERS[w]} for w in WORLD_IDS},
+}
+world_weathers_js = json.dumps(WORLD_WEATHERS, separators=(",", ":"))
+world_ids_js = json.dumps(WORLD_IDS, separators=(",", ":"))
+world_labels_js = json.dumps(WORLD_LABELS, separators=(",", ":"))
+paper_colors_js = json.dumps(paper_colors_map, separators=(",", ":"))
+fav_accents_js = json.dumps(fav_accents_map, separators=(",", ":"))
+
+
 
 html_doc = f'''<!DOCTYPE html>
-<html lang="en" data-season="spring">
+<html lang="en" data-world="delhi" data-season="spring">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -886,13 +1184,23 @@ html_doc = f'''<!DOCTYPE html>
   try{{
     var t = localStorage.getItem("theme");
     if(t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
-    var s = localStorage.getItem("season");
-    if(s === "spring" || s === "summer" || s === "monsoon" || s === "autumn") document.documentElement.setAttribute("data-season", s);
+    var W = {world_ids_js};
+    var WX = {world_weathers_js};
+    var w = (localStorage.getItem("world") || "").toLowerCase();
+    if(W.indexOf(w) < 0) w = "delhi";
+    document.documentElement.setAttribute("data-world", w);
+    var wl = WX[w] || WX.delhi;
+    var s = localStorage.getItem("season_" + w) || (w === "delhi" ? localStorage.getItem("season") : null);
+    document.documentElement.setAttribute("data-season", wl.indexOf(s) >= 0 ? s : wl[0]);
+    if(w !== "delhi" && window.fetch){{
+      window.__initWorldId = w;
+      window.__initWorldPromise = fetch("worlds/" + w + ".json").then(function(r){{ return r.ok ? r.json() : null; }}).catch(function(){{ return null; }});
+    }}
   }}catch(e){{}}
 }})();
 </script>
-<script src="assets/sound.js?v=8" defer></script>
-<script src="assets/cmd.js?v=2" defer></script>
+<script src="assets/sound.js?v=9" defer></script>
+<script src="assets/cmd.js?v=3" defer></script>
 <style>
   :root {{
     --serif: "Source Serif 4", ui-serif, Georgia, "Times New Roman", serif;
@@ -919,220 +1227,7 @@ html_doc = f'''<!DOCTYPE html>
     --sun-opacity: 0.85;
   }}
 
-  :root[data-season="summer"] {{
-    --paper: #fdf6e7;
-    --ink: #221c13;
-    --ink-muted: #6e5f4a;
-    --rule: rgba(34, 28, 19, 0.23);
-    --badge-bg: rgba(34, 28, 19, 0.04);
-    --badge-border: rgba(34, 28, 19, 0.21);
-    --toggle-hover: rgba(34, 28, 19, 0.06);
-    --sky-glow: rgba(230, 163, 24, 0.14);
-    --horizon-glow: rgba(216, 95, 37, 0.09);
-
-    --illus-red: #cf5628;
-    --illus-gold: #e6a318;
-    --illus-amber: #d85f25;
-    --illus-sage: #939843;
-    --illus-water: #4b8dc9;
-    --illus-ink: #221c13;
-    --sun-opacity: 0.96;
-  }}
-
-  :root[data-season="monsoon"] {{
-    --paper: #eef3f7;
-    --ink: #141c24;
-    --ink-muted: #4f5f6e;
-    --rule: rgba(20, 28, 36, 0.22);
-    --badge-bg: rgba(20, 28, 36, 0.045);
-    --badge-border: rgba(20, 28, 36, 0.21);
-    --toggle-hover: rgba(20, 28, 36, 0.06);
-    --sky-glow: rgba(58, 117, 173, 0.15);
-    --horizon-glow: rgba(72, 125, 88, 0.08);
-
-    --illus-red: #9f5244;
-    --illus-gold: #8a9b68;
-    --illus-amber: #7a8a6b;
-    --illus-sage: #487d58;
-    --illus-water: #3a75ad;
-    --illus-ink: #141c24;
-    --sun-opacity: 0.28;
-  }}
-
-  :root[data-season="autumn"] {{
-    --paper: #faf1eb;
-    --ink: #221714;
-    --ink-muted: #6e5750;
-    --rule: rgba(34, 23, 20, 0.23);
-    --badge-bg: rgba(34, 23, 20, 0.04);
-    --badge-border: rgba(34, 23, 20, 0.21);
-    --toggle-hover: rgba(34, 23, 20, 0.06);
-    --sky-glow: rgba(217, 142, 38, 0.11);
-    --horizon-glow: rgba(199, 83, 40, 0.09);
-
-    --illus-red: #b8442a;
-    --illus-gold: #d98e26;
-    --illus-amber: #c75328;
-    --illus-sage: #8c7b42;
-    --illus-water: #698eb3;
-    --illus-ink: #221714;
-    --sun-opacity: 0.72;
-  }}
-
-  @media (prefers-color-scheme: dark) {{
-    :root:not([data-theme="light"]) {{
-      --paper: #0d0d0c;
-      --ink: #ece9e1;
-      --ink-muted: #9d978c;
-      --rule: rgba(236, 233, 225, 0.26);
-      --badge-bg: rgba(236, 233, 225, 0.06);
-      --badge-border: rgba(236, 233, 225, 0.22);
-      --toggle-hover: rgba(236, 233, 225, 0.08);
-      --sky-glow: rgba(236, 192, 84, 0.055);
-      --horizon-glow: rgba(126, 181, 107, 0.045);
-
-      --illus-red: #e06b50;
-      --illus-gold: #ecc054;
-      --illus-amber: #ea8861;
-      --illus-sage: #7eb56b;
-      --illus-trunk: #9c7a62;
-      --illus-water: #70a8df;
-      --illus-ink: #ece9e1;
-    }}
-    :root:not([data-theme="light"])[data-season="summer"] {{
-      --paper: #16110b;
-      --ink: #f4ead7;
-      --ink-muted: #b09b7e;
-      --rule: rgba(244, 234, 215, 0.24);
-      --badge-bg: rgba(244, 234, 215, 0.06);
-      --badge-border: rgba(244, 234, 215, 0.22);
-      --toggle-hover: rgba(244, 234, 215, 0.08);
-      --sky-glow: rgba(242, 183, 56, 0.11);
-      --horizon-glow: rgba(234, 120, 70, 0.08);
-
-      --illus-red: #ea7846;
-      --illus-gold: #f2b738;
-      --illus-amber: #e8743c;
-      --illus-sage: #a7ab56;
-      --illus-water: #649fd8;
-      --illus-ink: #f4ead7;
-    }}
-    :root:not([data-theme="light"])[data-season="monsoon"] {{
-      --paper: #0a1118;
-      --ink: #e2ebf3;
-      --ink-muted: #8497aa;
-      --rule: rgba(226, 235, 243, 0.24);
-      --badge-bg: rgba(226, 235, 243, 0.06);
-      --badge-border: rgba(226, 235, 243, 0.22);
-      --toggle-hover: rgba(226, 235, 243, 0.08);
-      --sky-glow: rgba(89, 149, 204, 0.13);
-      --horizon-glow: rgba(95, 153, 112, 0.08);
-
-      --illus-red: #bf7363;
-      --illus-gold: #9fb07c;
-      --illus-amber: #8c9b7c;
-      --illus-sage: #5f9970;
-      --illus-water: #5995cc;
-      --illus-ink: #e2ebf3;
-    }}
-    :root:not([data-theme="light"])[data-season="autumn"] {{
-      --paper: #150e0c;
-      --ink: #f2e5df;
-      --ink-muted: #ad9187;
-      --rule: rgba(242, 229, 223, 0.24);
-      --badge-bg: rgba(242, 229, 223, 0.06);
-      --badge-border: rgba(242, 229, 223, 0.22);
-      --toggle-hover: rgba(242, 229, 223, 0.08);
-      --sky-glow: rgba(229, 163, 60, 0.10);
-      --horizon-glow: rgba(217, 108, 62, 0.09);
-
-      --illus-red: #d46246;
-      --illus-gold: #e5a33c;
-      --illus-amber: #d96c3e;
-      --illus-sage: #a89554;
-      --illus-water: #799ec2;
-      --illus-ink: #f2e5df;
-    }}
-  }}
-
-  :root[data-theme="light"] {{
-    color-scheme: light;
-  }}
-
-  :root[data-theme="dark"] {{
-    color-scheme: dark;
-    --paper: #0d0d0c;
-    --ink: #ece9e1;
-    --ink-muted: #9d978c;
-    --rule: rgba(236, 233, 225, 0.26);
-    --badge-bg: rgba(236, 233, 225, 0.06);
-    --badge-border: rgba(236, 233, 225, 0.22);
-    --toggle-hover: rgba(236, 233, 225, 0.08);
-    --sky-glow: rgba(236, 192, 84, 0.055);
-    --horizon-glow: rgba(126, 181, 107, 0.045);
-
-    --illus-red: #e06b50;
-    --illus-gold: #ecc054;
-    --illus-amber: #ea8861;
-    --illus-sage: #7eb56b;
-    --illus-trunk: #9c7a62;
-    --illus-water: #70a8df;
-    --illus-ink: #ece9e1;
-  }}
-  :root[data-theme="dark"][data-season="summer"] {{
-    --paper: #16110b;
-    --ink: #f4ead7;
-    --ink-muted: #b09b7e;
-    --rule: rgba(244, 234, 215, 0.24);
-    --badge-bg: rgba(244, 234, 215, 0.06);
-    --badge-border: rgba(244, 234, 215, 0.22);
-    --toggle-hover: rgba(244, 234, 215, 0.08);
-    --sky-glow: rgba(242, 183, 56, 0.11);
-    --horizon-glow: rgba(234, 120, 70, 0.08);
-
-    --illus-red: #ea7846;
-    --illus-gold: #f2b738;
-    --illus-amber: #e8743c;
-    --illus-sage: #a7ab56;
-    --illus-water: #649fd8;
-    --illus-ink: #f4ead7;
-  }}
-  :root[data-theme="dark"][data-season="monsoon"] {{
-    --paper: #0a1118;
-    --ink: #e2ebf3;
-    --ink-muted: #8497aa;
-    --rule: rgba(226, 235, 243, 0.24);
-    --badge-bg: rgba(226, 235, 243, 0.06);
-    --badge-border: rgba(226, 235, 243, 0.22);
-    --toggle-hover: rgba(226, 235, 243, 0.08);
-    --sky-glow: rgba(89, 149, 204, 0.13);
-    --horizon-glow: rgba(95, 153, 112, 0.08);
-
-    --illus-red: #bf7363;
-    --illus-gold: #9fb07c;
-    --illus-amber: #8c9b7c;
-    --illus-sage: #5f9970;
-    --illus-water: #5995cc;
-    --illus-ink: #e2ebf3;
-  }}
-  :root[data-theme="dark"][data-season="autumn"] {{
-    --paper: #150e0c;
-    --ink: #f2e5df;
-    --ink-muted: #ad9187;
-    --rule: rgba(242, 229, 223, 0.24);
-    --badge-bg: rgba(242, 229, 223, 0.06);
-    --badge-border: rgba(242, 229, 223, 0.22);
-    --toggle-hover: rgba(242, 229, 223, 0.08);
-    --sky-glow: rgba(229, 163, 60, 0.10);
-    --horizon-glow: rgba(217, 108, 62, 0.09);
-
-    --illus-red: #d46246;
-    --illus-gold: #e5a33c;
-    --illus-amber: #d96c3e;
-    --illus-sage: #a89554;
-    --illus-water: #799ec2;
-    --illus-ink: #f2e5df;
-  }}
+{world_css_block}
 
   * {{ box-sizing: border-box; }}
   button {{ font: inherit; }}
@@ -1633,11 +1728,11 @@ html_doc = f'''<!DOCTYPE html>
 
   .horizon {{
     position: relative;
-    z-index: 1;
+    z-index: 2;
     width: 100%;
     margin: 0;
     padding-top: 0;
-    overflow: hidden;
+    overflow: visible;
     user-select: none;
     -webkit-user-select: none;
     touch-action: none;
@@ -1649,6 +1744,8 @@ html_doc = f'''<!DOCTYPE html>
   }}
 
   .horizon-bar {{
+    position: relative;
+    z-index: 3;
     width: 100%;
     max-width: 35.5rem;
     margin: 0 auto;
@@ -1794,37 +1891,136 @@ html_doc = f'''<!DOCTYPE html>
     background: var(--badge-bg);
   }}
 
-  .season-pill {{
+  .horizon-pills {{
     justify-self: end;
-    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
     margin-right: -8px;
+    position: relative;
+    min-width: 0;
+  }}
+  .world-picker {{
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }}
+  .world-pill,
+  .season-pill {{
+    flex: none;
     appearance: none;
     background: transparent;
-    border: 0;
+    border: 1px solid transparent;
     padding: 4px 8px;
     border-radius: 999px;
     font-family: var(--mono);
     font-size: 10.5px;
     line-height: 1.25;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
     text-transform: lowercase;
     color: var(--ink-muted);
-    opacity: 0.52;
+    opacity: 0.58;
     cursor: pointer;
-    transition: opacity 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+    white-space: nowrap;
+    transition: opacity 0.18s ease, color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
   }}
+  .world-pill:hover,
+  .world-pill:focus-visible,
+  .world-pill[aria-expanded="true"],
   .season-pill:hover,
   .season-pill:focus-visible {{
-    opacity: 0.95;
+    opacity: 0.96;
     color: var(--ink);
     background: var(--toggle-hover);
     outline: none;
+  }}
+  .world-pill[aria-expanded="true"] {{
+    border-color: var(--badge-border);
+  }}
+  .world-pill-prefix {{
+    opacity: 0.65;
+  }}
+  .pills-sep {{
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-muted);
+    opacity: 0.35;
+    pointer-events: none;
+    user-select: none;
+  }}
+  .world-menu {{
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 8px);
+    z-index: 30;
+    min-width: 184px;
+    padding: 6px;
+    border: 1px solid var(--badge-border);
+    border-radius: 10px;
+    background: var(--paper);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+  }}
+  .world-menu.is-open {{
+    display: flex;
+  }}
+  .world-opt {{
+    appearance: none;
+    border: 0;
+    background: transparent;
+    border-radius: 6px;
+    padding: 5px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.3;
+    color: var(--ink-muted);
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }}
+  .world-opt:hover,
+  .world-opt:focus-visible {{
+    background: var(--toggle-hover);
+    color: var(--ink);
+    outline: none;
+  }}
+  .world-opt.is-active {{
+    color: var(--illus-red);
+    background: var(--badge-bg);
+  }}
+  .world-opt-meta {{
+    font-size: 9.5px;
+    opacity: 0.6;
+  }}
+  .world-menu-playground {{
+    margin-top: 4px;
+    padding: 6px 8px 4px;
+    border-top: 1px solid var(--rule);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1.3;
+    color: var(--ink-muted);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }}
+  .world-menu-playground:hover,
+  .world-menu-playground:focus-visible {{
+    color: var(--ink);
   }}
 
   .horizon svg {{
     display: block;
     width: 100%;
     height: clamp(155px, max(23svh, 15vw), 380px);
+    overflow: hidden;
   }}
 
   .illus-red    {{ stroke: var(--illus-red); transition: stroke 3s ease; }}
@@ -1858,7 +2054,45 @@ html_doc = f'''<!DOCTYPE html>
     50% {{ transform: translate(2.5px, -3.5px); opacity: 0.88; }}
   }}
 
+  .headlamp-cone {{
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+  }}
+  :root[data-world="moon"] .headlamp-cone,
+  :root[data-world="mariana"] .headlamp-cone,
+  :root[data-theme="dark"] .headlamp-cone {{
+    opacity: 0.9;
+  }}
+  :root[data-world="moon"] .sky-stars {{ opacity: 0.78; }}
+  :root[data-world="moon"][data-season="solar"] .sky-stars {{ opacity: 0.42; }}
+  :root[data-world="moon"][data-season="eclipse"] .sky-stars,
+  :root[data-world="moon"][data-season="night"] .sky-stars {{ opacity: 0.92; }}
+  :root[data-world="mariana"] .sky-stars {{ opacity: 0.24; }}
+  :root[data-world="mariana"][data-season="biolum"] .sky-stars {{ opacity: 0.56; }}
+  :root:not([data-world="moon"]):not([data-world="mariana"]) .sky-stars {{
+    opacity: 0;
+    transition: opacity 1.4s ease;
+  }}
+
+  :root:not([data-world="delhi"]) #delhi-sky {{ display: none; }}
+  :root[data-world="delhi"] #biome-sky,
+  :root[data-world="delhi"] #bg-parallax,
+  :root[data-world="delhi"] #terrain-fill,
+  :root[data-world="delhi"] #terrain-line {{ display: none; }}
+  :root[data-world="delhi"] #biome-water-surface {{ opacity: 0; }}
+  :root:not([data-world="delhi"]) #biome-water-surface {{ opacity: 0.6; }}
+  :root[data-world="moon"] #biome-water-surface,
+  :root[data-world="thar"] #biome-water-surface {{
+    stroke: var(--illus-amber);
+    stroke-dasharray: 4 7;
+    opacity: 0.35;
+  }}
+
   @media (prefers-color-scheme: dark) {{
+    :root:not([data-theme="light"]) .headlamp-cone {{ opacity: 0.9; }}
+    :root:not([data-theme="light"]):not([data-world="moon"]):not([data-world="mariana"]) .sky-stars {{ opacity: 0.72; }}
+    :root:not([data-theme="light"]) .sky-orb {{ opacity: 0.68; }}
     :root:not([data-theme="light"]) .sun-core,
     :root:not([data-theme="light"]) .sun-halo,
     :root:not([data-theme="light"]) .wx-summer.wx-summer-rays {{ opacity: 0; }}
@@ -1868,6 +2102,8 @@ html_doc = f'''<!DOCTYPE html>
     :root:not([data-theme="light"])[data-season="autumn"] .fireflies {{ opacity: 0.36; }}
     :root:not([data-theme="light"])[data-season="monsoon"] .fireflies {{ opacity: 0; }}
   }}
+  :root[data-theme="dark"]:not([data-world="moon"]):not([data-world="mariana"]) .sky-stars {{ opacity: 0.72; }}
+  :root[data-theme="dark"] .sky-orb {{ opacity: 0.68; }}
   :root[data-theme="dark"] .sun-core,
   :root[data-theme="dark"] .sun-halo,
   :root[data-theme="dark"] .wx-summer.wx-summer-rays {{ opacity: 0; }}
@@ -1889,17 +2125,86 @@ html_doc = f'''<!DOCTYPE html>
     text-underline-offset: 0.22em;
   }}
 
-  /* Weather overlays crossfade by data-season */
+  /* Weather & atmosphere overlays crossfade by data-world + data-season */
   .wx {{
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.65s ease;
   }}
-  :root[data-season="spring"] .wx-spring {{ opacity: 0.82; }}
-  :root[data-season="summer"] .wx-summer {{ opacity: 0.74; }}
-  :root[data-season="monsoon"] .wx-monsoon {{ opacity: 0.65; }}
-  :root[data-season="monsoon"].is-cycling .wx-monsoon {{ opacity: 0.78; }}
-  :root[data-season="autumn"] .wx-autumn {{ opacity: 0.76; }}
+  :root[data-world="delhi"][data-season="spring"] .wx-spring,
+  :root[data-world="nyc"][data-season="spring"] .wx-spring,
+  :root[data-world="tokyo"][data-season="sakura"] .wx-spring {{ opacity: 0.82; }}
+
+  :root[data-world="delhi"][data-season="summer"] .wx-summer,
+  :root[data-world="tokyo"][data-season="summer"] .wx-summer,
+  :root[data-world="nyc"][data-season="summer"] .wx-summer,
+  :root[data-world="coast"][data-season="sun"] .wx-summer {{ opacity: 0.74; }}
+  :root[data-world="thar"][data-season="mirage"] .wx-summer {{ opacity: 0.86; }}
+
+  :root[data-world="delhi"][data-season="monsoon"] .wx-monsoon,
+  :root[data-world="coast"][data-season="monsoon"] .wx-monsoon,
+  :root[data-world="tokyo"][data-season="rain"] .wx-monsoon {{ opacity: 0.65; }}
+  :root[data-world="delhi"][data-season="monsoon"].is-cycling .wx-monsoon,
+  :root[data-world="coast"][data-season="monsoon"].is-cycling .wx-monsoon,
+  :root[data-world="tokyo"][data-season="rain"].is-cycling .wx-monsoon {{ opacity: 0.78; }}
+
+  :root[data-world="delhi"][data-season="autumn"] .wx-autumn,
+  :root[data-world="himalayas"][data-season="autumn"] .wx-autumn,
+  :root[data-world="nyc"][data-season="autumn"] .wx-autumn,
+  :root[data-world="tokyo"][data-season="autumn"] .wx-autumn {{ opacity: 0.76; }}
+
+  :root[data-world="delhi"][data-season="autumn"] .wx-mist {{ opacity: 0.45; }}
+  :root[data-world="himalayas"][data-season="mist"] .wx-mist,
+  :root[data-world="coast"][data-season="mist"] .wx-mist {{ opacity: 0.72; }}
+
+  :root[data-world="nyc"][data-season="snow"] .wx-snow,
+  :root[data-world="himalayas"][data-season="snow"] .wx-snow {{ opacity: 0.82; }}
+  .wx-snow circle {{
+    fill: var(--illus-water);
+    fill-opacity: 0.58;
+  }}
+
+  :root[data-world="thar"][data-season="dust"] .wx-dust {{ opacity: 0.82; }}
+  :root[data-world="thar"][data-season="night-wind"] .wx-dust {{ opacity: 0.46; }}
+
+  :root[data-world="mariana"][data-season="biolum"] .wx-biolum {{ opacity: 0.90; }}
+  :root[data-world="mariana"][data-season="vents"] .wx-biolum {{ opacity: 0.56; }}
+  .biolum-mote {{ animation: biolum-pulse 4.4s ease-in-out infinite; }}
+  .biolum-mote.illus-gold {{ fill: var(--illus-gold); }}
+  .biolum-mote.illus-water {{ fill: var(--illus-water); }}
+  @keyframes biolum-pulse {{
+    0%, 100% {{ transform: translate(0, 0) scale(0.85); opacity: 0.25; }}
+    50% {{ transform: translate(3px, -5px) scale(1.25); opacity: 0.92; }}
+  }}
+
+  .snow-a {{ animation: snow-fall 6.5s linear -1.4s infinite; }}
+  .snow-b {{ animation: snow-fall 8.2s linear -4.1s infinite; }}
+  @keyframes snow-fall {{
+    0% {{ transform: translate(12px, -32px); opacity: 0; }}
+    15% {{ opacity: 0.85; }}
+    85% {{ opacity: 0.85; }}
+    100% {{ transform: translate(-24px, 72px); opacity: 0; }}
+  }}
+
+  .dust-drift {{ animation: dust-sweep 4.2s linear infinite; }}
+  @keyframes dust-sweep {{
+    0% {{ transform: translate(60px, 4px); opacity: 0; }}
+    18% {{ opacity: 0.85; }}
+    82% {{ opacity: 0.85; }}
+    100% {{ transform: translate(-90px, -6px); opacity: 0; }}
+  }}
+
+  .fx-mote {{ stroke: var(--ink-muted); opacity: 0.36; }}
+  .dust-puff {{ stroke: var(--illus-amber); fill: none; opacity: 0.7; animation: puff-fade 0.45s ease-out forwards; pointer-events: none; }}
+  @keyframes puff-fade {{ 0% {{ opacity: 0.75; r: 1.2; }} 100% {{ opacity: 0; r: 5.2; }} }}
+  .beacon-dot {{ fill: var(--illus-red); animation: beacon-blink 2.2s ease-in-out infinite; }}
+  @keyframes beacon-blink {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.22; }} }}
+  .train-pass {{ animation: train-zip 5.6s linear infinite; }}
+  @keyframes train-zip {{ 0% {{ transform: translateX(-110px); opacity: 0; }} 12% {{ opacity: 1; }} 88% {{ opacity: 1; }} 100% {{ transform: translateX(260px); opacity: 0; }} }}
+  .lunar-meteor {{ animation: meteor-shoot 7.5s ease-out infinite; cursor: pointer; }}
+  @keyframes meteor-shoot {{ 0%, 72% {{ transform: translate(0, 0); opacity: 0; }} 76% {{ opacity: 0.95; }} 88% {{ transform: translate(85px, 36px); opacity: 0; }} 100% {{ opacity: 0; }} }}
+  .abyss-bubble {{ animation: bubble-rise 5.4s linear infinite; }}
+  @keyframes bubble-rise {{ 0% {{ transform: translateY(0); opacity: 0; }} 20% {{ opacity: 0.65; }} 85% {{ opacity: 0.4; }} 100% {{ transform: translateY(-64px); opacity: 0; }} }}
 
   .summer-rise {{
     animation: summer-shimmer 7.5s ease-in-out -2.4s infinite;
@@ -2014,6 +2319,9 @@ html_doc = f'''<!DOCTYPE html>
     .landmark-cue {{
       display: none;
     }}
+    .ride-controls {{
+      margin-left: -6px;
+    }}
     .sec-btn {{
       padding: 2px 5px;
     }}
@@ -2031,6 +2339,23 @@ html_doc = f'''<!DOCTYPE html>
     }}
     .horizon-bar {{
       padding: 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }}
+    .horizon-pills {{
+      margin-right: -6px;
+      gap: 1px;
+    }}
+    .world-pill-prefix {{
+      display: none;
+    }}
+    .world-pill,
+    .season-pill {{
+      padding: 4px 6px;
+      font-size: 10px;
+      letter-spacing: 0.03em;
     }}
     .horizon svg {{
       height: clamp(148px, 23svh, 198px);
@@ -2067,7 +2392,7 @@ html_doc = f'''<!DOCTYPE html>
   }}
 
   @media (prefers-reduced-motion: reduce) {{
-    body, a, .theme-toggle, .sound-toggle, .keys-toggle, .whisper, .section, #sky-layer, .kite, .wx, .summer-rise, .petal-drift, .leaf-drift, .rain-a, .rain-b, .night-star, .firefly, .yamuna-boat {{
+    body, a, .theme-toggle, .sound-toggle, .keys-toggle, .world-pill, .season-pill, .world-menu, .headlamp-cone, .whisper, .section, #sky-layer, .kite, .wx, .summer-rise, .petal-drift, .leaf-drift, .rain-a, .rain-b, .snow-a, .snow-b, .dust-drift, .biolum-mote, .lunar-meteor, .abyss-bubble, .train-pass, .beacon-dot, .dust-puff, .night-star, .firefly, .yamuna-boat {{
       transition: none;
       animation: none;
     }}
@@ -2079,7 +2404,7 @@ html_doc = f'''<!DOCTYPE html>
 <a class="skip-link" href="#main">Skip to content</a>
 
 <div class="top-controls">
-  <a class="worlds-link" href="worlds.html" aria-label="Infinite horizons playground" title="Other horizons — Himalayas, Coast, NYC, Moon (W)">
+  <a class="worlds-link" id="worlds-link" href="worlds.html" aria-label="Infinite horizons playground" title="Infinite horizons playground (W)">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="m3 18 6-9 5 6 3-4 4 7H3Z"/>
       <circle cx="17" cy="6" r="2"/>
@@ -2087,7 +2412,7 @@ html_doc = f'''<!DOCTYPE html>
     <span>worlds</span>
   </a>
   <button class="keys-toggle" id="keys-toggle" type="button" aria-label="Keyboard shortcuts" aria-pressed="false" title="Keyboard shortcuts (?)">?</button>
-  <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Toggle ambient sound" aria-pressed="false" title="Toggle seasonal soundscape (M)">
+  <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Toggle ambient sound" aria-pressed="false" title="Toggle biome soundscape (M)">
     <svg class="icon-sound-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
       <line x1="22" y1="9" x2="16" y2="15"/>
@@ -2282,7 +2607,7 @@ html_doc = f'''<!DOCTYPE html>
           <button class="copy-btn" id="copy-email" type="button" aria-label="Copy email address" title="Copy email address">copy</button>
         </li>
       </ul>
-      <p class="sec-notes"><a href="now.html">Now &amp; stack</a> &middot; <a href="worlds.html">Infinite horizons playground &rarr;</a></p>
+      <p class="sec-notes"><a href="now.html">Now &amp; stack</a> &middot; <a href="worlds.html" id="elsewhere-worlds-link">Infinite horizons playground &rarr;</a></p>
     </section>
   </div>
 </main>
@@ -2301,61 +2626,86 @@ html_doc = f'''<!DOCTYPE html>
       <button class="sec-btn" type="button" data-stop="2" title="Open source (3)">03</button>
       <button class="sec-btn" type="button" data-stop="3" title="Elsewhere (4)">04</button>
     </nav>
-    <button class="season-pill" id="season-pill" type="button" title="Click to change season (S)">spring</button>
+    <div class="horizon-pills">
+      <div class="world-picker" id="world-picker">
+        <button class="world-pill" id="world-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="world-menu" title="Switch horizon world ([ / ])"><span class="world-pill-prefix">world: </span><span id="world-pill-name">delhi</span></button>
+        <div class="world-menu" id="world-menu" role="menu" aria-label="Choose homepage world">
+          <button class="world-opt is-active" type="button" role="menuitemradio" aria-checked="true" data-home-world="delhi"><span>New Delhi</span><span class="world-opt-meta">cyclist</span></button>
+          <button class="world-opt" type="button" role="menuitemradio" aria-checked="false" data-home-world="himalayas"><span>Himalayas</span><span class="world-opt-meta">alpine</span></button>
+          <button class="world-opt" type="button" role="menuitemradio" aria-checked="false" data-home-world="coast"><span>Coast</span><span class="world-opt-meta">konkan</span></button>
+          <button class="world-opt" type="button" role="menuitemradio" aria-checked="false" data-home-world="nyc"><span>NYC</span><span class="world-opt-meta">skyline</span></button>
+          <button class="world-opt" type="button" role="menuitemradio" aria-checked="false" data-home-world="moon"><span>Moon</span><span class="world-opt-meta">0.16g</span></button>
+          <button class="world-opt" type="button" role="menuitemradio" aria-checked="false" data-home-world="tokyo"><span>Tokyo</span><span class="world-opt-meta">rail</span></button>
+          <button class="world-opt" type="button" role="menuitemradio" aria-checked="false" data-home-world="thar"><span>Thar</span><span class="world-opt-meta">dunes</span></button>
+          <button class="world-opt" type="button" role="menuitemradio" aria-checked="false" data-home-world="mariana"><span>Mariana</span><span class="world-opt-meta">trench</span></button>
+          <a class="world-menu-playground" id="world-menu-playground" href="worlds.html"><span>Worlds playground</span><span aria-hidden="true">&rarr;</span></a>
+        </div>
+      </div>
+      <span class="pills-sep" aria-hidden="true">&middot;</span>
+      <button class="season-pill" id="season-pill" type="button" title="Cycle weather / atmosphere (S)">spring</button>
+    </div>
   </div>
 {svg_markup}
 </figure>
 
 <script>
 (function(){{
-  var PAPER_COLORS = {{
-    light: {{ spring: "#ffffff", summer: "#fdf6e7", monsoon: "#eef3f7", autumn: "#faf1eb" }},
-    dark: {{ spring: "#0d0d0c", summer: "#16110b", monsoon: "#0a1118", autumn: "#150e0c" }}
-  }};
-  var FAV_ACCENTS = {{
-    light: {{ spring: "#c84b31", summer: "#cf5628", monsoon: "#9f5244", autumn: "#b8442a" }},
-    dark: {{ spring: "#e06b50", summer: "#ea7846", monsoon: "#bf7363", autumn: "#d46246" }}
-  }};
-  var SEASONS = ["spring", "summer", "monsoon", "autumn"];
-  var seasonIdx = 0;
+  var WORLD_IDS = {world_ids_js};
+  var WORLD_WEATHERS = {world_weathers_js};
+  var WORLD_LABELS = {world_labels_js};
+  var PAPER_COLORS = {paper_colors_js};
+  var FAV_ACCENTS = {fav_accents_js};
+
+  var rootEl = document.documentElement;
+  var currentWorld = (rootEl.getAttribute("data-world") || "delhi").toLowerCase();
+  if(WORLD_IDS.indexOf(currentWorld) < 0) currentWorld = "delhi";
+  var initWeathers = WORLD_WEATHERS[currentWorld] || WORLD_WEATHERS.delhi;
+  var initWeatherAttr = (rootEl.getAttribute("data-season") || initWeathers[0]).toLowerCase();
+  var weatherIdx = Math.max(0, initWeathers.indexOf(initWeatherAttr));
 
   var btn = document.getElementById("theme-toggle");
   function effectiveTheme(){{
-    var attr = document.documentElement.getAttribute("data-theme");
+    var attr = rootEl.getAttribute("data-theme");
     if(attr === "light" || attr === "dark") return attr;
     return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }}
+  function activeWeatherName(){{
+    var list = WORLD_WEATHERS[currentWorld] || WORLD_WEATHERS.delhi;
+    return list[weatherIdx] || list[0];
   }}
   function syncFavicon(){{
     var el = document.getElementById("site-favicon");
     if(!el) return;
     var mode = effectiveTheme();
-    var season = SEASONS[seasonIdx] || "spring";
-    var hex = (FAV_ACCENTS[mode] && FAV_ACCENTS[mode][season]) || "#c84b31";
+    var wMap = FAV_ACCENTS[mode] && FAV_ACCENTS[mode][currentWorld] ? FAV_ACCENTS[mode][currentWorld] : FAV_ACCENTS[mode].delhi;
+    var weather = activeWeatherName();
+    var hex = (wMap && wMap[weather]) || "#c84b31";
     el.setAttribute("href", "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='10' fill='" + hex + "'/><text x='32' y='42' text-anchor='middle' font-family='Georgia,serif' font-size='26' fill='white'>A</text></svg>"));
   }}
   function syncThemeColor(){{
     var metas = document.querySelectorAll('meta[name="theme-color"]');
     if(!metas.length) return;
     var mode = effectiveTheme();
-    var season = SEASONS[seasonIdx] || "spring";
-    var color = (PAPER_COLORS[mode] && PAPER_COLORS[mode][season]) || PAPER_COLORS[mode].spring;
+    var wMap = PAPER_COLORS[mode] && PAPER_COLORS[mode][currentWorld] ? PAPER_COLORS[mode][currentWorld] : PAPER_COLORS[mode].delhi;
+    var weather = activeWeatherName();
+    var color = (wMap && wMap[weather]) || "#ffffff";
     metas[0].setAttribute("content", color);
     metas[0].removeAttribute("media");
     for(var i = 1; i < metas.length; i++) metas[i].parentNode.removeChild(metas[i]);
   }}
   function syncToggle(){{
+    if(!btn) return;
     var dark = effectiveTheme() === "dark";
     btn.setAttribute("aria-pressed", dark ? "true" : "false");
     btn.title = dark ? "Switch to light mode (D)" : "Switch to dark mode (D)";
   }}
   var themeFastTimer = null;
   function toggleTheme(){{
-    var root = document.documentElement;
-    root.classList.add("theme-fast");
+    rootEl.classList.add("theme-fast");
     clearTimeout(themeFastTimer);
-    themeFastTimer = setTimeout(function(){{ root.classList.remove("theme-fast"); }}, 240);
+    themeFastTimer = setTimeout(function(){{ rootEl.classList.remove("theme-fast"); }}, 240);
     var next = effectiveTheme() === "dark" ? "light" : "dark";
-    root.setAttribute("data-theme", next);
+    rootEl.setAttribute("data-theme", next);
     try{{ localStorage.setItem("theme", next); }}catch(e){{}}
     syncToggle();
     syncThemeColor();
@@ -2364,7 +2714,7 @@ html_doc = f'''<!DOCTYPE html>
   syncToggle();
   syncThemeColor();
   syncFavicon();
-  btn.addEventListener("click", toggleTheme);
+  if(btn) btn.addEventListener("click", toggleTheme);
   if(window.matchMedia){{
     var mq = window.matchMedia("(prefers-color-scheme: dark)");
     if(mq.addEventListener) mq.addEventListener("change", function(){{ syncToggle(); syncThemeColor(); syncFavicon(); }});
@@ -2414,7 +2764,7 @@ html_doc = f'''<!DOCTYPE html>
   var keysBtn = document.getElementById("keys-toggle");
   var keysWhisper = document.getElementById("keys-whisper");
   var keysOpen = false;
-  var KEYS_TEXT = "\u2190/\u2192 ride \u00b7 Shift sprint \u00b7 Space bell \u00b7 S season \u00b7 M sound \u00b7 D theme \u00b7 W worlds \u00b7 / jump \u00b7 g+h/w/n/k/t \u00b7 1\u20134";
+  var KEYS_TEXT = "\u2190/\u2192 ride \u00b7 Shift sprint \u00b7 Space hop \u00b7 [/] world \u00b7 S weather \u00b7 M sound \u00b7 D theme \u00b7 W playground \u00b7 / jump \u00b7 1\u20134";
   function setKeysOpen(on){{
     keysOpen = !!on;
     if(keysBtn){{
@@ -2438,11 +2788,61 @@ html_doc = f'''<!DOCTYPE html>
     }});
   }}
 
+  var worldPicker = document.getElementById("world-picker");
+  var worldPill = document.getElementById("world-pill");
+  var worldPillName = document.getElementById("world-pill-name");
+  var worldMenu = document.getElementById("world-menu");
+  var worldOpts = Array.prototype.slice.call(document.querySelectorAll("[data-home-world]"));
+  var worldsLinkTop = document.getElementById("worlds-link");
+  var worldsLinkElse = document.getElementById("elsewhere-worlds-link");
+  var worldsLinkMenu = document.getElementById("world-menu-playground");
   var seasonPill = document.getElementById("season-pill");
+  var worldMenuOpen = false;
   var pedalTickAccum = 0;
+
+  function setWorldMenuOpen(on){{
+    worldMenuOpen = !!on;
+    if(worldMenu) worldMenu.classList.toggle("is-open", worldMenuOpen);
+    if(worldPill) worldPill.setAttribute("aria-expanded", worldMenuOpen ? "true" : "false");
+  }}
+
+  if(worldPill){{
+    worldPill.addEventListener("click", function(e){{
+      e.stopPropagation();
+      setWorldMenuOpen(!worldMenuOpen);
+    }});
+  }}
+  document.addEventListener("click", function(e){{
+    if(worldMenuOpen && worldPicker && !worldPicker.contains(e.target)){{
+      setWorldMenuOpen(false);
+    }}
+  }});
+
+  function syncWorldUi(){{
+    if(worldPillName) worldPillName.textContent = currentWorld;
+    if(worldPill){{
+      var label = WORLD_LABELS[currentWorld] || currentWorld;
+      worldPill.setAttribute("aria-label", "Active horizon: " + label + ". Switch world");
+    }}
+    worldOpts.forEach(function(opt){{
+      var on = opt.getAttribute("data-home-world") === currentWorld;
+      opt.classList.toggle("is-active", on);
+      opt.setAttribute("aria-checked", on ? "true" : "false");
+    }});
+    var href = "worlds.html#" + currentWorld;
+    if(worldsLinkTop) worldsLinkTop.setAttribute("href", href);
+    if(worldsLinkElse) worldsLinkElse.setAttribute("href", href);
+    if(worldsLinkMenu) worldsLinkMenu.setAttribute("href", href);
+  }}
 
   function setSoundSpeed(n){{ if(window.SiteSound) window.SiteSound.setSpeed(n); }}
   function playBell(){{ if(window.SiteSound) window.SiteSound.playBell(); }}
+  function playHopSfx(){{
+    if(!window.SiteSound) return;
+    if(currentWorld === "delhi") window.SiteSound.playBell();
+    else if(window.SiteSound.playHop) window.SiteSound.playHop(currentWorld);
+    else window.SiteSound.playBell();
+  }}
   function playSpokeTick(){{ if(window.SiteSound) window.SiteSound.playSpokeTick(); }}
   function playRipple(){{ if(window.SiteSound) window.SiteSound.playRipple(); }}
   function playKiteFlutter(){{ if(window.SiteSound) window.SiteSound.playKiteFlutter(); }}
@@ -2450,15 +2850,23 @@ html_doc = f'''<!DOCTYPE html>
   var seasonPinned = false;
 
   function setSeason(idx, manual){{
-    seasonIdx = (idx + SEASONS.length) % SEASONS.length;
-    var name = SEASONS[seasonIdx];
-    document.documentElement.setAttribute("data-season", name);
-    if(seasonPill) seasonPill.textContent = name;
+    var list = WORLD_WEATHERS[currentWorld] || WORLD_WEATHERS.delhi;
+    weatherIdx = ((idx % list.length) + list.length) % list.length;
+    var name = list[weatherIdx];
+    rootEl.setAttribute("data-season", name);
+    if(seasonPill){{
+      seasonPill.textContent = name;
+      seasonPill.setAttribute("aria-label", "Weather or atmosphere: " + name + ". Click to cycle");
+    }}
     if(manual){{
       seasonPinned = true;
       try{{
-        localStorage.setItem("season", name);
-        localStorage.setItem("season_pinned", "1");
+        localStorage.setItem("season_" + currentWorld, name);
+        localStorage.setItem("season_pinned_" + currentWorld, "1");
+        if(currentWorld === "delhi"){{
+          localStorage.setItem("season", name);
+          localStorage.setItem("season_pinned", "1");
+        }}
       }}catch(e){{}}
     }}
     syncThemeColor();
@@ -2467,7 +2875,7 @@ html_doc = f'''<!DOCTYPE html>
   }}
 
   function nextSeason(){{
-    setSeason(seasonIdx + 1, true);
+    setSeason(weatherIdx + 1, true);
   }}
 
   var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2538,6 +2946,12 @@ html_doc = f'''<!DOCTYPE html>
   var rideHint = document.getElementById("ride-hint");
   var landmarkCue = document.getElementById("landmark-cue");
   var svg = document.getElementById("horizon-svg");
+  var biomeDefs = document.getElementById("biome-defs");
+  var biomeSky = document.getElementById("biome-sky");
+  var bgParallax = document.getElementById("bg-parallax");
+  var terrainFill = document.getElementById("terrain-fill");
+  var terrainLine = document.getElementById("terrain-line");
+  var fxLayer = document.getElementById("fx-layer");
   var skyTrack = document.getElementById("sky-track");
   var worldTrack = document.getElementById("world-track");
   var waterTrack = document.getElementById("water-track");
@@ -2545,12 +2959,16 @@ html_doc = f'''<!DOCTYPE html>
   var ripples = document.getElementById("ripples");
   var runner = document.getElementById("runner");
   var runnerTilt = document.getElementById("runner-tilt");
+  var vehicleBody = document.getElementById("vehicle-body");
+  var DELHI_VEHICLE_HTML = vehicleBody ? vehicleBody.innerHTML : "";
   var wheelBack = document.getElementById("wheel-back");
   var wheelFront = document.getElementById("wheel-front");
   var legBack = document.getElementById("leg-back");
   var legFront = document.getElementById("leg-front");
+  var propEl = null;
   var kiteTimer = null;
 
+  var SVG_NS = "http://www.w3.org/2000/svg";
   var SEGMENTS = {segments_js};
   var INITIAL_SEQ = ["g0", "qutub", "g1", "india_gate", "g2", "safdarjung", "g3"];
   var GROVE_IDS = ["g0", "g1", "g2", "g3"];
@@ -2602,7 +3020,7 @@ html_doc = f'''<!DOCTYPE html>
     return deck;
   }}
 
-  function pickSegId(idx){{
+  function pickDelhiSegId(idx){{
     if(idx >= 0 && idx < INITIAL_SEQ.length) return INITIAL_SEQ[idx];
     if((idx & 1) === 0){{
       var gr = mulberry32(0x4A3C2B1D ^ Math.imul(idx, 0x9E3779B1))();
@@ -2619,35 +3037,60 @@ html_doc = f'''<!DOCTYPE html>
     }}
   }}
 
+  var packCache = new Map();
+  var activePack = null;
+  var biomeBoatXs = [];
+  var particles = [];
+  var worldLoadSeq = 0;
+
   var posChunks = [];
   var negChunks = [];
   var posFrontier = 0;
   var negFrontier = 0;
-  var SVG_NS = "http://www.w3.org/2000/svg";
+  var posStepCount = 0;
+  var negStepCount = 0;
   var activeChunkEls = new Map();
+
+  function activeSegMeta(id){{
+    if(activePack && activePack.segments && activePack.segments[id]) return activePack.segments[id];
+    return SEGMENTS[id];
+  }}
+
+  function pickSegId(idx){{
+    if(activePack && activePack.cycle && activePack.cycle.length){{
+      var cyc = activePack.cycle, n = cyc.length;
+      return cyc[((idx % n) + n) % n];
+    }}
+    return pickDelhiSegId(idx);
+  }}
 
   function ensureRightTo(maxX){{
     while(posFrontier < maxX){{
-      var idx = posChunks.length;
-      var id = pickSegId(idx);
-      var w = SEGMENTS[id].w;
-      posChunks.push({{ idx: idx, id: id, x0: posFrontier, x1: posFrontier + w }});
+      var step = posStepCount++;
+      var id = pickSegId(step);
+      var meta = activeSegMeta(id);
+      if(!meta) break;
+      var w = meta.w;
+      posChunks.push({{ idx: step, id: id, x0: posFrontier, x1: posFrontier + w }});
       posFrontier += w;
     }}
   }}
 
   function ensureLeftTo(minX){{
     while(negFrontier > minX){{
-      var idx = -(negChunks.length + 1);
-      var id = pickSegId(idx);
-      var w = SEGMENTS[id].w;
-      negChunks.push({{ idx: idx, id: id, x0: negFrontier - w, x1: negFrontier }});
+      var step = -(++negStepCount);
+      var id = pickSegId(step);
+      var meta = activeSegMeta(id);
+      if(!meta) break;
+      var w = meta.w;
+      negChunks.push({{ idx: step, id: id, x0: negFrontier - w, x1: negFrontier }});
       negFrontier -= w;
     }}
   }}
 
   function renderWorldChunks(){{
     if(!worldTrack) return;
+    if(currentWorld !== "delhi" && !activePack) return;
     var minV = worldX - 540;
     var maxV = worldX + 1980;
     ensureLeftTo(minV);
@@ -2678,10 +3121,11 @@ html_doc = f'''<!DOCTYPE html>
       }}
     }});
 
+    var prefix = activePack ? "#wseg-" : "#seg-";
     for(var k = 0; k < toAdd.length; k++){{
       var ch = toAdd[k];
       var u = document.createElementNS(SVG_NS, "use");
-      u.setAttribute("href", "#seg-" + ch.id);
+      u.setAttribute("href", prefix + ch.id);
       u.setAttribute("x", String(ch.x0));
       worldTrack.appendChild(u);
       activeChunkEls.set(ch.idx, u);
@@ -2689,6 +3133,7 @@ html_doc = f'''<!DOCTYPE html>
   }}
 
   function chunkAtWorldX(wx){{
+    if(currentWorld !== "delhi" && !activePack) return null;
     if(wx >= 0){{
       ensureRightTo(wx + 1);
       var lo = 0, hi = posChunks.length - 1;
@@ -2729,7 +3174,7 @@ html_doc = f'''<!DOCTYPE html>
     hauz_khas: {{ tag: "hauz khas \u00b7 1354", note: "Hauz Khas (1354) \u2014 riverside madrasa arches & Firoz Shah's dome." }},
     connaught: {{ tag: "connaught pl. \u00b7 1933", note: "Connaught Place (1933) \u2014 concentric Georgian colonnade around Central Park." }}
   }};
-  var BOAT_XS = [165, 508, 972, 1580, 2010, 2490];
+  var DELHI_BOAT_XS = [165, 508, 972, 1580, 2010, 2490];
   var hoverCue = "";
   var rideCue = "";
   var clickCue = "";
@@ -2769,7 +3214,7 @@ html_doc = f'''<!DOCTYPE html>
   function monumentAtWorldX(wx){{
     var ch = chunkAtWorldX(wx);
     if(!ch) return null;
-    var meta = SEGMENTS[ch.id];
+    var meta = activeSegMeta(ch.id);
     if(!meta || !meta.name) return null;
     var lx = wx - ch.x0;
     return (lx >= meta.a && lx <= meta.b) ? {{ id: ch.id, meta: meta }} : null;
@@ -2781,20 +3226,24 @@ html_doc = f'''<!DOCTYPE html>
   }}
 
   function boatNearScreenX(sx){{
-    var wx = wrapMod(sx + waterX, TILE_W);
-    for(var i = 0; i < BOAT_XS.length; i++){{
-      if(Math.abs(wx - BOAT_XS[i]) <= 22) return BOAT_XS[i];
+    var tw = currentWorld === "delhi" ? 2880 : 1440;
+    var list = currentWorld === "delhi" ? DELHI_BOAT_XS : biomeBoatXs;
+    if(!list.length) return null;
+    var wx = wrapMod(sx + waterX, tw);
+    for(var i = 0; i < list.length; i++){{
+      if(Math.abs(wx - list[i]) <= 22) return list[i];
     }}
     return null;
   }}
 
   var TILE_W = 2880;
+  var BG_TILE_W = 1440;
   var STOP_CYCLE = STOP_STEP * sections.length;
   var BASE_X = 556;
-  var BASE_Y = 220;
   var worldX = 0;
   var waterX = 0;
   var skyX = 0;
+  var bgX = 0;
   var wheelAngle = 0;
   var crankAngle = 0.7;
   var totalDist = 0;
@@ -2805,8 +3254,6 @@ html_doc = f'''<!DOCTYPE html>
   var leanPending = false;
   var lastTime = null;
   var vel = 0;
-  var CRUISE_SPEED = 325;
-  var SPRINT_SPEED = 480;
   var leftDown = false;
   var rightDown = false;
   var shiftDown = false;
@@ -2823,6 +3270,197 @@ html_doc = f'''<!DOCTYPE html>
   var autoTargetX = 0;
   var rainRippleCooldown = 0;
   var rafId = null;
+
+  function activeBaseY(){{
+    return currentWorld === "delhi" ? 220 : 222;
+  }}
+  function activeCruise(){{
+    return activePack && activePack.cruise ? activePack.cruise : 325;
+  }}
+  function activeSprint(){{
+    return currentWorld === "delhi" ? 480 : Math.round(activeCruise() * 1.48);
+  }}
+  function activeGravity(){{
+    return activePack && activePack.gravity ? activePack.gravity : 760;
+  }}
+  function activeJumpVel(){{
+    return activePack && activePack.jumpVel ? activePack.jumpVel : -185;
+  }}
+  function activeDrag(){{
+    return activePack && activePack.drag ? activePack.drag : 4.2;
+  }}
+
+  function terrainY(wx){{
+    if(!activePack || !activePack.terrain || !activePack.terrain.amp) return activeBaseY();
+    var t = activePack.terrain;
+    return activeBaseY() + t.amp * Math.sin(wx * t.freq) + (t.amp2 || 0) * Math.cos(wx * (t.freq2 || t.freq * 2.1));
+  }}
+
+  function terrainSlopeDeg(wx){{
+    if(!activePack || !activePack.terrain || !activePack.terrain.amp) return 0;
+    var dy = terrainY(wx + 8) - terrainY(wx - 8);
+    return Math.atan2(dy, 16) * 180 / Math.PI;
+  }}
+
+  function updateTerrainPath(){{
+    if(!terrainLine || !terrainFill) return;
+    if(currentWorld === "delhi" || !activePack){{
+      terrainLine.setAttribute("d", "");
+      terrainFill.setAttribute("d", "");
+      return;
+    }}
+    var dLine = "", dFill = "";
+    var sloped = !!(activePack.terrain && activePack.terrain.amp);
+    for(var sx = -96; sx <= 1536; sx += 24){{
+      var y = terrainY(sx + worldX).toFixed(1);
+      dLine += (sx === -96 ? "M" : "L") + sx + " " + y;
+      if(sloped) dFill += (sx === -96 ? "M" : "L") + sx + " " + y;
+    }}
+    if(sloped) dFill += "L1536 241L-96 241Z";
+    terrainLine.setAttribute("d", dLine);
+    terrainFill.setAttribute("d", dFill);
+  }}
+
+  function renderBiomeSky(mode){{
+    if(!biomeSky) return;
+    var stars = '<g class="sky-stars" stroke="none">';
+    for(var i = 0; i < 30; i++){{
+      var sx = 42 + (i * 49) % 1365;
+      var sy = 69 + (i * 29) % 82;
+      stars += '<circle fill="var(--illus-ink)" opacity="' + (0.35 + (i % 4) * 0.16).toFixed(2) + '" cx="' + sx + '" cy="' + sy + '" r="' + (i % 3 === 0 ? "1.15" : "0.7") + '"/>';
+    }}
+    stars += '</g>';
+
+    if(mode === "lunar"){{
+      biomeSky.innerHTML = stars +
+        '<g class="sky-orb" style="cursor:pointer"><circle class="illus-water" cx="235" cy="104" r="16.5" stroke-width="1.35"/><path class="illus-sage" stroke-width="1.15" d="M225 99q5-6 11-2t4 8q-4 5-10 2t-5-8Z"/><path class="illus-sage" stroke-width="1.05" d="M240 107q4-1 5 4t-5 4"/><path class="illus-ink" opacity="0.45" stroke-width="0.9" d="M224 92a17 17 0 0 1 22 22"/></g>' +
+        '<path id="meteor-hit" class="lunar-meteor illus-gold" stroke-width="1.2" d="M840 78l34 14"/>';
+    }}else if(mode === "abyss"){{
+      biomeSky.innerHTML = stars +
+        '<g class="sky-orb" style="cursor:pointer"><path class="illus-water" stroke-width="1.2" d="M222 104q13-14 26 0z"/><path class="illus-gold" stroke-width="0.95" opacity="0.7" d="M228 105q-2 10 1 16M235 105v18M242 105q2 10-1 16"/></g>' +
+        '<circle class="abyss-bubble illus-water" cx="480" cy="180" r="2.2" stroke-width="1"/>' +
+        '<circle class="abyss-bubble illus-gold" style="animation-delay:-2.1s" cx="920" cy="190" r="1.8" stroke-width="1"/>' +
+        '<circle class="abyss-bubble illus-water" style="animation-delay:-3.7s" cx="1180" cy="176" r="2.6" stroke-width="1"/>';
+    }}else{{
+      var birds = mode === "coast"
+        ? '<path class="illus-ink" opacity="0.65" stroke-width="1.15" d="M880 96q4-4 8 0 4-4 8 0M940 110q3-3 6 0 3-3 6 0M1080 90q4-4 8 0 4-4 8 0"/>'
+        : '<path class="illus-ink" opacity="0.52" stroke-width="1.15" d="M980 96q3-3 6 0 3-3 6 0M1050 112q2.5-2.5 5 0 2.5-2.5 5 0"/>';
+      biomeSky.innerHTML = stars +
+        '<g class="sky-orb" style="cursor:pointer"><circle class="illus-gold" cx="235" cy="104" r="13.5" stroke-width="1.4"/><circle class="illus-gold" cx="235" cy="104" r="24" stroke-width="0.85" stroke-dasharray="3 7" opacity="0.45"/></g>' +
+        birds;
+    }}
+  }}
+
+  function renderVehicle(type){{
+    if(!vehicleBody) return;
+    propEl = null; legFront = null; legBack = null; wheelBack = null; wheelFront = null;
+    if(currentWorld === "delhi"){{
+      vehicleBody.innerHTML = DELHI_VEHICLE_HTML;
+      wheelBack = document.getElementById("wheel-back");
+      wheelFront = document.getElementById("wheel-front");
+      legFront = document.getElementById("leg-front");
+      legBack = document.getElementById("leg-back");
+      return;
+    }}
+    if(type === "rover"){{
+      vehicleBody.innerHTML =
+        '<g id="wheel-back" transform="translate(-10 -5)"><circle class="illus-gold" cx="0" cy="0" r="5" stroke-width="1.35"/><path class="illus-amber" stroke-width="1" d="M-4 0h8M0-4v8"/></g>' +
+        '<g id="wheel-front" transform="translate(10 -5)"><circle class="illus-gold" cx="0" cy="0" r="5" stroke-width="1.35"/><path class="illus-amber" stroke-width="1" d="M-4 0h8M0-4v8"/></g>' +
+        '<path class="illus-ink" stroke-width="1.3" d="M-10-5l4-5h12l4 5"/>' +
+        '<path class="illus-red" fill="var(--paper)" stroke-width="1.4" d="M-11-10h22v-6h-22Z"/>' +
+        '<path class="illus-water" stroke-width="1.2" d="M4-16v-8l5-4"/>';
+      wheelBack = document.getElementById("wheel-back");
+      wheelFront = document.getElementById("wheel-front");
+    }}else if(type === "shinkansen"){{
+      vehicleBody.innerHTML =
+        '<g id="wheel-back" transform="translate(-11 -4)"><circle class="illus-gold" cx="0" cy="0" r="4" stroke-width="1.2"/><path class="illus-ink" stroke-width="0.7" d="M-3 0h6"/></g>' +
+        '<g id="wheel-front" transform="translate(10 -4)"><circle class="illus-gold" cx="0" cy="0" r="4" stroke-width="1.2"/><path class="illus-ink" stroke-width="0.7" d="M-3 0h6"/></g>' +
+        '<path class="illus-ink" fill="var(--paper)" stroke-width="1.4" d="M-16-6h26q9 0 11-5-4-4-11-4h-26z"/>' +
+        '<path class="illus-red" stroke-width="1.3" d="M-15-9h27"/>' +
+        '<path class="illus-water" stroke-width="1.15" d="M4-13h8l3 2"/>';
+      wheelBack = document.getElementById("wheel-back");
+      wheelFront = document.getElementById("wheel-front");
+    }}else if(type === "buggy"){{
+      vehicleBody.innerHTML =
+        '<g id="wheel-back" transform="translate(-10 -6.5)"><circle class="illus-ink" cx="0" cy="0" r="6.5" stroke-width="1.4"/><path class="illus-amber" stroke-width="0.9" d="M-5 0h10M0-5v10"/></g>' +
+        '<g id="wheel-front" transform="translate(11 -5.5)"><circle class="illus-ink" cx="0" cy="0" r="5.5" stroke-width="1.35"/><path class="illus-amber" stroke-width="0.9" d="M-4 0h8M0-4v8"/></g>' +
+        '<path class="illus-red" stroke-width="1.4" d="M-10-6.5l5-5h11l5 6"/>' +
+        '<path class="illus-gold" stroke-width="1.3" d="M-6-11.5l4-7h9l3 7"/>';
+      wheelBack = document.getElementById("wheel-back");
+      wheelFront = document.getElementById("wheel-front");
+    }}else if(type === "sub"){{
+      vehicleBody.innerHTML =
+        '<path class="illus-water" fill="var(--paper)" stroke-width="1.45" d="M-14-12q0-6 14-6t15 6q0 6-15 6t-14-6z"/>' +
+        '<path class="illus-gold" stroke-width="1.3" d="M-4-18v-5h8v5"/>' +
+        '<circle class="illus-gold" cx="6" cy="-12" r="2.6" stroke-width="1.15"/>' +
+        '<path id="sub-prop" class="illus-red" stroke-width="1.3" d="M-17-16v8M-15-12h-4"/>';
+      propEl = document.getElementById("sub-prop");
+    }}else{{
+      vehicleBody.innerHTML =
+        '<g id="wheel-back" transform="translate(-7 -6)"><circle class="illus-ink" cx="0" cy="0" r="6" stroke-width="1.3"/><path class="illus-ink" stroke-width="0.7" opacity="0.55" d="M-5.4 0h10.8M0-5.4v10.8"/></g>' +
+        '<g id="wheel-front" transform="translate(9 -6)"><circle class="illus-ink" cx="0" cy="0" r="6" stroke-width="1.3"/><path class="illus-ink" stroke-width="0.7" opacity="0.55" d="M-5.4 0h10.8M0-5.4v10.8"/></g>' +
+        '<path class="illus-red" stroke-width="1.4" d="M-7-6 0-6 5-15-4-15ZM-7-6-4-15M5-15 9-6M5-15 6-19 9-19"/>' +
+        '<path id="leg-back" class="illus-ink" stroke-width="1.2" opacity="0.65" d="M0-14 3-11 2-6"/>' +
+        '<path class="illus-ink" stroke-width="1.4" d="M-3-16 0-14 2-20 8-19"/><circle class="runner-head illus-ink" cx="2" cy="-24" r="3" stroke-width="1.3"/>' +
+        '<path class="illus-red" stroke-width="1.3" d="M2-23q-4-3-7-2"/>' +
+        '<path id="leg-front" class="illus-ink" stroke-width="1.35" d="M0-14-1-10 1-6"/>';
+      wheelBack = document.getElementById("wheel-back");
+      wheelFront = document.getElementById("wheel-front");
+      legFront = document.getElementById("leg-front");
+      legBack = document.getElementById("leg-back");
+    }}
+  }}
+
+  function initParticles(worldId){{
+    if(!fxLayer) return;
+    fxLayer.innerHTML = "";
+    particles = [];
+    if(worldId === "delhi") return;
+    for(var i = 0; i < 14; i++){{
+      var el = document.createElementNS(SVG_NS, "line");
+      var x = (i * 109 + 37) % 1440;
+      var y = 84 + (i * 43) % 126;
+      var len = worldId === "tokyo" ? 11 : (worldId === "mariana" || worldId === "moon") ? 1.6 : 6;
+      el.setAttribute("class", "fx-mote");
+      el.setAttribute("stroke-width", (worldId === "mariana" || worldId === "moon") ? "1.3" : "0.95");
+      fxLayer.appendChild(el);
+      particles.push({{ el: el, x: x, y: y, len: len, spd: 18 + (i % 5) * 9 }});
+    }}
+    updateParticles(0);
+  }}
+
+  function updateParticles(dt){{
+    if(!particles.length || !activePack) return;
+    var isMariana = activePack.id === "mariana";
+    var isMoon = activePack.id === "moon";
+    var wind = isMoon ? (-vel * 0.28) : ((isMariana ? -8 : -22) - vel * 0.48);
+    for(var i = 0; i < particles.length; i++){{
+      var p = particles[i];
+      if(dt > 0){{
+        p.x = wrapMod(p.x + (wind - ((isMariana || isMoon) ? 0 : p.spd)) * dt, 1460);
+        if(isMariana) p.y = 84 + wrapMod(p.y - 84 - p.spd * 0.55 * dt, 132);
+      }}
+      var len = isMoon ? (1.4 + Math.min(6, Math.abs(vel) * 0.015)) : (p.len + Math.min(18, Math.abs(vel) * 0.032));
+      p.el.setAttribute("x1", p.x.toFixed(1));
+      p.el.setAttribute("y1", p.y.toFixed(1));
+      p.el.setAttribute("x2", (isMariana ? p.x : p.x + len).toFixed(1));
+      p.el.setAttribute("y2", (isMariana ? p.y - 4.5 : p.y).toFixed(1));
+    }}
+  }}
+
+  function spawnLandPuff(sx, sy){{
+    if(!fxLayer || reducedMotion) return;
+    for(var i = -1; i <= 1; i += 2){{
+      var c = document.createElementNS(SVG_NS, "circle");
+      c.setAttribute("class", "dust-puff");
+      c.setAttribute("cx", (sx + i * 7).toFixed(1));
+      c.setAttribute("cy", (sy - 1.5).toFixed(1));
+      c.setAttribute("r", "1.4");
+      c.setAttribute("stroke-width", "1.05");
+      fxLayer.appendChild(c);
+      (function(node){{ setTimeout(function(){{ if(node.parentNode) node.parentNode.removeChild(node); }}, 460); }})(c);
+    }}
+  }}
 
   var ossPulse = document.getElementById("oss-pulse");
   if(ossPulse && window.fetch){{
@@ -2861,10 +3499,10 @@ html_doc = f'''<!DOCTYPE html>
   }}
 
   function setCycling(active){{
-    document.documentElement.classList.toggle("is-cycling", !!(active && !reducedMotion));
+    rootEl.classList.toggle("is-cycling", !!(active && !reducedMotion));
   }}
 
-  function legPath(angle){{
+  function legPathDelhi(angle){{
     var fx = -0.5 + 2.4 * Math.cos(angle);
     var fy = -7 + 2.4 * Math.sin(angle);
     var dx = fx;
@@ -2879,28 +3517,70 @@ html_doc = f'''<!DOCTYPE html>
     return "M0-14L" + kx.toFixed(1) + " " + ky.toFixed(1) + "L" + fx.toFixed(1) + " " + fy.toFixed(1);
   }}
 
+  function syncRunnerPose(moving){{
+    var bobScale = (!reducedMotion && jumpOffset === 0 && moving) ? Math.min(1, Math.abs(vel) / 80) : 0;
+    var bob = bobScale * Math.sin(crankAngle * 2) * 0.45;
+    var gy = terrainY(BASE_X + worldX);
+    if(runner){{
+      runner.setAttribute("transform", "translate(" + BASE_X + " " + (gy + jumpOffset + bob).toFixed(2) + ")");
+    }}
+    var slope = terrainSlopeDeg(BASE_X + worldX);
+    var targetLean = jumpOffset < 0
+      ? Math.max(-7, Math.min(6, jumpVel * 0.028))
+      : Math.max(-14, Math.min(14, slope + vel * (currentWorld === "delhi" ? 0.014 : 0.010)));
+    if(runnerTilt){{
+      runnerTilt.setAttribute("transform", Math.abs(runnerLean) > 0.15 ? "rotate(" + runnerLean.toFixed(1) + " 0 -6)" : "");
+    }}
+    return targetLean;
+  }}
+
   function advanceWorld(dx){{
     if(!dx) return;
     worldX += dx;
-    waterX = wrapMod(waterX + dx * 0.55, TILE_W);
+    var waterWrap = currentWorld === "delhi" ? TILE_W : BG_TILE_W;
+    waterX = wrapMod(waterX + dx * (currentWorld === "delhi" ? 0.55 : 0.34), waterWrap);
     skyX = wrapMod(skyX + dx * 0.18, TILE_W);
-    wheelAngle = wrapMod(wheelAngle + (dx / 9) * (180 / Math.PI), 360);
+    bgX = wrapMod(bgX + dx * 0.25, BG_TILE_W);
+    wheelAngle = wrapMod(wheelAngle + (dx / (currentWorld === "delhi" ? 9 : 6)) * (180 / Math.PI), 360);
     crankAngle = wrapMod(crankAngle + dx * 0.14, Math.PI * 2);
 
     renderWorldChunks();
+    if(activePack) updateTerrainPath();
     if(worldTrack) worldTrack.setAttribute("transform", "translate(" + (-worldX).toFixed(2) + " 0)");
     if(waterTrack) waterTrack.setAttribute("transform", "translate(" + (-waterX).toFixed(2) + " 0)");
-    if(skyTrack) skyTrack.setAttribute("transform", "translate(" + (-skyX).toFixed(2) + " 0)");
-    if(wheelBack) wheelBack.setAttribute("transform", "translate(-7 -6) rotate(" + wheelAngle.toFixed(1) + ")");
-    if(wheelFront) wheelFront.setAttribute("transform", "translate(9 -6) rotate(" + wheelAngle.toFixed(1) + ")");
-    if(legFront) legFront.setAttribute("d", legPath(crankAngle));
-    if(legBack) legBack.setAttribute("d", legPath(crankAngle + Math.PI));
+    if(skyTrack && currentWorld === "delhi") skyTrack.setAttribute("transform", "translate(" + (-skyX).toFixed(2) + " 0)");
+    if(bgParallax && activePack) bgParallax.setAttribute("transform", "translate(" + (-bgX).toFixed(2) + " 0)");
+
+    var vType = activePack ? activePack.vehicle : "delhi";
+    var wBackPos = vType === "rover" ? "translate(-10 -5)" : vType === "shinkansen" ? "translate(-11 -4)" : vType === "buggy" ? "translate(-10 -6.5)" : "translate(-7 -6)";
+    var wFrontPos = vType === "rover" ? "translate(10 -5)" : vType === "shinkansen" ? "translate(10 -4)" : vType === "buggy" ? "translate(11 -5.5)" : "translate(9 -6)";
+    if(wheelBack) wheelBack.setAttribute("transform", wBackPos + " rotate(" + wheelAngle.toFixed(1) + ")");
+    if(wheelFront) wheelFront.setAttribute("transform", wFrontPos + " rotate(" + wheelAngle.toFixed(1) + ")");
+    if(propEl){{
+      var py = Math.sin(crankAngle * 1.4) * 2.5;
+      propEl.setAttribute("d", "M-17 " + (-16 + py).toFixed(1) + "v8M-15-12h-4");
+    }}
+    if(legFront && legBack){{
+      if(currentWorld === "delhi"){{
+        legFront.setAttribute("d", legPathDelhi(crankAngle));
+        legBack.setAttribute("d", legPathDelhi(crankAngle + Math.PI));
+      }}else{{
+        var fkx = 1.5 + Math.cos(crankAngle) * 2.8, fky = -9.5 + Math.sin(crankAngle) * 2.2;
+        var ffx = Math.cos(crankAngle) * 3.4, ffy = -6 + Math.sin(crankAngle) * 2.0;
+        legFront.setAttribute("d", "M0-14 " + fkx.toFixed(1) + " " + fky.toFixed(1) + " " + ffx.toFixed(1) + " " + ffy.toFixed(1));
+        var bkx = 1.5 + Math.cos(crankAngle + Math.PI) * 2.8, bky = -9.5 + Math.sin(crankAngle + Math.PI) * 2.2;
+        var bfx = Math.cos(crankAngle + Math.PI) * 3.4, bfy = -6 + Math.sin(crankAngle + Math.PI) * 2.0;
+        legBack.setAttribute("d", "M0-14 " + bkx.toFixed(1) + " " + bky.toFixed(1) + " " + bfx.toFixed(1) + " " + bfy.toFixed(1));
+      }}
+    }}
 
     totalDist += Math.abs(dx);
-    pedalTickAccum += Math.abs(dx);
-    if(pedalTickAccum >= 46){{
-      pedalTickAccum %= 46;
-      playSpokeTick();
+    if(vType !== "sub"){{
+      pedalTickAccum += Math.abs(dx);
+      if(pedalTickAccum >= 46){{
+        pedalTickAccum %= 46;
+        playSpokeTick();
+      }}
     }}
     if(totalDist > 75 && rideHint && !rideHint.classList.contains("faded")){{
       rideHint.classList.add("faded");
@@ -2920,32 +3600,230 @@ html_doc = f'''<!DOCTYPE html>
     }}
   }}
 
-  renderWorldChunks();
+  function clearWorldLayers(){{
+    if(biomeDefs) biomeDefs.innerHTML = "";
+    if(worldTrack) worldTrack.innerHTML = "";
+    if(bgParallax) bgParallax.innerHTML = "";
+    if(biomeSky) biomeSky.innerHTML = "";
+    if(fxLayer) fxLayer.innerHTML = "";
+    if(ripples) ripples.innerHTML = "";
+    activeChunkEls.clear();
+    posChunks = [];
+    negChunks = [];
+    posFrontier = 0;
+    negFrontier = 0;
+    posStepCount = 0;
+    negStepCount = 0;
+    biomeBoatXs = [];
+    particles = [];
+  }}
 
+  function applyBiomePack(data){{
+    if(!data) return;
+    activePack = data;
+    clearWorldLayers();
+
+    if(data.bgParallax && biomeDefs && bgParallax){{
+      var bgG = document.createElementNS(SVG_NS, "g");
+      bgG.setAttribute("id", "bg-tile");
+      bgG.innerHTML = data.bgParallax;
+      biomeDefs.appendChild(bgG);
+      bgParallax.innerHTML = '<use href="#bg-tile"/><use href="#bg-tile" x="1440"/>';
+      bgParallax.setAttribute("transform", "translate(0 0)");
+    }}
+
+    if(data.segments && biomeDefs){{
+      Object.keys(data.segments).forEach(function(id){{
+        var g = document.createElementNS(SVG_NS, "g");
+        g.setAttribute("id", "wseg-" + id);
+        g.innerHTML = data.segments[id].svg;
+        biomeDefs.appendChild(g);
+      }});
+    }}
+
+    if(data.boats && biomeDefs && waterTrack){{
+      var wG = document.createElementNS(SVG_NS, "g");
+      wG.setAttribute("id", "biome-water-tile");
+      wG.innerHTML = data.boats;
+      biomeDefs.appendChild(wG);
+      waterTrack.innerHTML = '<use href="#biome-water-tile"/><use href="#biome-water-tile" x="1440"/>';
+      var m, re = /translate\\((\\d+(?:\\.\\d+)?)/g;
+      while((m = re.exec(data.boats)) !== null){{
+        biomeBoatXs.push(parseFloat(m[1]));
+      }}
+    }}else if(waterTrack){{
+      waterTrack.innerHTML = "";
+    }}
+
+    renderBiomeSky(data.skyMode);
+    renderVehicle(data.vehicle);
+    initParticles(data.id);
+    renderWorldChunks();
+    updateTerrainPath();
+    if(worldTrack) worldTrack.setAttribute("transform", "translate(" + (-worldX).toFixed(2) + " 0)");
+    if(waterTrack) waterTrack.setAttribute("transform", "translate(0 0)");
+    runnerLean = terrainSlopeDeg(BASE_X + worldX);
+    syncRunnerPose(false);
+    var cueName = landmarkAtWorldX(BASE_X + worldX);
+    if(cueName !== rideCue){{ rideCue = cueName; syncLandmarkCue(); }}
+  }}
+
+  function setWorld(id, manual){{
+    var nextId = (id || "").toLowerCase();
+    if(WORLD_IDS.indexOf(nextId) < 0) return;
+    currentWorld = nextId;
+    rootEl.setAttribute("data-world", nextId);
+    if(manual){{
+      try{{ localStorage.setItem("world", nextId); }}catch(e){{}}
+    }}
+
+    var ws = WORLD_WEATHERS[nextId] || WORLD_WEATHERS.delhi;
+    var savedW = null;
+    var savedPin = false;
+    try{{
+      savedW = localStorage.getItem("season_" + nextId) || (nextId === "delhi" ? localStorage.getItem("season") : null);
+      savedPin = (localStorage.getItem("season_pinned_" + nextId) || (nextId === "delhi" ? localStorage.getItem("season_pinned") : "")) === "1";
+    }}catch(e){{}}
+    var sIdx = savedW ? ws.indexOf(savedW) : -1;
+    seasonPinned = (sIdx >= 0 && savedPin);
+    setSeason(sIdx >= 0 ? sIdx : (activeSecIdx % ws.length), false);
+    syncWorldUi();
+    if(window.SiteSound){{
+      window.SiteSound.setBiome(nextId);
+      window.SiteSound.setSeason(activeWeatherName());
+    }}
+
+    vel = 0;
+    autoActive = false;
+    jumpOffset = 0;
+    jumpVel = 0;
+    jumpBuffer = 0;
+    runnerLean = 0;
+    waterX = 0;
+    skyX = 0;
+    bgX = 0;
+    if(skyTrack) skyTrack.setAttribute("transform", "translate(0 0)");
+    worldX = activeSecIdx * STOP_STEP;
+    hoverCue = "";
+    rideCue = "";
+    clickCue = "";
+    syncLandmarkCue();
+
+    var seq = ++worldLoadSeq;
+    if(nextId === "delhi"){{
+      activePack = null;
+      clearWorldLayers();
+      if(waterTrack){{
+        waterTrack.innerHTML = '<use href="#water-tile"/><use href="#water-tile" x="2880"/>';
+        waterTrack.setAttribute("transform", "translate(0 0)");
+      }}
+      updateTerrainPath();
+      renderVehicle("delhi");
+      renderWorldChunks();
+      if(worldTrack) worldTrack.setAttribute("transform", "translate(" + (-worldX).toFixed(2) + " 0)");
+      syncRunnerPose(false);
+      var dCue = landmarkAtWorldX(BASE_X + worldX);
+      if(dCue){{ rideCue = dCue; syncLandmarkCue(); }}
+      if(manual) flashLandmarkClick(WORLD_LABELS[nextId] || nextId, "");
+      return;
+    }}
+
+    if(manual) flashLandmarkClick(WORLD_LABELS[nextId] || nextId, "");
+    if(packCache.has(nextId)){{
+      applyBiomePack(packCache.get(nextId));
+      return;
+    }}
+    var p = (window.__initWorldId === nextId && window.__initWorldPromise)
+      ? window.__initWorldPromise
+      : (window.fetch ? fetch("worlds/" + nextId + ".json").then(function(r){{ return r.ok ? r.json() : null; }}).catch(function(){{ return null; }}) : Promise.resolve(null));
+    p.then(function(data){{
+      if(data) packCache.set(nextId, data);
+      if(seq !== worldLoadSeq || currentWorld !== nextId) return;
+      if(data) applyBiomePack(data);
+    }});
+  }}
+
+  function nextWorld(){{
+    var idx = (WORLD_IDS.indexOf(currentWorld) + 1) % WORLD_IDS.length;
+    setWorld(WORLD_IDS[idx], true);
+  }}
+  function prevWorld(){{
+    var idx = (WORLD_IDS.indexOf(currentWorld) - 1 + WORLD_IDS.length) % WORLD_IDS.length;
+    setWorld(WORLD_IDS[idx], true);
+  }}
+
+  worldOpts.forEach(function(opt){{
+    opt.addEventListener("click", function(e){{
+      e.stopPropagation();
+      var wId = opt.getAttribute("data-home-world");
+      setWorldMenuOpen(false);
+      if(wId) setWorld(wId, true);
+    }});
+  }});
+
+  window.SiteWorld = {{
+    getWorld: function(){{ return currentWorld; }},
+    setWorld: function(id){{ setWorld(id, true); }},
+    nextWorld: nextWorld,
+    prevWorld: prevWorld,
+    getWeather: activeWeatherName,
+    setWeather: function(name){{
+      var list = WORLD_WEATHERS[currentWorld] || WORLD_WEATHERS.delhi;
+      var idx = list.indexOf(name);
+      if(idx >= 0) setSeason(idx, true);
+    }},
+    nextWeather: nextSeason
+  }};
+
+  // Initial state hydration
   var savedSeason = null;
   var savedPinned = false;
   try{{
-    savedSeason = localStorage.getItem("season");
-    savedPinned = localStorage.getItem("season_pinned") === "1";
+    savedSeason = localStorage.getItem("season_" + currentWorld) || (currentWorld === "delhi" ? localStorage.getItem("season") : null);
+    savedPinned = (localStorage.getItem("season_pinned_" + currentWorld) || (currentWorld === "delhi" ? localStorage.getItem("season_pinned") : "")) === "1";
   }}catch(e){{}}
-  var savedIdx = savedSeason ? SEASONS.indexOf(savedSeason) : -1;
+  var curWeathers = WORLD_WEATHERS[currentWorld] || WORLD_WEATHERS.delhi;
+  var savedIdx = savedSeason ? curWeathers.indexOf(savedSeason) : -1;
   if(savedPinned && savedIdx >= 0) seasonPinned = true;
 
   var initStop = hashToStop(location.hash);
   if(initStop > 0){{
-    advanceWorld(initStop * STOP_STEP);
+    worldX = initStop * STOP_STEP;
     syncSectionState(initStop, 1, true);
-    if(savedPinned && savedIdx >= 0){{
-      setSeason(savedIdx, false);
-    }}else{{
-      setSeason(initStop, false);
-    }}
+    setSeason(savedPinned && savedIdx >= 0 ? savedIdx : (initStop % curWeathers.length), false);
     totalDist = 0;
-  }}else if(savedIdx >= 0){{
-    setSeason(savedIdx, false);
   }}else{{
-    setSeason(0, false);
+    setSeason(savedIdx >= 0 ? savedIdx : weatherIdx, false);
   }}
+  syncWorldUi();
+
+  var WORLD_VEHICLES = {{ delhi: "delhi", himalayas: "bike", coast: "bike", nyc: "bike", moon: "rover", tokyo: "shinkansen", thar: "buggy", mariana: "sub" }};
+  if(currentWorld === "delhi"){{
+    renderWorldChunks();
+    if(worldTrack) worldTrack.setAttribute("transform", "translate(" + (-worldX).toFixed(2) + " 0)");
+    syncRunnerPose(false);
+  }}else{{
+    if(waterTrack) waterTrack.innerHTML = "";
+    renderVehicle(WORLD_VEHICLES[currentWorld] || "bike");
+    syncRunnerPose(false);
+    var initSeq = ++worldLoadSeq;
+    var initP = (window.__initWorldId === currentWorld && window.__initWorldPromise)
+      ? window.__initWorldPromise
+      : (window.fetch ? fetch("worlds/" + currentWorld + ".json").then(function(r){{ return r.ok ? r.json() : null; }}).catch(function(){{ return null; }}) : Promise.resolve(null));
+    initP.then(function(data){{
+      if(data) packCache.set(currentWorld, data);
+      if(initSeq !== worldLoadSeq || currentWorld !== (data && data.id)) return;
+      if(data) applyBiomePack(data);
+    }});
+  }}
+
+  window.addEventListener("DOMContentLoaded", function(){{
+    if(window.SiteSound){{
+      window.SiteSound.setBiome(currentWorld);
+      window.SiteSound.setSeason(activeWeatherName());
+    }}
+  }});
+
   window.addEventListener("hashchange", function(){{
     var s = hashToStop(location.hash);
     if(s !== activeSecIdx) goToStop(s);
@@ -2985,11 +3863,25 @@ html_doc = f'''<!DOCTYPE html>
   }});
 
   function hop(){{
+    var jv = activeJumpVel();
+    if(activePack && activePack.vehicle === "sub"){{
+      var gy = terrainY(worldX + BASE_X);
+      var minOff = 96 - gy;
+      if(jumpOffset <= minOff + 3){{
+        jumpOffset = minOff;
+        if(jumpVel < 0) jumpVel = 0;
+        return;
+      }}
+      jumpVel = jv * (jumpOffset < minOff * 0.55 ? 0.72 : 1);
+      playHopSfx();
+      ensureLoop();
+      return;
+    }}
     if(jumpOffset >= -2 && jumpVel >= -20){{
       jumpOffset = Math.min(0, jumpOffset);
-      jumpVel = -185;
+      jumpVel = jv;
       jumpBuffer = 0;
-      playBell();
+      playHopSfx();
       ensureLoop();
     }}else{{
       jumpBuffer = 0.18;
@@ -2998,7 +3890,7 @@ html_doc = f'''<!DOCTYPE html>
   }}
 
   function tugKite(){{
-    if(!kite) return;
+    if(!kite || currentWorld !== "delhi") return;
     kite.classList.remove("tug");
     void kite.offsetWidth;
     kite.classList.add("tug");
@@ -3009,7 +3901,7 @@ html_doc = f'''<!DOCTYPE html>
 
   function spawnRipple(x, y, quiet){{
     if(!ripples) return;
-    var el = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+    var el = document.createElementNS(SVG_NS, "ellipse");
     el.setAttribute("cx", x.toFixed(1));
     el.setAttribute("cy", y.toFixed(1));
     el.setAttribute("rx", "2");
@@ -3021,10 +3913,16 @@ html_doc = f'''<!DOCTYPE html>
   }}
 
   function renderFrame(dt){{
+    var cruise = activeCruise();
+    var sprint = activeSprint();
+    var grav = activeGravity();
+    var jv = activeJumpVel();
+    var drag = activeDrag();
+
     if(!dragging){{
       if(inputDir !== 0){{
         autoActive = false;
-        var targetVel = inputDir * (shiftDown ? SPRINT_SPEED : CRUISE_SPEED);
+        var targetVel = inputDir * (shiftDown ? sprint : cruise);
         vel += (targetVel - vel) * Math.min(1, 10 * dt);
         if(vel !== 0) advanceWorld(vel * dt);
       }}else if(autoActive){{
@@ -3046,7 +3944,7 @@ html_doc = f'''<!DOCTYPE html>
           }}
         }}
       }}else if(vel !== 0){{
-        vel *= Math.exp(-4.2 * dt);
+        vel *= Math.exp(-drag * dt);
         if(Math.abs(vel) < 1.2) vel = 0;
         if(vel !== 0) advanceWorld(vel * dt);
       }}
@@ -3054,9 +3952,11 @@ html_doc = f'''<!DOCTYPE html>
 
     var moving = dragging ? dragMoved : Math.abs(vel) > 4;
     setCycling(moving);
-    setSoundSpeed(moving ? Math.min(1, Math.abs(vel) / CRUISE_SPEED) : 0);
+    setSoundSpeed(moving ? Math.min(1, Math.abs(vel) / cruise) : 0);
+    updateParticles(dt);
 
-    if(moving && !reducedMotion && SEASONS[seasonIdx] === "monsoon"){{
+    var wName = activeWeatherName();
+    if(moving && !reducedMotion && (wName === "monsoon" || wName === "rain") && currentWorld !== "moon" && currentWorld !== "thar"){{
       rainRippleCooldown -= dt;
       if(rainRippleCooldown <= 0){{
         rainRippleCooldown = 0.45 + Math.random() * 0.55;
@@ -3067,24 +3967,31 @@ html_doc = f'''<!DOCTYPE html>
     if(jumpBuffer > 0) jumpBuffer = Math.max(0, jumpBuffer - dt);
     if(jumpOffset < 0 || jumpVel !== 0){{
       jumpOffset += jumpVel * dt;
-      jumpVel += 760 * dt;
+      jumpVel += grav * dt;
+      if(activePack && activePack.vehicle === "sub"){{
+        var minSub = 96 - terrainY(worldX + BASE_X);
+        if(jumpOffset < minSub){{
+          jumpOffset = minSub;
+          if(jumpVel < 0) jumpVel = 0;
+        }}
+      }}
       if(jumpOffset >= 0 && jumpVel > 0){{
+        var impact = jumpVel;
         jumpOffset = 0;
         jumpVel = 0;
+        if(activePack){{
+          spawnLandPuff(BASE_X, terrainY(BASE_X + worldX));
+          if(window.SiteSound && window.SiteSound.playLand) window.SiteSound.playLand(impact, currentWorld);
+        }}
         if(jumpBuffer > 0){{
           jumpBuffer = 0;
-          jumpVel = -185;
-          playBell();
+          jumpVel = jv;
+          playHopSfx();
         }}
       }}
     }}
 
-    var bobScale = (!reducedMotion && jumpOffset === 0 && moving) ? Math.min(1, Math.abs(vel) / 80) : 0;
-    var bob = bobScale * Math.sin(crankAngle * 2) * 0.45;
-    if(runner){{
-      runner.setAttribute("transform", "translate(" + BASE_X + " " + (BASE_Y + jumpOffset + bob).toFixed(2) + ")");
-    }}
-    var targetLean = jumpOffset < 0 ? Math.max(-5.5, Math.min(4.5, jumpVel * 0.025)) : Math.max(-2.5, Math.min(2.5, vel * 0.014));
+    var targetLean = syncRunnerPose(moving);
     runnerLean += (targetLean - runnerLean) * Math.min(1, 14 * dt);
     if(Math.abs(runnerLean - targetLean) < 0.08) runnerLean = targetLean;
     leanPending = Math.abs(runnerLean - targetLean) > 0.08;
@@ -3153,7 +4060,8 @@ html_doc = f'''<!DOCTYPE html>
 
     horizon.addEventListener("pointerdown", function(e){{
       if(e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
-      if((seasonPill && seasonPill.contains(e.target)) || (sectionNav && sectionNav.contains(e.target)) || (ridePrev && ridePrev.contains(e.target)) || (rideNext && rideNext.contains(e.target))) return;
+      if((worldPicker && worldPicker.contains(e.target)) || (seasonPill && seasonPill.contains(e.target)) || (sectionNav && sectionNav.contains(e.target)) || (ridePrev && ridePrev.contains(e.target)) || (rideNext && rideNext.contains(e.target))) return;
+      if(worldMenuOpen) setWorldMenuOpen(false);
       autoActive = false;
       dragging = true;
       dragMoved = false;
@@ -3174,11 +4082,21 @@ html_doc = f'''<!DOCTYPE html>
           var pt = svgCoords(e);
           var nextHover = "";
           if(pt && pt.sy >= 242){{
-            nextHover = boatNearScreenX(pt.sx) !== null ? "yamuna sailboat" : "yamuna river";
+            if(currentWorld === "delhi"){{
+              nextHover = boatNearScreenX(pt.sx) !== null ? "yamuna sailboat" : "yamuna river";
+            }}else if(activePack){{
+              nextHover = activePack.waterLabel || "";
+            }}
           }}else if(pt && pt.sy >= 66 && pt.sy <= 240){{
-            if(pt.sx >= 100 && pt.sx <= 165 && pt.sy <= 132) nextHover = (effectiveTheme() === "dark" ? "moon" : "sun") + " · season";
-            else if(pt.sx >= 1250 && pt.sx <= 1340 && pt.sy <= 135) nextHover = "patang · tug";
-            else nextHover = landmarkAtWorldX(pt.sx + worldX);
+            if(currentWorld === "delhi"){{
+              if(pt.sx >= 100 && pt.sx <= 165 && pt.sy <= 132) nextHover = (effectiveTheme() === "dark" ? "moon" : "sun") + " · weather";
+              else if(pt.sx >= 1250 && pt.sx <= 1340 && pt.sy <= 135) nextHover = "patang · tug";
+              else nextHover = landmarkAtWorldX(pt.sx + worldX);
+            }}else if(activePack){{
+              if(e.target && e.target.id === "meteor-hit") nextHover = "perseid bolide · lunar sky";
+              else if(pt.sx >= 195 && pt.sx <= 275 && pt.sy <= 135) nextHover = (activePack.skyCue || "sky") + " · " + activeWeatherName();
+              else nextHover = landmarkAtWorldX(pt.sx + worldX);
+            }}
           }}
           if(nextHover !== hoverCue){{
             hoverCue = nextHover;
@@ -3233,27 +4151,49 @@ html_doc = f'''<!DOCTYPE html>
         suppressClick = false;
         return;
       }}
+      if((worldPicker && worldPicker.contains(e.target)) || (seasonPill && seasonPill.contains(e.target)) || (sectionNav && sectionNav.contains(e.target)) || (ridePrev && ridePrev.contains(e.target)) || (rideNext && rideNext.contains(e.target))) return;
       var pt = svgCoords(e);
       if(!pt){{ hop(); return; }}
       var sx = pt.sx, sy = pt.sy;
 
       if(sy >= 242){{
-        var ry = Math.min(273, Math.max(248, sy));
-        spawnRipple(sx, ry);
-        if(boatNearScreenX(sx) !== null){{
-          setTimeout(function(){{ spawnRipple(sx + 6, Math.min(274, ry + 2), true); }}, 180);
-          flashLandmarkClick("yamuna boat \u00b7 okhla", "Wooden skiff drifting along the Yamuna embankment.");
+        if(currentWorld === "moon" || currentWorld === "thar"){{
+          spawnLandPuff(sx, Math.min(266, Math.max(246, sy)));
+          if(window.SiteSound && window.SiteSound.playLand) window.SiteSound.playLand(120, currentWorld);
+          if(activePack) flashLandmarkClick(activePack.waterLabel, activePack.waterFact);
+        }}else{{
+          var ry = Math.min(273, Math.max(248, sy));
+          spawnRipple(sx, ry);
+          if(currentWorld === "delhi" && boatNearScreenX(sx) !== null){{
+            setTimeout(function(){{ spawnRipple(sx + 6, Math.min(274, ry + 2), true); }}, 180);
+            flashLandmarkClick("yamuna boat \u00b7 okhla", "Wooden skiff drifting along the Yamuna embankment.");
+          }}else if(activePack){{
+            flashLandmarkClick(activePack.waterLabel, activePack.waterFact);
+          }}
         }}
-      }}else if(sx >= 100 && sx <= 165 && sy >= 68 && sy <= 132){{
+      }}else if(currentWorld === "delhi" && sx >= 100 && sx <= 165 && sy >= 68 && sy <= 132){{
         nextSeason();
-      }}else if(sx >= 1250 && sx <= 1340 && sy <= 135){{
+      }}else if(currentWorld === "delhi" && sx >= 1250 && sx <= 1340 && sy <= 135){{
         tugKite();
+      }}else if(currentWorld !== "delhi" && e.target && e.target.id === "meteor-hit"){{
+        flashLandmarkClick("perseid bolide \u00b7 lunar sky", "Micrometeorite streak flashing unfiltered through lunar vacuum.");
+        if(window.SiteSound && window.SiteSound.playMilestone) window.SiteSound.playMilestone("moon");
+      }}else if(currentWorld !== "delhi" && sx >= 195 && sx <= 275 && sy >= 68 && sy <= 135){{
+        nextSeason();
+        if(activePack) flashLandmarkClick((activePack.skyCue || "sky") + " \u00b7 " + activeWeatherName(), "");
       }}else{{
         var mon = Math.abs(sx - BASE_X) > 26 ? monumentAtWorldX(sx + worldX) : null;
-        if(mon && LANDMARK_FACTS[mon.id]){{
-          var fact = LANDMARK_FACTS[mon.id];
-          playSpokeTick();
-          flashLandmarkClick(fact.tag, fact.note);
+        if(mon){{
+          if(currentWorld === "delhi" && LANDMARK_FACTS[mon.id]){{
+            var fact = LANDMARK_FACTS[mon.id];
+            playSpokeTick();
+            flashLandmarkClick(fact.tag, fact.note);
+          }}else if(mon.meta){{
+            playSpokeTick();
+            flashLandmarkClick(mon.meta.name, mon.meta.fact || "");
+          }}else{{
+            hop();
+          }}
         }}else{{
           hop();
         }}
@@ -3369,12 +4309,17 @@ html_doc = f'''<!DOCTYPE html>
       toggleTheme();
     }}else if(e.key === "s" || e.key === "S"){{
       nextSeason();
+    }}else if(e.key === "["){{
+      prevWorld();
+    }}else if(e.key === "]"){{
+      nextWorld();
     }}else if(e.key === "w" || e.key === "W"){{
-      window.location.href = "worlds.html";
+      window.location.href = "worlds.html#" + currentWorld;
     }}else if(e.key === "?"){{
       setKeysOpen(!keysOpen);
-    }}else if(e.key === "Escape" && keysOpen){{
-      setKeysOpen(false);
+    }}else if(e.key === "Escape"){{
+      if(worldMenuOpen) setWorldMenuOpen(false);
+      if(keysOpen) setKeysOpen(false);
     }}else if(e.key >= "1" && e.key <= "4"){{
       goToStop(parseInt(e.key, 10) - 1);
     }}

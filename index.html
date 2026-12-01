@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-season="spring">
+<html lang="en" data-world="delhi" data-season="spring">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -30,13 +30,23 @@
   try{
     var t = localStorage.getItem("theme");
     if(t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
-    var s = localStorage.getItem("season");
-    if(s === "spring" || s === "summer" || s === "monsoon" || s === "autumn") document.documentElement.setAttribute("data-season", s);
+    var W = ["delhi","himalayas","coast","nyc","moon","tokyo","thar","mariana"];
+    var WX = {"delhi":["spring","summer","monsoon","autumn"],"himalayas":["clear","mist","snow","autumn"],"coast":["breeze","sun","monsoon","mist"],"nyc":["spring","summer","autumn","snow"],"moon":["earthshine","solar","eclipse","night"],"tokyo":["sakura","summer","autumn","rain"],"thar":["clear","mirage","dust","night-wind"],"mariana":["abyss","vents","biolum","current"]};
+    var w = (localStorage.getItem("world") || "").toLowerCase();
+    if(W.indexOf(w) < 0) w = "delhi";
+    document.documentElement.setAttribute("data-world", w);
+    var wl = WX[w] || WX.delhi;
+    var s = localStorage.getItem("season_" + w) || (w === "delhi" ? localStorage.getItem("season") : null);
+    document.documentElement.setAttribute("data-season", wl.indexOf(s) >= 0 ? s : wl[0]);
+    if(w !== "delhi" && window.fetch){
+      window.__initWorldId = w;
+      window.__initWorldPromise = fetch("worlds/" + w + ".json").then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+    }
   }catch(e){}
 })();
 </script>
-<script src="assets/sound.js?v=8" defer></script>
-<script src="assets/cmd.js?v=2" defer></script>
+<script src="assets/sound.js?v=9" defer></script>
+<script src="assets/cmd.js?v=3" defer></script>
 <style>
   :root {
     --serif: "Source Serif 4", ui-serif, Georgia, "Times New Roman", serif;
@@ -63,220 +73,128 @@
     --sun-opacity: 0.85;
   }
 
-  :root[data-season="summer"] {
-    --paper: #fdf6e7;
-    --ink: #221c13;
-    --ink-muted: #6e5f4a;
-    --rule: rgba(34, 28, 19, 0.23);
-    --badge-bg: rgba(34, 28, 19, 0.04);
-    --badge-border: rgba(34, 28, 19, 0.21);
-    --toggle-hover: rgba(34, 28, 19, 0.06);
-    --sky-glow: rgba(230, 163, 24, 0.14);
-    --horizon-glow: rgba(216, 95, 37, 0.09);
-
-    --illus-red: #cf5628;
-    --illus-gold: #e6a318;
-    --illus-amber: #d85f25;
-    --illus-sage: #939843;
-    --illus-water: #4b8dc9;
-    --illus-ink: #221c13;
-    --sun-opacity: 0.96;
-  }
-
-  :root[data-season="monsoon"] {
-    --paper: #eef3f7;
-    --ink: #141c24;
-    --ink-muted: #4f5f6e;
-    --rule: rgba(20, 28, 36, 0.22);
-    --badge-bg: rgba(20, 28, 36, 0.045);
-    --badge-border: rgba(20, 28, 36, 0.21);
-    --toggle-hover: rgba(20, 28, 36, 0.06);
-    --sky-glow: rgba(58, 117, 173, 0.15);
-    --horizon-glow: rgba(72, 125, 88, 0.08);
-
-    --illus-red: #9f5244;
-    --illus-gold: #8a9b68;
-    --illus-amber: #7a8a6b;
-    --illus-sage: #487d58;
-    --illus-water: #3a75ad;
-    --illus-ink: #141c24;
-    --sun-opacity: 0.28;
-  }
-
-  :root[data-season="autumn"] {
-    --paper: #faf1eb;
-    --ink: #221714;
-    --ink-muted: #6e5750;
-    --rule: rgba(34, 23, 20, 0.23);
-    --badge-bg: rgba(34, 23, 20, 0.04);
-    --badge-border: rgba(34, 23, 20, 0.21);
-    --toggle-hover: rgba(34, 23, 20, 0.06);
-    --sky-glow: rgba(217, 142, 38, 0.11);
-    --horizon-glow: rgba(199, 83, 40, 0.09);
-
-    --illus-red: #b8442a;
-    --illus-gold: #d98e26;
-    --illus-amber: #c75328;
-    --illus-sage: #8c7b42;
-    --illus-water: #698eb3;
-    --illus-ink: #221714;
-    --sun-opacity: 0.72;
-  }
-
+  :root[data-world="delhi"][data-season="summer"] { --paper: #fdf6e7; --ink: #221c13; --ink-muted: #6e5f4a; --rule: rgba(34, 28, 19, 0.25); --badge-bg: rgba(34, 28, 19, 0.04); --badge-border: rgba(34, 28, 19, 0.21); --toggle-hover: rgba(34, 28, 19, 0.06); --sky-glow: rgba(230, 163, 24, 0.14); --horizon-glow: rgba(216, 95, 37, 0.09); --illus-red: #cf5628; --illus-gold: #e6a318; --illus-amber: #d85f25; --illus-sage: #939843; --illus-trunk: #7d5a44; --illus-water: #4b8dc9; --illus-ink: #221c13; --sun-opacity: 0.96; }
+  :root[data-world="delhi"][data-season="monsoon"] { --paper: #eef3f7; --ink: #141c24; --ink-muted: #4f5f6e; --rule: rgba(20, 28, 36, 0.25); --badge-bg: rgba(20, 28, 36, 0.045); --badge-border: rgba(20, 28, 36, 0.21); --toggle-hover: rgba(20, 28, 36, 0.06); --sky-glow: rgba(58, 117, 173, 0.15); --horizon-glow: rgba(72, 125, 88, 0.08); --illus-red: #9f5244; --illus-gold: #8a9b68; --illus-amber: #7a8a6b; --illus-sage: #487d58; --illus-trunk: #7d5a44; --illus-water: #3a75ad; --illus-ink: #141c24; --sun-opacity: 0.28; }
+  :root[data-world="delhi"][data-season="autumn"] { --paper: #faf1eb; --ink: #221714; --ink-muted: #6e5750; --rule: rgba(34, 23, 20, 0.25); --badge-bg: rgba(34, 23, 20, 0.04); --badge-border: rgba(34, 23, 20, 0.21); --toggle-hover: rgba(34, 23, 20, 0.06); --sky-glow: rgba(217, 142, 38, 0.11); --horizon-glow: rgba(199, 83, 40, 0.09); --illus-red: #b8442a; --illus-gold: #d98e26; --illus-amber: #c75328; --illus-sage: #8c7b42; --illus-trunk: #7d5a44; --illus-water: #698eb3; --illus-ink: #221714; --sun-opacity: 0.72; }
+  :root[data-world="himalayas"] { --paper: #f8fbfe; --ink: #141d26; --ink-muted: #4b5f72; --rule: rgba(20, 29, 38, 0.25); --badge-bg: rgba(20, 29, 38, 0.04); --badge-border: rgba(20, 29, 38, 0.22); --toggle-hover: rgba(20, 29, 38, 0.06); --sky-glow: rgba(75, 137, 194, 0.12); --horizon-glow: rgba(63, 110, 89, 0.07); --illus-red: #c84b31; --illus-gold: #c69638; --illus-amber: #cf7246; --illus-sage: #3f6e59; --illus-trunk: #725b4c; --illus-water: #3b6f9c; --illus-ink: #141d26; --sun-opacity: 0.92; }
+  :root[data-world="himalayas"][data-season="clear"] { --paper: #f8fbfe; --ink: #141d26; --ink-muted: #4b5f72; --rule: rgba(20, 29, 38, 0.25); --badge-bg: rgba(20, 29, 38, 0.04); --badge-border: rgba(20, 29, 38, 0.22); --toggle-hover: rgba(20, 29, 38, 0.06); --sky-glow: rgba(75, 137, 194, 0.12); --horizon-glow: rgba(63, 110, 89, 0.07); --illus-red: #c84b31; --illus-gold: #c69638; --illus-amber: #cf7246; --illus-sage: #3f6e59; --illus-trunk: #725b4c; --illus-water: #3b6f9c; --illus-ink: #141d26; --sun-opacity: 0.92; }
+  :root[data-world="himalayas"][data-season="mist"] { --paper: #edf2f5; --ink: #172028; --ink-muted: #506272; --rule: rgba(23, 32, 40, 0.25); --badge-bg: rgba(23, 32, 40, 0.04); --badge-border: rgba(23, 32, 40, 0.22); --toggle-hover: rgba(23, 32, 40, 0.06); --sky-glow: rgba(94, 134, 166, 0.14); --horizon-glow: rgba(75, 115, 145, 0.08); --illus-red: #a85748; --illus-gold: #a49f78; --illus-amber: #8f8b76; --illus-sage: #4b7667; --illus-trunk: #6b5f58; --illus-water: #4b7391; --illus-ink: #172028; --sun-opacity: 0.34; }
+  :root[data-world="himalayas"][data-season="snow"] { --paper: #f2f6fa; --ink: #151e27; --ink-muted: #4f6173; --rule: rgba(21, 30, 39, 0.25); --badge-bg: rgba(21, 30, 39, 0.04); --badge-border: rgba(21, 30, 39, 0.22); --toggle-hover: rgba(21, 30, 39, 0.06); --sky-glow: rgba(98, 146, 192, 0.13); --horizon-glow: rgba(62, 107, 148, 0.08); --illus-red: #b34d3e; --illus-gold: #9aa9b8; --illus-amber: #8597a8; --illus-sage: #4d786b; --illus-trunk: #6c615b; --illus-water: #3e6b94; --illus-ink: #151e27; --sun-opacity: 0.46; }
+  :root[data-world="himalayas"][data-season="autumn"] { --paper: #faf4ec; --ink: #211a14; --ink-muted: #69594b; --rule: rgba(33, 26, 20, 0.25); --badge-bg: rgba(33, 26, 20, 0.04); --badge-border: rgba(33, 26, 20, 0.22); --toggle-hover: rgba(33, 26, 20, 0.06); --sky-glow: rgba(212, 152, 48, 0.12); --horizon-glow: rgba(181, 84, 50, 0.08); --illus-red: #b55432; --illus-gold: #d49630; --illus-amber: #c46838; --illus-sage: #757842; --illus-trunk: #755844; --illus-water: #4d7ea8; --illus-ink: #211a14; --sun-opacity: 0.78; }
+  :root[data-world="coast"] { --paper: #f7fbfb; --ink: #132020; --ink-muted: #496363; --rule: rgba(19, 32, 32, 0.25); --badge-bg: rgba(19, 32, 32, 0.04); --badge-border: rgba(19, 32, 32, 0.22); --toggle-hover: rgba(19, 32, 32, 0.06); --sky-glow: rgba(43, 130, 168, 0.11); --horizon-glow: rgba(43, 122, 120, 0.07); --illus-red: #c8563c; --illus-gold: #c99b38; --illus-amber: #d27c44; --illus-sage: #3e7c4f; --illus-trunk: #745c49; --illus-water: #2b82a8; --illus-ink: #132020; --sun-opacity: 0.86; }
+  :root[data-world="coast"][data-season="breeze"] { --paper: #f7fbfb; --ink: #132020; --ink-muted: #496363; --rule: rgba(19, 32, 32, 0.25); --badge-bg: rgba(19, 32, 32, 0.04); --badge-border: rgba(19, 32, 32, 0.22); --toggle-hover: rgba(19, 32, 32, 0.06); --sky-glow: rgba(43, 130, 168, 0.11); --horizon-glow: rgba(43, 122, 120, 0.07); --illus-red: #c8563c; --illus-gold: #c99b38; --illus-amber: #d27c44; --illus-sage: #3e7c4f; --illus-trunk: #745c49; --illus-water: #2b82a8; --illus-ink: #132020; --sun-opacity: 0.86; }
+  :root[data-world="coast"][data-season="sun"] { --paper: #fdf8ea; --ink: #201c13; --ink-muted: #695d47; --rule: rgba(32, 28, 19, 0.25); --badge-bg: rgba(32, 28, 19, 0.04); --badge-border: rgba(32, 28, 19, 0.22); --toggle-hover: rgba(32, 28, 19, 0.06); --sky-glow: rgba(226, 166, 36, 0.14); --horizon-glow: rgba(43, 130, 168, 0.07); --illus-red: #c46d29; --illus-gold: #e0a21e; --illus-amber: #d6772f; --illus-sage: #5e8f4b; --illus-trunk: #785b44; --illus-water: #2e84aa; --illus-ink: #201c13; --sun-opacity: 0.96; }
+  :root[data-world="coast"][data-season="monsoon"] { --paper: #e9f0f4; --ink: #141d24; --ink-muted: #495d6b; --rule: rgba(20, 29, 36, 0.25); --badge-bg: rgba(20, 29, 36, 0.04); --badge-border: rgba(20, 29, 36, 0.22); --toggle-hover: rgba(20, 29, 36, 0.06); --sky-glow: rgba(53, 111, 153, 0.16); --horizon-glow: rgba(56, 118, 92, 0.08); --illus-red: #9f5648; --illus-gold: #7c9472; --illus-amber: #6c8676; --illus-sage: #3b765c; --illus-trunk: #6b5950; --illus-water: #356f99; --illus-ink: #141d24; --sun-opacity: 0.24; }
+  :root[data-world="coast"][data-season="mist"] { --paper: #eff4f5; --ink: #172124; --ink-muted: #4f6468; --rule: rgba(23, 33, 36, 0.25); --badge-bg: rgba(23, 33, 36, 0.04); --badge-border: rgba(23, 33, 36, 0.22); --toggle-hover: rgba(23, 33, 36, 0.06); --sky-glow: rgba(72, 130, 142, 0.14); --horizon-glow: rgba(58, 122, 130, 0.08); --illus-red: #ad5d4c; --illus-gold: #97a382; --illus-amber: #849280; --illus-sage: #467a68; --illus-trunk: #6e5d54; --illus-water: #3a7a82; --illus-ink: #172124; --sun-opacity: 0.34; }
+  :root[data-world="nyc"] { --paper: #ffffff; --ink: #191918; --ink-muted: #5a5955; --rule: rgba(25, 25, 24, 0.25); --badge-bg: rgba(25, 25, 24, 0.04); --badge-border: rgba(25, 25, 24, 0.22); --toggle-hover: rgba(25, 25, 24, 0.06); --sky-glow: rgba(105, 155, 86, 0.07); --horizon-glow: rgba(88, 146, 203, 0.06); --illus-red: #c84b31; --illus-gold: #cf9f34; --illus-amber: #d47044; --illus-sage: #5c8f52; --illus-trunk: #7d5a44; --illus-water: #4e86be; --illus-ink: #191918; --sun-opacity: 0.84; }
+  :root[data-world="nyc"][data-season="spring"] { --paper: #ffffff; --ink: #191918; --ink-muted: #5a5955; --rule: rgba(25, 25, 24, 0.25); --badge-bg: rgba(25, 25, 24, 0.04); --badge-border: rgba(25, 25, 24, 0.22); --toggle-hover: rgba(25, 25, 24, 0.06); --sky-glow: rgba(105, 155, 86, 0.07); --horizon-glow: rgba(88, 146, 203, 0.06); --illus-red: #c84b31; --illus-gold: #cf9f34; --illus-amber: #d47044; --illus-sage: #5c8f52; --illus-trunk: #7d5a44; --illus-water: #4e86be; --illus-ink: #191918; --sun-opacity: 0.84; }
+  :root[data-world="nyc"][data-season="summer"] { --paper: #fdf8ec; --ink: #211c14; --ink-muted: #6b5d49; --rule: rgba(33, 28, 20, 0.25); --badge-bg: rgba(33, 28, 20, 0.04); --badge-border: rgba(33, 28, 20, 0.22); --toggle-hover: rgba(33, 28, 20, 0.06); --sky-glow: rgba(226, 168, 38, 0.13); --horizon-glow: rgba(207, 94, 42, 0.08); --illus-red: #cf5e2a; --illus-gold: #df9e1e; --illus-amber: #d66832; --illus-sage: #7f8f46; --illus-trunk: #7a5b44; --illus-water: #4a84bc; --illus-ink: #211c14; --sun-opacity: 0.95; }
+  :root[data-world="nyc"][data-season="autumn"] { --paper: #faf2eb; --ink: #221814; --ink-muted: #6d5750; --rule: rgba(34, 24, 20, 0.25); --badge-bg: rgba(34, 24, 20, 0.04); --badge-border: rgba(34, 24, 20, 0.22); --toggle-hover: rgba(34, 24, 20, 0.06); --sky-glow: rgba(217, 142, 38, 0.11); --horizon-glow: rgba(184, 68, 42, 0.09); --illus-red: #b8442a; --illus-gold: #d98e26; --illus-amber: #c75328; --illus-sage: #8a7842; --illus-trunk: #785742; --illus-water: #5d84aa; --illus-ink: #221814; --sun-opacity: 0.74; }
+  :root[data-world="nyc"][data-season="snow"] { --paper: #f1f5f9; --ink: #161e27; --ink-muted: #4f6070; --rule: rgba(22, 30, 39, 0.25); --badge-bg: rgba(22, 30, 39, 0.04); --badge-border: rgba(22, 30, 39, 0.22); --toggle-hover: rgba(22, 30, 39, 0.06); --sky-glow: rgba(104, 145, 188, 0.13); --horizon-glow: rgba(70, 107, 145, 0.08); --illus-red: #a84f47; --illus-gold: #9ba7b5; --illus-amber: #8393a3; --illus-sage: #587b6f; --illus-trunk: #695d56; --illus-water: #466b91; --illus-ink: #161e27; --sun-opacity: 0.42; }
+  :root[data-world="moon"] { --paper: #0b0c10; --ink: #e6e8ef; --ink-muted: #a6acbe; --rule: rgba(230, 232, 239, 0.25); --badge-bg: rgba(230, 232, 239, 0.06); --badge-border: rgba(230, 232, 239, 0.20); --toggle-hover: rgba(230, 232, 239, 0.10); --sky-glow: rgba(122, 165, 232, 0.13); --horizon-glow: rgba(230, 232, 239, 0.05); --illus-red: #e5a95e; --illus-gold: #dcd4b8; --illus-amber: #9aa5c4; --illus-sage: #8796b2; --illus-trunk: #7e869c; --illus-water: #7aa5e8; --illus-ink: #e6e8ef; --sun-opacity: 0.85; }
+  :root[data-world="moon"][data-season="earthshine"] { --paper: #0b0c10; --ink: #e6e8ef; --ink-muted: #a6acbe; --rule: rgba(230, 232, 239, 0.25); --badge-bg: rgba(230, 232, 239, 0.06); --badge-border: rgba(230, 232, 239, 0.20); --toggle-hover: rgba(230, 232, 239, 0.10); --sky-glow: rgba(122, 165, 232, 0.13); --horizon-glow: rgba(230, 232, 239, 0.05); --illus-red: #e5a95e; --illus-gold: #dcd4b8; --illus-amber: #9aa5c4; --illus-sage: #8796b2; --illus-trunk: #7e869c; --illus-water: #7aa5e8; --illus-ink: #e6e8ef; --sun-opacity: 0.85; }
+  :root[data-world="moon"][data-season="solar"] { --paper: #10121a; --ink: #eef0f6; --ink-muted: #b2b8ca; --rule: rgba(238, 240, 246, 0.25); --badge-bg: rgba(238, 240, 246, 0.06); --badge-border: rgba(238, 240, 246, 0.22); --toggle-hover: rgba(238, 240, 246, 0.10); --sky-glow: rgba(235, 208, 120, 0.14); --horizon-glow: rgba(238, 240, 246, 0.06); --illus-red: #ebd078; --illus-gold: #f0e6c2; --illus-amber: #b8c0d8; --illus-sage: #97a4bc; --illus-trunk: #8d95aa; --illus-water: #8cb6f2; --illus-ink: #eef0f6; --sun-opacity: 0.96; }
+  :root[data-world="moon"][data-season="eclipse"] { --paper: #0d090c; --ink: #efe4e8; --ink-muted: #b09aa2; --rule: rgba(239, 228, 232, 0.25); --badge-bg: rgba(239, 228, 232, 0.06); --badge-border: rgba(239, 228, 232, 0.22); --toggle-hover: rgba(239, 228, 232, 0.10); --sky-glow: rgba(224, 107, 80, 0.18); --horizon-glow: rgba(224, 107, 80, 0.08); --illus-red: #e06b50; --illus-gold: #e29a7c; --illus-amber: #b88a8c; --illus-sage: #968590; --illus-trunk: #8c747a; --illus-water: #889cc4; --illus-ink: #efe4e8; --sun-opacity: 0.75; }
+  :root[data-world="moon"][data-season="night"] { --paper: #08090d; --ink: #dfe3ee; --ink-muted: #99a0b4; --rule: rgba(223, 227, 238, 0.25); --badge-bg: rgba(223, 227, 238, 0.06); --badge-border: rgba(223, 227, 238, 0.20); --toggle-hover: rgba(223, 227, 238, 0.10); --sky-glow: rgba(100, 130, 190, 0.10); --horizon-glow: rgba(223, 227, 238, 0.04); --illus-red: #c99858; --illus-gold: #c8c2aa; --illus-amber: #8a95b4; --illus-sage: #7b89a4; --illus-trunk: #727a90; --illus-water: #6e98d8; --illus-ink: #dfe3ee; --sun-opacity: 0.65; }
+  :root[data-world="tokyo"] { --paper: #fff9fa; --ink: #1e1619; --ink-muted: #69555c; --rule: rgba(30, 22, 25, 0.25); --badge-bg: rgba(30, 22, 25, 0.04); --badge-border: rgba(30, 22, 25, 0.22); --toggle-hover: rgba(30, 22, 25, 0.06); --sky-glow: rgba(200, 62, 99, 0.10); --horizon-glow: rgba(232, 128, 152, 0.08); --illus-red: #c83e63; --illus-gold: #cf9b42; --illus-amber: #d96b83; --illus-sage: #5f8c66; --illus-trunk: #7a5b52; --illus-water: #4b7ec9; --illus-ink: #1e1619; --sun-opacity: 0.82; }
+  :root[data-world="tokyo"][data-season="sakura"] { --paper: #fff9fa; --ink: #1e1619; --ink-muted: #69555c; --rule: rgba(30, 22, 25, 0.25); --badge-bg: rgba(30, 22, 25, 0.04); --badge-border: rgba(30, 22, 25, 0.22); --toggle-hover: rgba(30, 22, 25, 0.06); --sky-glow: rgba(200, 62, 99, 0.10); --horizon-glow: rgba(232, 128, 152, 0.08); --illus-red: #c83e63; --illus-gold: #cf9b42; --illus-amber: #d96b83; --illus-sage: #5f8c66; --illus-trunk: #7a5b52; --illus-water: #4b7ec9; --illus-ink: #1e1619; --sun-opacity: 0.82; }
+  :root[data-world="tokyo"][data-season="summer"] { --paper: #fcfaf2; --ink: #191916; --ink-muted: #5d5b51; --rule: rgba(25, 25, 22, 0.25); --badge-bg: rgba(25, 25, 22, 0.04); --badge-border: rgba(25, 25, 22, 0.22); --toggle-hover: rgba(25, 25, 22, 0.06); --sky-glow: rgba(224, 168, 46, 0.12); --horizon-glow: rgba(75, 126, 201, 0.07); --illus-red: #c83e63; --illus-gold: #dda22c; --illus-amber: #d96842; --illus-sage: #598c54; --illus-trunk: #785c48; --illus-water: #3d78c2; --illus-ink: #191916; --sun-opacity: 0.94; }
+  :root[data-world="tokyo"][data-season="autumn"] { --paper: #faf2ec; --ink: #211714; --ink-muted: #6b544d; --rule: rgba(33, 23, 20, 0.25); --badge-bg: rgba(33, 23, 20, 0.04); --badge-border: rgba(33, 23, 20, 0.22); --toggle-hover: rgba(33, 23, 20, 0.06); --sky-glow: rgba(214, 118, 44, 0.11); --horizon-glow: rgba(184, 62, 54, 0.09); --illus-red: #b83c34; --illus-gold: #d68c28; --illus-amber: #cc5b2e; --illus-sage: #7d7a42; --illus-trunk: #755342; --illus-water: #5d84ad; --illus-ink: #211714; --sun-opacity: 0.74; }
+  :root[data-world="tokyo"][data-season="rain"] { --paper: #edf2f7; --ink: #141c24; --ink-muted: #4d5e6e; --rule: rgba(20, 28, 36, 0.25); --badge-bg: rgba(20, 28, 36, 0.04); --badge-border: rgba(20, 28, 36, 0.22); --toggle-hover: rgba(20, 28, 36, 0.06); --sky-glow: rgba(58, 117, 173, 0.15); --horizon-glow: rgba(200, 62, 99, 0.07); --illus-red: #b54868; --illus-gold: #7d96b0; --illus-amber: #6c84a2; --illus-sage: #4c7d6e; --illus-trunk: #635a58; --illus-water: #3a75ad; --illus-ink: #141c24; --sun-opacity: 0.26; }
+  :root[data-world="thar"] { --paper: #fcf7ed; --ink: #231b12; --ink-muted: #6c5a44; --rule: rgba(35, 27, 18, 0.25); --badge-bg: rgba(35, 27, 18, 0.04); --badge-border: rgba(35, 27, 18, 0.22); --toggle-hover: rgba(35, 27, 18, 0.06); --sky-glow: rgba(218, 145, 42, 0.12); --horizon-glow: rgba(196, 106, 34, 0.08); --illus-red: #c46a22; --illus-gold: #c78726; --illus-amber: #d47c2a; --illus-sage: #7e8a4a; --illus-trunk: #7d5c40; --illus-water: #5d87a8; --illus-ink: #231b12; --sun-opacity: 0.92; }
+  :root[data-world="thar"][data-season="clear"] { --paper: #fcf7ed; --ink: #231b12; --ink-muted: #6c5a44; --rule: rgba(35, 27, 18, 0.25); --badge-bg: rgba(35, 27, 18, 0.04); --badge-border: rgba(35, 27, 18, 0.22); --toggle-hover: rgba(35, 27, 18, 0.06); --sky-glow: rgba(218, 145, 42, 0.12); --horizon-glow: rgba(196, 106, 34, 0.08); --illus-red: #c46a22; --illus-gold: #c78726; --illus-amber: #d47c2a; --illus-sage: #7e8a4a; --illus-trunk: #7d5c40; --illus-water: #5d87a8; --illus-ink: #231b12; --sun-opacity: 0.92; }
+  :root[data-world="thar"][data-season="mirage"] { --paper: #fdf2dc; --ink: #261b10; --ink-muted: #705940; --rule: rgba(38, 27, 16, 0.25); --badge-bg: rgba(38, 27, 16, 0.04); --badge-border: rgba(38, 27, 16, 0.22); --toggle-hover: rgba(38, 27, 16, 0.06); --sky-glow: rgba(232, 154, 28, 0.16); --horizon-glow: rgba(204, 100, 31, 0.10); --illus-red: #cc641f; --illus-gold: #df941a; --illus-amber: #dc7422; --illus-sage: #8e8c44; --illus-trunk: #7e5a3c; --illus-water: #6286a4; --illus-ink: #261b10; --sun-opacity: 0.98; }
+  :root[data-world="thar"][data-season="dust"] { --paper: #f6ead9; --ink: #241b13; --ink-muted: #6d5948; --rule: rgba(36, 27, 19, 0.25); --badge-bg: rgba(36, 27, 19, 0.04); --badge-border: rgba(36, 27, 19, 0.22); --toggle-hover: rgba(36, 27, 19, 0.06); --sky-glow: rgba(198, 132, 64, 0.15); --horizon-glow: rgba(181, 98, 44, 0.10); --illus-red: #b5622c; --illus-gold: #bd8642; --illus-amber: #c4743c; --illus-sage: #7e7c4e; --illus-trunk: #765944; --illus-water: #6b8296; --illus-ink: #241b13; --sun-opacity: 0.48; }
+  :root[data-world="thar"][data-season="night-wind"] { --paper: #eee9e2; --ink: #1c191f; --ink-muted: #5b5462; --rule: rgba(28, 25, 31, 0.25); --badge-bg: rgba(28, 25, 31, 0.04); --badge-border: rgba(28, 25, 31, 0.22); --toggle-hover: rgba(28, 25, 31, 0.06); --sky-glow: rgba(116, 112, 154, 0.12); --horizon-glow: rgba(155, 92, 66, 0.08); --illus-red: #9b5c42; --illus-gold: #b38d58; --illus-amber: #ab6c4e; --illus-sage: #68785e; --illus-trunk: #6d5a52; --illus-water: #5f7a9e; --illus-ink: #1c191f; --sun-opacity: 0.35; }
+  :root[data-world="mariana"] { --paper: #07131a; --ink: #dff1f6; --ink-muted: #95bcc9; --rule: rgba(158, 196, 209, 0.25); --badge-bg: rgba(158, 196, 209, 0.06); --badge-border: rgba(158, 196, 209, 0.22); --toggle-hover: rgba(158, 196, 209, 0.11); --sky-glow: rgba(66, 184, 212, 0.14); --horizon-glow: rgba(90, 210, 200, 0.08); --illus-red: #f08a6c; --illus-gold: #7ee0d2; --illus-amber: #5aa8c9; --illus-sage: #4fb99f; --illus-trunk: #4a768a; --illus-water: #5ec2eb; --illus-ink: #dff1f6; --sun-opacity: 0.85; }
+  :root[data-world="mariana"][data-season="abyss"] { --paper: #07131a; --ink: #dff1f6; --ink-muted: #95bcc9; --rule: rgba(158, 196, 209, 0.25); --badge-bg: rgba(158, 196, 209, 0.06); --badge-border: rgba(158, 196, 209, 0.22); --toggle-hover: rgba(158, 196, 209, 0.11); --sky-glow: rgba(66, 184, 212, 0.14); --horizon-glow: rgba(90, 210, 200, 0.08); --illus-red: #f08a6c; --illus-gold: #7ee0d2; --illus-amber: #5aa8c9; --illus-sage: #4fb99f; --illus-trunk: #4a768a; --illus-water: #5ec2eb; --illus-ink: #dff1f6; --sun-opacity: 0.85; }
+  :root[data-world="mariana"][data-season="vents"] { --paper: #0a1216; --ink: #e6eff2; --ink-muted: #a0b8c0; --rule: rgba(160, 184, 192, 0.25); --badge-bg: rgba(160, 184, 192, 0.06); --badge-border: rgba(160, 184, 192, 0.22); --toggle-hover: rgba(160, 184, 192, 0.11); --sky-glow: rgba(90, 168, 201, 0.12); --horizon-glow: rgba(240, 138, 108, 0.18); --illus-red: #f29168; --illus-gold: #ebb86c; --illus-amber: #d9805a; --illus-sage: #5cb39c; --illus-trunk: #5d7480; --illus-water: #64b6d9; --illus-ink: #e6eff2; --sun-opacity: 0.85; }
+  :root[data-world="mariana"][data-season="biolum"] { --paper: #06151c; --ink: #dff6f4; --ink-muted: #8ec4c0; --rule: rgba(142, 196, 192, 0.25); --badge-bg: rgba(142, 196, 192, 0.06); --badge-border: rgba(142, 196, 192, 0.22); --toggle-hover: rgba(142, 196, 192, 0.11); --sky-glow: rgba(110, 232, 216, 0.18); --horizon-glow: rgba(94, 194, 235, 0.12); --illus-red: #6ee8d8; --illus-gold: #8ef2e0; --illus-amber: #5cc8e8; --illus-sage: #5ad4ae; --illus-trunk: #4d7d8c; --illus-water: #68d4f5; --illus-ink: #dff6f4; --sun-opacity: 0.90; }
+  :root[data-world="mariana"][data-season="current"] { --paper: #081620; --ink: #deeff6; --ink-muted: #8db4c8; --rule: rgba(141, 180, 200, 0.25); --badge-bg: rgba(141, 180, 200, 0.06); --badge-border: rgba(141, 180, 200, 0.22); --toggle-hover: rgba(141, 180, 200, 0.11); --sky-glow: rgba(94, 194, 235, 0.16); --horizon-glow: rgba(79, 185, 159, 0.10); --illus-red: #eb896c; --illus-gold: #7ad4cc; --illus-amber: #5daed4; --illus-sage: #4eb5a2; --illus-trunk: #4b778c; --illus-water: #62c8f0; --illus-ink: #deeff6; --sun-opacity: 0.85; }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --paper: #0d0d0c;
-      --ink: #ece9e1;
-      --ink-muted: #9d978c;
-      --rule: rgba(236, 233, 225, 0.26);
-      --badge-bg: rgba(236, 233, 225, 0.06);
-      --badge-border: rgba(236, 233, 225, 0.22);
-      --toggle-hover: rgba(236, 233, 225, 0.08);
-      --sky-glow: rgba(236, 192, 84, 0.055);
-      --horizon-glow: rgba(126, 181, 107, 0.045);
-
-      --illus-red: #e06b50;
-      --illus-gold: #ecc054;
-      --illus-amber: #ea8861;
-      --illus-sage: #7eb56b;
-      --illus-trunk: #9c7a62;
-      --illus-water: #70a8df;
-      --illus-ink: #ece9e1;
-    }
-    :root:not([data-theme="light"])[data-season="summer"] {
-      --paper: #16110b;
-      --ink: #f4ead7;
-      --ink-muted: #b09b7e;
-      --rule: rgba(244, 234, 215, 0.24);
-      --badge-bg: rgba(244, 234, 215, 0.06);
-      --badge-border: rgba(244, 234, 215, 0.22);
-      --toggle-hover: rgba(244, 234, 215, 0.08);
-      --sky-glow: rgba(242, 183, 56, 0.11);
-      --horizon-glow: rgba(234, 120, 70, 0.08);
-
-      --illus-red: #ea7846;
-      --illus-gold: #f2b738;
-      --illus-amber: #e8743c;
-      --illus-sage: #a7ab56;
-      --illus-water: #649fd8;
-      --illus-ink: #f4ead7;
-    }
-    :root:not([data-theme="light"])[data-season="monsoon"] {
-      --paper: #0a1118;
-      --ink: #e2ebf3;
-      --ink-muted: #8497aa;
-      --rule: rgba(226, 235, 243, 0.24);
-      --badge-bg: rgba(226, 235, 243, 0.06);
-      --badge-border: rgba(226, 235, 243, 0.22);
-      --toggle-hover: rgba(226, 235, 243, 0.08);
-      --sky-glow: rgba(89, 149, 204, 0.13);
-      --horizon-glow: rgba(95, 153, 112, 0.08);
-
-      --illus-red: #bf7363;
-      --illus-gold: #9fb07c;
-      --illus-amber: #8c9b7c;
-      --illus-sage: #5f9970;
-      --illus-water: #5995cc;
-      --illus-ink: #e2ebf3;
-    }
-    :root:not([data-theme="light"])[data-season="autumn"] {
-      --paper: #150e0c;
-      --ink: #f2e5df;
-      --ink-muted: #ad9187;
-      --rule: rgba(242, 229, 223, 0.24);
-      --badge-bg: rgba(242, 229, 223, 0.06);
-      --badge-border: rgba(242, 229, 223, 0.22);
-      --toggle-hover: rgba(242, 229, 223, 0.08);
-      --sky-glow: rgba(229, 163, 60, 0.10);
-      --horizon-glow: rgba(217, 108, 62, 0.09);
-
-      --illus-red: #d46246;
-      --illus-gold: #e5a33c;
-      --illus-amber: #d96c3e;
-      --illus-sage: #a89554;
-      --illus-water: #799ec2;
-      --illus-ink: #f2e5df;
-    }
+    :root:not([data-theme="light"]) { --paper: #0d0d0c; --ink: #ece9e1; --ink-muted: #9d978c; --rule: rgba(236, 233, 225, 0.25); --badge-bg: rgba(236, 233, 225, 0.06); --badge-border: rgba(236, 233, 225, 0.22); --toggle-hover: rgba(236, 233, 225, 0.08); --sky-glow: rgba(236, 192, 84, 0.055); --horizon-glow: rgba(126, 181, 107, 0.045); --illus-red: #e06b50; --illus-gold: #ecc054; --illus-amber: #ea8861; --illus-sage: #7eb56b; --illus-trunk: #9c7a62; --illus-water: #70a8df; --illus-ink: #ece9e1; --sun-opacity: 0.85; }
+    :root:not([data-theme="light"])[data-world="delhi"][data-season="summer"] { --paper: #16110b; --ink: #f4ead7; --ink-muted: #b09b7e; --rule: rgba(244, 234, 215, 0.25); --badge-bg: rgba(244, 234, 215, 0.06); --badge-border: rgba(244, 234, 215, 0.22); --toggle-hover: rgba(244, 234, 215, 0.08); --sky-glow: rgba(242, 183, 56, 0.11); --horizon-glow: rgba(234, 120, 70, 0.08); --illus-red: #ea7846; --illus-gold: #f2b738; --illus-amber: #e8743c; --illus-sage: #a7ab56; --illus-trunk: #9c7a62; --illus-water: #649fd8; --illus-ink: #f4ead7; --sun-opacity: 0.96; }
+    :root:not([data-theme="light"])[data-world="delhi"][data-season="monsoon"] { --paper: #0a1118; --ink: #e2ebf3; --ink-muted: #8497aa; --rule: rgba(226, 235, 243, 0.25); --badge-bg: rgba(226, 235, 243, 0.06); --badge-border: rgba(226, 235, 243, 0.22); --toggle-hover: rgba(226, 235, 243, 0.08); --sky-glow: rgba(89, 149, 204, 0.13); --horizon-glow: rgba(95, 153, 112, 0.08); --illus-red: #bf7363; --illus-gold: #9fb07c; --illus-amber: #8c9b7c; --illus-sage: #5f9970; --illus-trunk: #9c7a62; --illus-water: #5995cc; --illus-ink: #e2ebf3; --sun-opacity: 0.28; }
+    :root:not([data-theme="light"])[data-world="delhi"][data-season="autumn"] { --paper: #150e0c; --ink: #f2e5df; --ink-muted: #ad9187; --rule: rgba(242, 229, 223, 0.25); --badge-bg: rgba(242, 229, 223, 0.06); --badge-border: rgba(242, 229, 223, 0.22); --toggle-hover: rgba(242, 229, 223, 0.08); --sky-glow: rgba(229, 163, 60, 0.10); --horizon-glow: rgba(217, 108, 62, 0.09); --illus-red: #d46246; --illus-gold: #e5a33c; --illus-amber: #d96c3e; --illus-sage: #a89554; --illus-trunk: #9c7a62; --illus-water: #799ec2; --illus-ink: #f2e5df; --sun-opacity: 0.72; }
+    :root:not([data-theme="light"])[data-world="himalayas"] { --paper: #0b1016; --ink: #e4edf5; --ink-muted: #869aad; --rule: rgba(228, 237, 245, 0.25); --badge-bg: rgba(228, 237, 245, 0.06); --badge-border: rgba(228, 237, 245, 0.22); --toggle-hover: rgba(228, 237, 245, 0.08); --sky-glow: rgba(100, 165, 220, 0.12); --horizon-glow: rgba(96, 152, 126, 0.07); --illus-red: #e06e54; --illus-gold: #e4b75a; --illus-amber: #e4885c; --illus-sage: #629c82; --illus-trunk: #917868; --illus-water: #64a5dc; --illus-ink: #e4edf5; --sun-opacity: 0.92; }
+    :root:not([data-theme="light"])[data-world="himalayas"][data-season="clear"] { --paper: #0b1016; --ink: #e4edf5; --ink-muted: #869aad; --rule: rgba(228, 237, 245, 0.25); --badge-bg: rgba(228, 237, 245, 0.06); --badge-border: rgba(228, 237, 245, 0.22); --toggle-hover: rgba(228, 237, 245, 0.08); --sky-glow: rgba(100, 165, 220, 0.12); --horizon-glow: rgba(96, 152, 126, 0.07); --illus-red: #e06e54; --illus-gold: #e4b75a; --illus-amber: #e4885c; --illus-sage: #629c82; --illus-trunk: #917868; --illus-water: #64a5dc; --illus-ink: #e4edf5; --sun-opacity: 0.92; }
+    :root:not([data-theme="light"])[data-world="himalayas"][data-season="mist"] { --paper: #0d1319; --ink: #dfe8ef; --ink-muted: #8396a6; --rule: rgba(223, 232, 239, 0.25); --badge-bg: rgba(223, 232, 239, 0.06); --badge-border: rgba(223, 232, 239, 0.22); --toggle-hover: rgba(223, 232, 239, 0.08); --sky-glow: rgba(120, 162, 194, 0.13); --horizon-glow: rgba(96, 138, 168, 0.08); --illus-red: #cc7868; --illus-gold: #bfb98e; --illus-amber: #aba68f; --illus-sage: #6b9c8b; --illus-trunk: #8a7c74; --illus-water: #78a2c2; --illus-ink: #dfe8ef; --sun-opacity: 0.34; }
+    :root:not([data-theme="light"])[data-world="himalayas"][data-season="snow"] { --paper: #0a1017; --ink: #e6eef6; --ink-muted: #879bb0; --rule: rgba(230, 238, 246, 0.25); --badge-bg: rgba(230, 238, 246, 0.06); --badge-border: rgba(230, 238, 246, 0.22); --toggle-hover: rgba(230, 238, 246, 0.08); --sky-glow: rgba(112, 164, 212, 0.13); --horizon-glow: rgba(88, 138, 184, 0.08); --illus-red: #d67262; --illus-gold: #b4c3d4; --illus-amber: #98abc0; --illus-sage: #6c9e8e; --illus-trunk: #8b7e77; --illus-water: #70a4d4; --illus-ink: #e6eef6; --sun-opacity: 0.46; }
+    :root:not([data-theme="light"])[data-world="himalayas"][data-season="autumn"] { --paper: #14100c; --ink: #efe6db; --ink-muted: #a89482; --rule: rgba(239, 230, 219, 0.25); --badge-bg: rgba(239, 230, 219, 0.06); --badge-border: rgba(239, 230, 219, 0.22); --toggle-hover: rgba(239, 230, 219, 0.08); --sky-glow: rgba(226, 170, 68, 0.11); --horizon-glow: rgba(223, 123, 84, 0.08); --illus-red: #df7b54; --illus-gold: #e5ac4c; --illus-amber: #d8814f; --illus-sage: #969856; --illus-trunk: #94745d; --illus-water: #6e9ec7; --illus-ink: #efe6db; --sun-opacity: 0.78; }
+    :root:not([data-theme="light"])[data-world="coast"] { --paper: #091214; --ink: #e0eded; --ink-muted: #829d9d; --rule: rgba(224, 237, 237, 0.25); --badge-bg: rgba(224, 237, 237, 0.06); --badge-border: rgba(224, 237, 237, 0.22); --toggle-hover: rgba(224, 237, 237, 0.08); --sky-glow: rgba(74, 162, 198, 0.12); --horizon-glow: rgba(85, 184, 181, 0.07); --illus-red: #e0755b; --illus-gold: #e3b656; --illus-amber: #e4935c; --illus-sage: #5fa672; --illus-trunk: #947a66; --illus-water: #55b0d6; --illus-ink: #e0eded; --sun-opacity: 0.86; }
+    :root:not([data-theme="light"])[data-world="coast"][data-season="breeze"] { --paper: #091214; --ink: #e0eded; --ink-muted: #829d9d; --rule: rgba(224, 237, 237, 0.25); --badge-bg: rgba(224, 237, 237, 0.06); --badge-border: rgba(224, 237, 237, 0.22); --toggle-hover: rgba(224, 237, 237, 0.08); --sky-glow: rgba(74, 162, 198, 0.12); --horizon-glow: rgba(85, 184, 181, 0.07); --illus-red: #e0755b; --illus-gold: #e3b656; --illus-amber: #e4935c; --illus-sage: #5fa672; --illus-trunk: #947a66; --illus-water: #55b0d6; --illus-ink: #e0eded; --sun-opacity: 0.86; }
+    :root:not([data-theme="light"])[data-world="coast"][data-season="sun"] { --paper: #15120b; --ink: #f1e9d7; --ink-muted: #aa9a7d; --rule: rgba(241, 233, 215, 0.25); --badge-bg: rgba(241, 233, 215, 0.06); --badge-border: rgba(241, 233, 215, 0.22); --toggle-hover: rgba(241, 233, 215, 0.08); --sky-glow: rgba(240, 182, 54, 0.12); --horizon-glow: rgba(78, 166, 202, 0.08); --illus-red: #e5924c; --illus-gold: #efc042; --illus-amber: #e48c44; --illus-sage: #7eb06a; --illus-trunk: #96785e; --illus-water: #56aed4; --illus-ink: #f1e9d7; --sun-opacity: 0.96; }
+    :root:not([data-theme="light"])[data-world="coast"][data-season="monsoon"] { --paper: #081017; --ink: #dfeaf2; --ink-muted: #8096a6; --rule: rgba(223, 234, 242, 0.25); --badge-bg: rgba(223, 234, 242, 0.06); --badge-border: rgba(223, 234, 242, 0.22); --toggle-hover: rgba(223, 234, 242, 0.08); --sky-glow: rgba(93, 158, 208, 0.15); --horizon-glow: rgba(78, 152, 120, 0.08); --illus-red: #c47768; --illus-gold: #96b08c; --illus-amber: #839e8e; --illus-sage: #58997c; --illus-trunk: #8c776c; --illus-water: #5d9ed0; --illus-ink: #dfeaf2; --sun-opacity: 0.24; }
+    :root:not([data-theme="light"])[data-world="coast"][data-season="mist"] { --paper: #0b1215; --ink: #e2ecef; --ink-muted: #849a9f; --rule: rgba(226, 236, 239, 0.25); --badge-bg: rgba(226, 236, 239, 0.06); --badge-border: rgba(226, 236, 239, 0.22); --toggle-hover: rgba(226, 236, 239, 0.08); --sky-glow: rgba(103, 173, 181, 0.13); --horizon-glow: rgba(80, 146, 154, 0.08); --illus-red: #cf7e6d; --illus-gold: #b0bc9a; --illus-amber: #97a694; --illus-sage: #649e8a; --illus-trunk: #8e7b70; --illus-water: #67adb5; --illus-ink: #e2ecef; --sun-opacity: 0.34; }
+    :root:not([data-theme="light"])[data-world="nyc"] { --paper: #0d0d0c; --ink: #ece9e1; --ink-muted: #9d978c; --rule: rgba(236, 233, 225, 0.25); --badge-bg: rgba(236, 233, 225, 0.06); --badge-border: rgba(236, 233, 225, 0.22); --toggle-hover: rgba(236, 233, 225, 0.08); --sky-glow: rgba(126, 181, 107, 0.07); --horizon-glow: rgba(112, 168, 223, 0.06); --illus-red: #e06b50; --illus-gold: #ecc054; --illus-amber: #ea8861; --illus-sage: #7eb56b; --illus-trunk: #9c7a62; --illus-water: #70a8df; --illus-ink: #ece9e1; --sun-opacity: 0.84; }
+    :root:not([data-theme="light"])[data-world="nyc"][data-season="spring"] { --paper: #0d0d0c; --ink: #ece9e1; --ink-muted: #9d978c; --rule: rgba(236, 233, 225, 0.25); --badge-bg: rgba(236, 233, 225, 0.06); --badge-border: rgba(236, 233, 225, 0.22); --toggle-hover: rgba(236, 233, 225, 0.08); --sky-glow: rgba(126, 181, 107, 0.07); --horizon-glow: rgba(112, 168, 223, 0.06); --illus-red: #e06b50; --illus-gold: #ecc054; --illus-amber: #ea8861; --illus-sage: #7eb56b; --illus-trunk: #9c7a62; --illus-water: #70a8df; --illus-ink: #ece9e1; --sun-opacity: 0.84; }
+    :root:not([data-theme="light"])[data-world="nyc"][data-season="summer"] { --paper: #15120c; --ink: #f2e9d6; --ink-muted: #ab997d; --rule: rgba(242, 233, 214, 0.25); --badge-bg: rgba(242, 233, 214, 0.06); --badge-border: rgba(242, 233, 214, 0.22); --toggle-hover: rgba(242, 233, 214, 0.08); --sky-glow: rgba(240, 184, 58, 0.11); --horizon-glow: rgba(234, 128, 76, 0.08); --illus-red: #ea804c; --illus-gold: #f0b942; --illus-amber: #e47d48; --illus-sage: #98a65a; --illus-trunk: #99785e; --illus-water: #689fd4; --illus-ink: #f2e9d6; --sun-opacity: 0.95; }
+    :root:not([data-theme="light"])[data-world="nyc"][data-season="autumn"] { --paper: #150f0c; --ink: #f0e5de; --ink-muted: #aa9086; --rule: rgba(240, 229, 222, 0.25); --badge-bg: rgba(240, 229, 222, 0.06); --badge-border: rgba(240, 229, 222, 0.22); --toggle-hover: rgba(240, 229, 222, 0.08); --sky-glow: rgba(229, 163, 60, 0.10); --horizon-glow: rgba(216, 104, 75, 0.08); --illus-red: #d8684b; --illus-gold: #e5a33c; --illus-amber: #d96c3e; --illus-sage: #a59355; --illus-trunk: #96745e; --illus-water: #769cc2; --illus-ink: #f0e5de; --sun-opacity: 0.74; }
+    :root:not([data-theme="light"])[data-world="nyc"][data-season="snow"] { --paper: #0c1117; --ink: #e4ecf3; --ink-muted: #8899aa; --rule: rgba(228, 236, 243, 0.25); --badge-bg: rgba(228, 236, 243, 0.06); --badge-border: rgba(228, 236, 243, 0.22); --toggle-hover: rgba(228, 236, 243, 0.08); --sky-glow: rgba(120, 168, 216, 0.12); --horizon-glow: rgba(100, 140, 180, 0.08); --illus-red: #cf766b; --illus-gold: #b2bfd0; --illus-amber: #95a7ba; --illus-sage: #729c8e; --illus-trunk: #8a7c73; --illus-water: #78a8d8; --illus-ink: #e4ecf3; --sun-opacity: 0.42; }
+    :root:not([data-theme="light"])[data-world="moon"] { --paper: #0b0c10; --ink: #e6e8ef; --ink-muted: #a6acbe; --rule: rgba(230, 232, 239, 0.25); --badge-bg: rgba(230, 232, 239, 0.06); --badge-border: rgba(230, 232, 239, 0.20); --toggle-hover: rgba(230, 232, 239, 0.10); --sky-glow: rgba(122, 165, 232, 0.13); --horizon-glow: rgba(230, 232, 239, 0.05); --illus-red: #e5a95e; --illus-gold: #dcd4b8; --illus-amber: #9aa5c4; --illus-sage: #8796b2; --illus-trunk: #7e869c; --illus-water: #7aa5e8; --illus-ink: #e6e8ef; --sun-opacity: 0.85; }
+    :root:not([data-theme="light"])[data-world="moon"][data-season="earthshine"] { --paper: #0b0c10; --ink: #e6e8ef; --ink-muted: #a6acbe; --rule: rgba(230, 232, 239, 0.25); --badge-bg: rgba(230, 232, 239, 0.06); --badge-border: rgba(230, 232, 239, 0.20); --toggle-hover: rgba(230, 232, 239, 0.10); --sky-glow: rgba(122, 165, 232, 0.13); --horizon-glow: rgba(230, 232, 239, 0.05); --illus-red: #e5a95e; --illus-gold: #dcd4b8; --illus-amber: #9aa5c4; --illus-sage: #8796b2; --illus-trunk: #7e869c; --illus-water: #7aa5e8; --illus-ink: #e6e8ef; --sun-opacity: 0.85; }
+    :root:not([data-theme="light"])[data-world="moon"][data-season="solar"] { --paper: #10121a; --ink: #eef0f6; --ink-muted: #b2b8ca; --rule: rgba(238, 240, 246, 0.25); --badge-bg: rgba(238, 240, 246, 0.06); --badge-border: rgba(238, 240, 246, 0.22); --toggle-hover: rgba(238, 240, 246, 0.10); --sky-glow: rgba(235, 208, 120, 0.14); --horizon-glow: rgba(238, 240, 246, 0.06); --illus-red: #ebd078; --illus-gold: #f0e6c2; --illus-amber: #b8c0d8; --illus-sage: #97a4bc; --illus-trunk: #8d95aa; --illus-water: #8cb6f2; --illus-ink: #eef0f6; --sun-opacity: 0.96; }
+    :root:not([data-theme="light"])[data-world="moon"][data-season="eclipse"] { --paper: #0d090c; --ink: #efe4e8; --ink-muted: #b09aa2; --rule: rgba(239, 228, 232, 0.25); --badge-bg: rgba(239, 228, 232, 0.06); --badge-border: rgba(239, 228, 232, 0.22); --toggle-hover: rgba(239, 228, 232, 0.10); --sky-glow: rgba(224, 107, 80, 0.18); --horizon-glow: rgba(224, 107, 80, 0.08); --illus-red: #e06b50; --illus-gold: #e29a7c; --illus-amber: #b88a8c; --illus-sage: #968590; --illus-trunk: #8c747a; --illus-water: #889cc4; --illus-ink: #efe4e8; --sun-opacity: 0.75; }
+    :root:not([data-theme="light"])[data-world="moon"][data-season="night"] { --paper: #08090d; --ink: #dfe3ee; --ink-muted: #99a0b4; --rule: rgba(223, 227, 238, 0.25); --badge-bg: rgba(223, 227, 238, 0.06); --badge-border: rgba(223, 227, 238, 0.20); --toggle-hover: rgba(223, 227, 238, 0.10); --sky-glow: rgba(100, 130, 190, 0.10); --horizon-glow: rgba(223, 227, 238, 0.04); --illus-red: #c99858; --illus-gold: #c8c2aa; --illus-amber: #8a95b4; --illus-sage: #7b89a4; --illus-trunk: #727a90; --illus-water: #6e98d8; --illus-ink: #dfe3ee; --sun-opacity: 0.65; }
+    :root:not([data-theme="light"])[data-world="tokyo"] { --paper: #110d10; --ink: #f1e6eb; --ink-muted: #ab949e; --rule: rgba(241, 230, 235, 0.25); --badge-bg: rgba(241, 230, 235, 0.06); --badge-border: rgba(241, 230, 235, 0.22); --toggle-hover: rgba(241, 230, 235, 0.08); --sky-glow: rgba(232, 106, 138, 0.12); --horizon-glow: rgba(232, 106, 138, 0.07); --illus-red: #e86a8a; --illus-gold: #e5b85c; --illus-amber: #eb899f; --illus-sage: #7ab082; --illus-trunk: #99786e; --illus-water: #6da0e8; --illus-ink: #f1e6eb; --sun-opacity: 0.82; }
+    :root:not([data-theme="light"])[data-world="tokyo"][data-season="sakura"] { --paper: #110d10; --ink: #f1e6eb; --ink-muted: #ab949e; --rule: rgba(241, 230, 235, 0.25); --badge-bg: rgba(241, 230, 235, 0.06); --badge-border: rgba(241, 230, 235, 0.22); --toggle-hover: rgba(241, 230, 235, 0.08); --sky-glow: rgba(232, 106, 138, 0.12); --horizon-glow: rgba(232, 106, 138, 0.07); --illus-red: #e86a8a; --illus-gold: #e5b85c; --illus-amber: #eb899f; --illus-sage: #7ab082; --illus-trunk: #99786e; --illus-water: #6da0e8; --illus-ink: #f1e6eb; --sun-opacity: 0.82; }
+    :root:not([data-theme="light"])[data-world="tokyo"][data-season="summer"] { --paper: #11110e; --ink: #ece9df; --ink-muted: #a19c8e; --rule: rgba(236, 233, 223, 0.25); --badge-bg: rgba(236, 233, 223, 0.06); --badge-border: rgba(236, 233, 223, 0.22); --toggle-hover: rgba(236, 233, 223, 0.08); --sky-glow: rgba(232, 184, 72, 0.10); --horizon-glow: rgba(102, 156, 228, 0.08); --illus-red: #e66384; --illus-gold: #ecc054; --illus-amber: #ea835c; --illus-sage: #7cb076; --illus-trunk: #967862; --illus-water: #669ee6; --illus-ink: #ece9df; --sun-opacity: 0.94; }
+    :root:not([data-theme="light"])[data-world="tokyo"][data-season="autumn"] { --paper: #140e0c; --ink: #f0e4de; --ink-muted: #ab9087; --rule: rgba(240, 228, 222, 0.25); --badge-bg: rgba(240, 228, 222, 0.06); --badge-border: rgba(240, 228, 222, 0.22); --toggle-hover: rgba(240, 228, 222, 0.08); --sky-glow: rgba(226, 146, 56, 0.11); --horizon-glow: rgba(218, 94, 72, 0.09); --illus-red: #dc5f56; --illus-gold: #e6a444; --illus-amber: #de7446; --illus-sage: #9c9656; --illus-trunk: #94705d; --illus-water: #749bc4; --illus-ink: #f0e4de; --sun-opacity: 0.74; }
+    :root:not([data-theme="light"])[data-world="tokyo"][data-season="rain"] { --paper: #0a1018; --ink: #e2ebf3; --ink-muted: #8599ad; --rule: rgba(226, 235, 243, 0.25); --badge-bg: rgba(226, 235, 243, 0.06); --badge-border: rgba(226, 235, 243, 0.22); --toggle-hover: rgba(226, 235, 243, 0.08); --sky-glow: rgba(92, 156, 218, 0.14); --horizon-glow: rgba(232, 106, 138, 0.08); --illus-red: #e26e8e; --illus-gold: #9cb4cf; --illus-amber: #829cb8; --illus-sage: #659c8c; --illus-trunk: #857a77; --illus-water: #5ea0de; --illus-ink: #e2ebf3; --sun-opacity: 0.26; }
+    :root:not([data-theme="light"])[data-world="thar"] { --paper: #15110a; --ink: #f2e7d5; --ink-muted: #ab9678; --rule: rgba(242, 231, 213, 0.25); --badge-bg: rgba(242, 231, 213, 0.06); --badge-border: rgba(242, 231, 213, 0.22); --toggle-hover: rgba(242, 231, 213, 0.08); --sky-glow: rgba(232, 166, 62, 0.11); --horizon-glow: rgba(229, 141, 66, 0.08); --illus-red: #e58d42; --illus-gold: #e5a844; --illus-amber: #e89848; --illus-sage: #98a462; --illus-trunk: #9c7a5c; --illus-water: #7ba6c7; --illus-ink: #f2e7d5; --sun-opacity: 0.92; }
+    :root:not([data-theme="light"])[data-world="thar"][data-season="clear"] { --paper: #15110a; --ink: #f2e7d5; --ink-muted: #ab9678; --rule: rgba(242, 231, 213, 0.25); --badge-bg: rgba(242, 231, 213, 0.06); --badge-border: rgba(242, 231, 213, 0.22); --toggle-hover: rgba(242, 231, 213, 0.08); --sky-glow: rgba(232, 166, 62, 0.11); --horizon-glow: rgba(229, 141, 66, 0.08); --illus-red: #e58d42; --illus-gold: #e5a844; --illus-amber: #e89848; --illus-sage: #98a462; --illus-trunk: #9c7a5c; --illus-water: #7ba6c7; --illus-ink: #f2e7d5; --sun-opacity: 0.92; }
+    :root:not([data-theme="light"])[data-world="thar"][data-season="mirage"] { --paper: #181209; --ink: #f5e6cc; --ink-muted: #b09672; --rule: rgba(245, 230, 204, 0.25); --badge-bg: rgba(245, 230, 204, 0.06); --badge-border: rgba(245, 230, 204, 0.22); --toggle-hover: rgba(245, 230, 204, 0.08); --sky-glow: rgba(242, 172, 48, 0.14); --horizon-glow: rgba(238, 138, 64, 0.10); --illus-red: #ee8a40; --illus-gold: #f0af3c; --illus-amber: #eb8e42; --illus-sage: #a8a45a; --illus-trunk: #9c7654; --illus-water: #80a2be; --illus-ink: #f5e6cc; --sun-opacity: 0.98; }
+    :root:not([data-theme="light"])[data-world="thar"][data-season="dust"] { --paper: #17110b; --ink: #efe2d0; --ink-muted: #a8917c; --rule: rgba(239, 226, 208, 0.25); --badge-bg: rgba(239, 226, 208, 0.06); --badge-border: rgba(239, 226, 208, 0.22); --toggle-hover: rgba(239, 226, 208, 0.08); --sky-glow: rgba(218, 152, 82, 0.14); --horizon-glow: rgba(217, 135, 79, 0.09); --illus-red: #d9874f; --illus-gold: #d8a460; --illus-amber: #dc8e56; --illus-sage: #9a9668; --illus-trunk: #94755e; --illus-water: #879eb2; --illus-ink: #efe2d0; --sun-opacity: 0.48; }
+    :root:not([data-theme="light"])[data-world="thar"][data-season="night-wind"] { --paper: #0d0c10; --ink: #eae5ec; --ink-muted: #968fa0; --rule: rgba(234, 229, 236, 0.25); --badge-bg: rgba(234, 229, 236, 0.06); --badge-border: rgba(234, 229, 236, 0.22); --toggle-hover: rgba(234, 229, 236, 0.08); --sky-glow: rgba(136, 132, 182, 0.12); --horizon-glow: rgba(212, 141, 104, 0.08); --illus-red: #d48d68; --illus-gold: #d9b478; --illus-amber: #cc8964; --illus-sage: #85987a; --illus-trunk: #8e786e; --illus-water: #829ec4; --illus-ink: #eae5ec; --sun-opacity: 0.35; }
+    :root:not([data-theme="light"])[data-world="mariana"] { --paper: #07131a; --ink: #dff1f6; --ink-muted: #95bcc9; --rule: rgba(158, 196, 209, 0.25); --badge-bg: rgba(158, 196, 209, 0.06); --badge-border: rgba(158, 196, 209, 0.22); --toggle-hover: rgba(158, 196, 209, 0.11); --sky-glow: rgba(66, 184, 212, 0.14); --horizon-glow: rgba(90, 210, 200, 0.08); --illus-red: #f08a6c; --illus-gold: #7ee0d2; --illus-amber: #5aa8c9; --illus-sage: #4fb99f; --illus-trunk: #4a768a; --illus-water: #5ec2eb; --illus-ink: #dff1f6; --sun-opacity: 0.85; }
+    :root:not([data-theme="light"])[data-world="mariana"][data-season="abyss"] { --paper: #07131a; --ink: #dff1f6; --ink-muted: #95bcc9; --rule: rgba(158, 196, 209, 0.25); --badge-bg: rgba(158, 196, 209, 0.06); --badge-border: rgba(158, 196, 209, 0.22); --toggle-hover: rgba(158, 196, 209, 0.11); --sky-glow: rgba(66, 184, 212, 0.14); --horizon-glow: rgba(90, 210, 200, 0.08); --illus-red: #f08a6c; --illus-gold: #7ee0d2; --illus-amber: #5aa8c9; --illus-sage: #4fb99f; --illus-trunk: #4a768a; --illus-water: #5ec2eb; --illus-ink: #dff1f6; --sun-opacity: 0.85; }
+    :root:not([data-theme="light"])[data-world="mariana"][data-season="vents"] { --paper: #0a1216; --ink: #e6eff2; --ink-muted: #a0b8c0; --rule: rgba(160, 184, 192, 0.25); --badge-bg: rgba(160, 184, 192, 0.06); --badge-border: rgba(160, 184, 192, 0.22); --toggle-hover: rgba(160, 184, 192, 0.11); --sky-glow: rgba(90, 168, 201, 0.12); --horizon-glow: rgba(240, 138, 108, 0.18); --illus-red: #f29168; --illus-gold: #ebb86c; --illus-amber: #d9805a; --illus-sage: #5cb39c; --illus-trunk: #5d7480; --illus-water: #64b6d9; --illus-ink: #e6eff2; --sun-opacity: 0.85; }
+    :root:not([data-theme="light"])[data-world="mariana"][data-season="biolum"] { --paper: #06151c; --ink: #dff6f4; --ink-muted: #8ec4c0; --rule: rgba(142, 196, 192, 0.25); --badge-bg: rgba(142, 196, 192, 0.06); --badge-border: rgba(142, 196, 192, 0.22); --toggle-hover: rgba(142, 196, 192, 0.11); --sky-glow: rgba(110, 232, 216, 0.18); --horizon-glow: rgba(94, 194, 235, 0.12); --illus-red: #6ee8d8; --illus-gold: #8ef2e0; --illus-amber: #5cc8e8; --illus-sage: #5ad4ae; --illus-trunk: #4d7d8c; --illus-water: #68d4f5; --illus-ink: #dff6f4; --sun-opacity: 0.90; }
+    :root:not([data-theme="light"])[data-world="mariana"][data-season="current"] { --paper: #081620; --ink: #deeff6; --ink-muted: #8db4c8; --rule: rgba(141, 180, 200, 0.25); --badge-bg: rgba(141, 180, 200, 0.06); --badge-border: rgba(141, 180, 200, 0.22); --toggle-hover: rgba(141, 180, 200, 0.11); --sky-glow: rgba(94, 194, 235, 0.16); --horizon-glow: rgba(79, 185, 159, 0.10); --illus-red: #eb896c; --illus-gold: #7ad4cc; --illus-amber: #5daed4; --illus-sage: #4eb5a2; --illus-trunk: #4b778c; --illus-water: #62c8f0; --illus-ink: #deeff6; --sun-opacity: 0.85; }
   }
-
-  :root[data-theme="light"] {
-    color-scheme: light;
-  }
-
+  :root[data-theme="light"] { color-scheme: light; }
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --paper: #0d0d0c;
-    --ink: #ece9e1;
-    --ink-muted: #9d978c;
-    --rule: rgba(236, 233, 225, 0.26);
-    --badge-bg: rgba(236, 233, 225, 0.06);
-    --badge-border: rgba(236, 233, 225, 0.22);
-    --toggle-hover: rgba(236, 233, 225, 0.08);
-    --sky-glow: rgba(236, 192, 84, 0.055);
-    --horizon-glow: rgba(126, 181, 107, 0.045);
-
-    --illus-red: #e06b50;
-    --illus-gold: #ecc054;
-    --illus-amber: #ea8861;
-    --illus-sage: #7eb56b;
-    --illus-trunk: #9c7a62;
-    --illus-water: #70a8df;
-    --illus-ink: #ece9e1;
+    --paper: #0d0d0c; --ink: #ece9e1; --ink-muted: #9d978c; --rule: rgba(236, 233, 225, 0.25); --badge-bg: rgba(236, 233, 225, 0.06); --badge-border: rgba(236, 233, 225, 0.22); --toggle-hover: rgba(236, 233, 225, 0.08); --sky-glow: rgba(236, 192, 84, 0.055); --horizon-glow: rgba(126, 181, 107, 0.045); --illus-red: #e06b50; --illus-gold: #ecc054; --illus-amber: #ea8861; --illus-sage: #7eb56b; --illus-trunk: #9c7a62; --illus-water: #70a8df; --illus-ink: #ece9e1; --sun-opacity: 0.85;
   }
-  :root[data-theme="dark"][data-season="summer"] {
-    --paper: #16110b;
-    --ink: #f4ead7;
-    --ink-muted: #b09b7e;
-    --rule: rgba(244, 234, 215, 0.24);
-    --badge-bg: rgba(244, 234, 215, 0.06);
-    --badge-border: rgba(244, 234, 215, 0.22);
-    --toggle-hover: rgba(244, 234, 215, 0.08);
-    --sky-glow: rgba(242, 183, 56, 0.11);
-    --horizon-glow: rgba(234, 120, 70, 0.08);
-
-    --illus-red: #ea7846;
-    --illus-gold: #f2b738;
-    --illus-amber: #e8743c;
-    --illus-sage: #a7ab56;
-    --illus-water: #649fd8;
-    --illus-ink: #f4ead7;
-  }
-  :root[data-theme="dark"][data-season="monsoon"] {
-    --paper: #0a1118;
-    --ink: #e2ebf3;
-    --ink-muted: #8497aa;
-    --rule: rgba(226, 235, 243, 0.24);
-    --badge-bg: rgba(226, 235, 243, 0.06);
-    --badge-border: rgba(226, 235, 243, 0.22);
-    --toggle-hover: rgba(226, 235, 243, 0.08);
-    --sky-glow: rgba(89, 149, 204, 0.13);
-    --horizon-glow: rgba(95, 153, 112, 0.08);
-
-    --illus-red: #bf7363;
-    --illus-gold: #9fb07c;
-    --illus-amber: #8c9b7c;
-    --illus-sage: #5f9970;
-    --illus-water: #5995cc;
-    --illus-ink: #e2ebf3;
-  }
-  :root[data-theme="dark"][data-season="autumn"] {
-    --paper: #150e0c;
-    --ink: #f2e5df;
-    --ink-muted: #ad9187;
-    --rule: rgba(242, 229, 223, 0.24);
-    --badge-bg: rgba(242, 229, 223, 0.06);
-    --badge-border: rgba(242, 229, 223, 0.22);
-    --toggle-hover: rgba(242, 229, 223, 0.08);
-    --sky-glow: rgba(229, 163, 60, 0.10);
-    --horizon-glow: rgba(217, 108, 62, 0.09);
-
-    --illus-red: #d46246;
-    --illus-gold: #e5a33c;
-    --illus-amber: #d96c3e;
-    --illus-sage: #a89554;
-    --illus-water: #799ec2;
-    --illus-ink: #f2e5df;
-  }
+  :root[data-theme="dark"][data-world="delhi"][data-season="summer"] { --paper: #16110b; --ink: #f4ead7; --ink-muted: #b09b7e; --rule: rgba(244, 234, 215, 0.25); --badge-bg: rgba(244, 234, 215, 0.06); --badge-border: rgba(244, 234, 215, 0.22); --toggle-hover: rgba(244, 234, 215, 0.08); --sky-glow: rgba(242, 183, 56, 0.11); --horizon-glow: rgba(234, 120, 70, 0.08); --illus-red: #ea7846; --illus-gold: #f2b738; --illus-amber: #e8743c; --illus-sage: #a7ab56; --illus-trunk: #9c7a62; --illus-water: #649fd8; --illus-ink: #f4ead7; --sun-opacity: 0.96; }
+  :root[data-theme="dark"][data-world="delhi"][data-season="monsoon"] { --paper: #0a1118; --ink: #e2ebf3; --ink-muted: #8497aa; --rule: rgba(226, 235, 243, 0.25); --badge-bg: rgba(226, 235, 243, 0.06); --badge-border: rgba(226, 235, 243, 0.22); --toggle-hover: rgba(226, 235, 243, 0.08); --sky-glow: rgba(89, 149, 204, 0.13); --horizon-glow: rgba(95, 153, 112, 0.08); --illus-red: #bf7363; --illus-gold: #9fb07c; --illus-amber: #8c9b7c; --illus-sage: #5f9970; --illus-trunk: #9c7a62; --illus-water: #5995cc; --illus-ink: #e2ebf3; --sun-opacity: 0.28; }
+  :root[data-theme="dark"][data-world="delhi"][data-season="autumn"] { --paper: #150e0c; --ink: #f2e5df; --ink-muted: #ad9187; --rule: rgba(242, 229, 223, 0.25); --badge-bg: rgba(242, 229, 223, 0.06); --badge-border: rgba(242, 229, 223, 0.22); --toggle-hover: rgba(242, 229, 223, 0.08); --sky-glow: rgba(229, 163, 60, 0.10); --horizon-glow: rgba(217, 108, 62, 0.09); --illus-red: #d46246; --illus-gold: #e5a33c; --illus-amber: #d96c3e; --illus-sage: #a89554; --illus-trunk: #9c7a62; --illus-water: #799ec2; --illus-ink: #f2e5df; --sun-opacity: 0.72; }
+  :root[data-theme="dark"][data-world="himalayas"] { --paper: #0b1016; --ink: #e4edf5; --ink-muted: #869aad; --rule: rgba(228, 237, 245, 0.25); --badge-bg: rgba(228, 237, 245, 0.06); --badge-border: rgba(228, 237, 245, 0.22); --toggle-hover: rgba(228, 237, 245, 0.08); --sky-glow: rgba(100, 165, 220, 0.12); --horizon-glow: rgba(96, 152, 126, 0.07); --illus-red: #e06e54; --illus-gold: #e4b75a; --illus-amber: #e4885c; --illus-sage: #629c82; --illus-trunk: #917868; --illus-water: #64a5dc; --illus-ink: #e4edf5; --sun-opacity: 0.92; }
+  :root[data-theme="dark"][data-world="himalayas"][data-season="clear"] { --paper: #0b1016; --ink: #e4edf5; --ink-muted: #869aad; --rule: rgba(228, 237, 245, 0.25); --badge-bg: rgba(228, 237, 245, 0.06); --badge-border: rgba(228, 237, 245, 0.22); --toggle-hover: rgba(228, 237, 245, 0.08); --sky-glow: rgba(100, 165, 220, 0.12); --horizon-glow: rgba(96, 152, 126, 0.07); --illus-red: #e06e54; --illus-gold: #e4b75a; --illus-amber: #e4885c; --illus-sage: #629c82; --illus-trunk: #917868; --illus-water: #64a5dc; --illus-ink: #e4edf5; --sun-opacity: 0.92; }
+  :root[data-theme="dark"][data-world="himalayas"][data-season="mist"] { --paper: #0d1319; --ink: #dfe8ef; --ink-muted: #8396a6; --rule: rgba(223, 232, 239, 0.25); --badge-bg: rgba(223, 232, 239, 0.06); --badge-border: rgba(223, 232, 239, 0.22); --toggle-hover: rgba(223, 232, 239, 0.08); --sky-glow: rgba(120, 162, 194, 0.13); --horizon-glow: rgba(96, 138, 168, 0.08); --illus-red: #cc7868; --illus-gold: #bfb98e; --illus-amber: #aba68f; --illus-sage: #6b9c8b; --illus-trunk: #8a7c74; --illus-water: #78a2c2; --illus-ink: #dfe8ef; --sun-opacity: 0.34; }
+  :root[data-theme="dark"][data-world="himalayas"][data-season="snow"] { --paper: #0a1017; --ink: #e6eef6; --ink-muted: #879bb0; --rule: rgba(230, 238, 246, 0.25); --badge-bg: rgba(230, 238, 246, 0.06); --badge-border: rgba(230, 238, 246, 0.22); --toggle-hover: rgba(230, 238, 246, 0.08); --sky-glow: rgba(112, 164, 212, 0.13); --horizon-glow: rgba(88, 138, 184, 0.08); --illus-red: #d67262; --illus-gold: #b4c3d4; --illus-amber: #98abc0; --illus-sage: #6c9e8e; --illus-trunk: #8b7e77; --illus-water: #70a4d4; --illus-ink: #e6eef6; --sun-opacity: 0.46; }
+  :root[data-theme="dark"][data-world="himalayas"][data-season="autumn"] { --paper: #14100c; --ink: #efe6db; --ink-muted: #a89482; --rule: rgba(239, 230, 219, 0.25); --badge-bg: rgba(239, 230, 219, 0.06); --badge-border: rgba(239, 230, 219, 0.22); --toggle-hover: rgba(239, 230, 219, 0.08); --sky-glow: rgba(226, 170, 68, 0.11); --horizon-glow: rgba(223, 123, 84, 0.08); --illus-red: #df7b54; --illus-gold: #e5ac4c; --illus-amber: #d8814f; --illus-sage: #969856; --illus-trunk: #94745d; --illus-water: #6e9ec7; --illus-ink: #efe6db; --sun-opacity: 0.78; }
+  :root[data-theme="dark"][data-world="coast"] { --paper: #091214; --ink: #e0eded; --ink-muted: #829d9d; --rule: rgba(224, 237, 237, 0.25); --badge-bg: rgba(224, 237, 237, 0.06); --badge-border: rgba(224, 237, 237, 0.22); --toggle-hover: rgba(224, 237, 237, 0.08); --sky-glow: rgba(74, 162, 198, 0.12); --horizon-glow: rgba(85, 184, 181, 0.07); --illus-red: #e0755b; --illus-gold: #e3b656; --illus-amber: #e4935c; --illus-sage: #5fa672; --illus-trunk: #947a66; --illus-water: #55b0d6; --illus-ink: #e0eded; --sun-opacity: 0.86; }
+  :root[data-theme="dark"][data-world="coast"][data-season="breeze"] { --paper: #091214; --ink: #e0eded; --ink-muted: #829d9d; --rule: rgba(224, 237, 237, 0.25); --badge-bg: rgba(224, 237, 237, 0.06); --badge-border: rgba(224, 237, 237, 0.22); --toggle-hover: rgba(224, 237, 237, 0.08); --sky-glow: rgba(74, 162, 198, 0.12); --horizon-glow: rgba(85, 184, 181, 0.07); --illus-red: #e0755b; --illus-gold: #e3b656; --illus-amber: #e4935c; --illus-sage: #5fa672; --illus-trunk: #947a66; --illus-water: #55b0d6; --illus-ink: #e0eded; --sun-opacity: 0.86; }
+  :root[data-theme="dark"][data-world="coast"][data-season="sun"] { --paper: #15120b; --ink: #f1e9d7; --ink-muted: #aa9a7d; --rule: rgba(241, 233, 215, 0.25); --badge-bg: rgba(241, 233, 215, 0.06); --badge-border: rgba(241, 233, 215, 0.22); --toggle-hover: rgba(241, 233, 215, 0.08); --sky-glow: rgba(240, 182, 54, 0.12); --horizon-glow: rgba(78, 166, 202, 0.08); --illus-red: #e5924c; --illus-gold: #efc042; --illus-amber: #e48c44; --illus-sage: #7eb06a; --illus-trunk: #96785e; --illus-water: #56aed4; --illus-ink: #f1e9d7; --sun-opacity: 0.96; }
+  :root[data-theme="dark"][data-world="coast"][data-season="monsoon"] { --paper: #081017; --ink: #dfeaf2; --ink-muted: #8096a6; --rule: rgba(223, 234, 242, 0.25); --badge-bg: rgba(223, 234, 242, 0.06); --badge-border: rgba(223, 234, 242, 0.22); --toggle-hover: rgba(223, 234, 242, 0.08); --sky-glow: rgba(93, 158, 208, 0.15); --horizon-glow: rgba(78, 152, 120, 0.08); --illus-red: #c47768; --illus-gold: #96b08c; --illus-amber: #839e8e; --illus-sage: #58997c; --illus-trunk: #8c776c; --illus-water: #5d9ed0; --illus-ink: #dfeaf2; --sun-opacity: 0.24; }
+  :root[data-theme="dark"][data-world="coast"][data-season="mist"] { --paper: #0b1215; --ink: #e2ecef; --ink-muted: #849a9f; --rule: rgba(226, 236, 239, 0.25); --badge-bg: rgba(226, 236, 239, 0.06); --badge-border: rgba(226, 236, 239, 0.22); --toggle-hover: rgba(226, 236, 239, 0.08); --sky-glow: rgba(103, 173, 181, 0.13); --horizon-glow: rgba(80, 146, 154, 0.08); --illus-red: #cf7e6d; --illus-gold: #b0bc9a; --illus-amber: #97a694; --illus-sage: #649e8a; --illus-trunk: #8e7b70; --illus-water: #67adb5; --illus-ink: #e2ecef; --sun-opacity: 0.34; }
+  :root[data-theme="dark"][data-world="nyc"] { --paper: #0d0d0c; --ink: #ece9e1; --ink-muted: #9d978c; --rule: rgba(236, 233, 225, 0.25); --badge-bg: rgba(236, 233, 225, 0.06); --badge-border: rgba(236, 233, 225, 0.22); --toggle-hover: rgba(236, 233, 225, 0.08); --sky-glow: rgba(126, 181, 107, 0.07); --horizon-glow: rgba(112, 168, 223, 0.06); --illus-red: #e06b50; --illus-gold: #ecc054; --illus-amber: #ea8861; --illus-sage: #7eb56b; --illus-trunk: #9c7a62; --illus-water: #70a8df; --illus-ink: #ece9e1; --sun-opacity: 0.84; }
+  :root[data-theme="dark"][data-world="nyc"][data-season="spring"] { --paper: #0d0d0c; --ink: #ece9e1; --ink-muted: #9d978c; --rule: rgba(236, 233, 225, 0.25); --badge-bg: rgba(236, 233, 225, 0.06); --badge-border: rgba(236, 233, 225, 0.22); --toggle-hover: rgba(236, 233, 225, 0.08); --sky-glow: rgba(126, 181, 107, 0.07); --horizon-glow: rgba(112, 168, 223, 0.06); --illus-red: #e06b50; --illus-gold: #ecc054; --illus-amber: #ea8861; --illus-sage: #7eb56b; --illus-trunk: #9c7a62; --illus-water: #70a8df; --illus-ink: #ece9e1; --sun-opacity: 0.84; }
+  :root[data-theme="dark"][data-world="nyc"][data-season="summer"] { --paper: #15120c; --ink: #f2e9d6; --ink-muted: #ab997d; --rule: rgba(242, 233, 214, 0.25); --badge-bg: rgba(242, 233, 214, 0.06); --badge-border: rgba(242, 233, 214, 0.22); --toggle-hover: rgba(242, 233, 214, 0.08); --sky-glow: rgba(240, 184, 58, 0.11); --horizon-glow: rgba(234, 128, 76, 0.08); --illus-red: #ea804c; --illus-gold: #f0b942; --illus-amber: #e47d48; --illus-sage: #98a65a; --illus-trunk: #99785e; --illus-water: #689fd4; --illus-ink: #f2e9d6; --sun-opacity: 0.95; }
+  :root[data-theme="dark"][data-world="nyc"][data-season="autumn"] { --paper: #150f0c; --ink: #f0e5de; --ink-muted: #aa9086; --rule: rgba(240, 229, 222, 0.25); --badge-bg: rgba(240, 229, 222, 0.06); --badge-border: rgba(240, 229, 222, 0.22); --toggle-hover: rgba(240, 229, 222, 0.08); --sky-glow: rgba(229, 163, 60, 0.10); --horizon-glow: rgba(216, 104, 75, 0.08); --illus-red: #d8684b; --illus-gold: #e5a33c; --illus-amber: #d96c3e; --illus-sage: #a59355; --illus-trunk: #96745e; --illus-water: #769cc2; --illus-ink: #f0e5de; --sun-opacity: 0.74; }
+  :root[data-theme="dark"][data-world="nyc"][data-season="snow"] { --paper: #0c1117; --ink: #e4ecf3; --ink-muted: #8899aa; --rule: rgba(228, 236, 243, 0.25); --badge-bg: rgba(228, 236, 243, 0.06); --badge-border: rgba(228, 236, 243, 0.22); --toggle-hover: rgba(228, 236, 243, 0.08); --sky-glow: rgba(120, 168, 216, 0.12); --horizon-glow: rgba(100, 140, 180, 0.08); --illus-red: #cf766b; --illus-gold: #b2bfd0; --illus-amber: #95a7ba; --illus-sage: #729c8e; --illus-trunk: #8a7c73; --illus-water: #78a8d8; --illus-ink: #e4ecf3; --sun-opacity: 0.42; }
+  :root[data-theme="dark"][data-world="moon"] { --paper: #0b0c10; --ink: #e6e8ef; --ink-muted: #a6acbe; --rule: rgba(230, 232, 239, 0.25); --badge-bg: rgba(230, 232, 239, 0.06); --badge-border: rgba(230, 232, 239, 0.20); --toggle-hover: rgba(230, 232, 239, 0.10); --sky-glow: rgba(122, 165, 232, 0.13); --horizon-glow: rgba(230, 232, 239, 0.05); --illus-red: #e5a95e; --illus-gold: #dcd4b8; --illus-amber: #9aa5c4; --illus-sage: #8796b2; --illus-trunk: #7e869c; --illus-water: #7aa5e8; --illus-ink: #e6e8ef; --sun-opacity: 0.85; }
+  :root[data-theme="dark"][data-world="moon"][data-season="earthshine"] { --paper: #0b0c10; --ink: #e6e8ef; --ink-muted: #a6acbe; --rule: rgba(230, 232, 239, 0.25); --badge-bg: rgba(230, 232, 239, 0.06); --badge-border: rgba(230, 232, 239, 0.20); --toggle-hover: rgba(230, 232, 239, 0.10); --sky-glow: rgba(122, 165, 232, 0.13); --horizon-glow: rgba(230, 232, 239, 0.05); --illus-red: #e5a95e; --illus-gold: #dcd4b8; --illus-amber: #9aa5c4; --illus-sage: #8796b2; --illus-trunk: #7e869c; --illus-water: #7aa5e8; --illus-ink: #e6e8ef; --sun-opacity: 0.85; }
+  :root[data-theme="dark"][data-world="moon"][data-season="solar"] { --paper: #10121a; --ink: #eef0f6; --ink-muted: #b2b8ca; --rule: rgba(238, 240, 246, 0.25); --badge-bg: rgba(238, 240, 246, 0.06); --badge-border: rgba(238, 240, 246, 0.22); --toggle-hover: rgba(238, 240, 246, 0.10); --sky-glow: rgba(235, 208, 120, 0.14); --horizon-glow: rgba(238, 240, 246, 0.06); --illus-red: #ebd078; --illus-gold: #f0e6c2; --illus-amber: #b8c0d8; --illus-sage: #97a4bc; --illus-trunk: #8d95aa; --illus-water: #8cb6f2; --illus-ink: #eef0f6; --sun-opacity: 0.96; }
+  :root[data-theme="dark"][data-world="moon"][data-season="eclipse"] { --paper: #0d090c; --ink: #efe4e8; --ink-muted: #b09aa2; --rule: rgba(239, 228, 232, 0.25); --badge-bg: rgba(239, 228, 232, 0.06); --badge-border: rgba(239, 228, 232, 0.22); --toggle-hover: rgba(239, 228, 232, 0.10); --sky-glow: rgba(224, 107, 80, 0.18); --horizon-glow: rgba(224, 107, 80, 0.08); --illus-red: #e06b50; --illus-gold: #e29a7c; --illus-amber: #b88a8c; --illus-sage: #968590; --illus-trunk: #8c747a; --illus-water: #889cc4; --illus-ink: #efe4e8; --sun-opacity: 0.75; }
+  :root[data-theme="dark"][data-world="moon"][data-season="night"] { --paper: #08090d; --ink: #dfe3ee; --ink-muted: #99a0b4; --rule: rgba(223, 227, 238, 0.25); --badge-bg: rgba(223, 227, 238, 0.06); --badge-border: rgba(223, 227, 238, 0.20); --toggle-hover: rgba(223, 227, 238, 0.10); --sky-glow: rgba(100, 130, 190, 0.10); --horizon-glow: rgba(223, 227, 238, 0.04); --illus-red: #c99858; --illus-gold: #c8c2aa; --illus-amber: #8a95b4; --illus-sage: #7b89a4; --illus-trunk: #727a90; --illus-water: #6e98d8; --illus-ink: #dfe3ee; --sun-opacity: 0.65; }
+  :root[data-theme="dark"][data-world="tokyo"] { --paper: #110d10; --ink: #f1e6eb; --ink-muted: #ab949e; --rule: rgba(241, 230, 235, 0.25); --badge-bg: rgba(241, 230, 235, 0.06); --badge-border: rgba(241, 230, 235, 0.22); --toggle-hover: rgba(241, 230, 235, 0.08); --sky-glow: rgba(232, 106, 138, 0.12); --horizon-glow: rgba(232, 106, 138, 0.07); --illus-red: #e86a8a; --illus-gold: #e5b85c; --illus-amber: #eb899f; --illus-sage: #7ab082; --illus-trunk: #99786e; --illus-water: #6da0e8; --illus-ink: #f1e6eb; --sun-opacity: 0.82; }
+  :root[data-theme="dark"][data-world="tokyo"][data-season="sakura"] { --paper: #110d10; --ink: #f1e6eb; --ink-muted: #ab949e; --rule: rgba(241, 230, 235, 0.25); --badge-bg: rgba(241, 230, 235, 0.06); --badge-border: rgba(241, 230, 235, 0.22); --toggle-hover: rgba(241, 230, 235, 0.08); --sky-glow: rgba(232, 106, 138, 0.12); --horizon-glow: rgba(232, 106, 138, 0.07); --illus-red: #e86a8a; --illus-gold: #e5b85c; --illus-amber: #eb899f; --illus-sage: #7ab082; --illus-trunk: #99786e; --illus-water: #6da0e8; --illus-ink: #f1e6eb; --sun-opacity: 0.82; }
+  :root[data-theme="dark"][data-world="tokyo"][data-season="summer"] { --paper: #11110e; --ink: #ece9df; --ink-muted: #a19c8e; --rule: rgba(236, 233, 223, 0.25); --badge-bg: rgba(236, 233, 223, 0.06); --badge-border: rgba(236, 233, 223, 0.22); --toggle-hover: rgba(236, 233, 223, 0.08); --sky-glow: rgba(232, 184, 72, 0.10); --horizon-glow: rgba(102, 156, 228, 0.08); --illus-red: #e66384; --illus-gold: #ecc054; --illus-amber: #ea835c; --illus-sage: #7cb076; --illus-trunk: #967862; --illus-water: #669ee6; --illus-ink: #ece9df; --sun-opacity: 0.94; }
+  :root[data-theme="dark"][data-world="tokyo"][data-season="autumn"] { --paper: #140e0c; --ink: #f0e4de; --ink-muted: #ab9087; --rule: rgba(240, 228, 222, 0.25); --badge-bg: rgba(240, 228, 222, 0.06); --badge-border: rgba(240, 228, 222, 0.22); --toggle-hover: rgba(240, 228, 222, 0.08); --sky-glow: rgba(226, 146, 56, 0.11); --horizon-glow: rgba(218, 94, 72, 0.09); --illus-red: #dc5f56; --illus-gold: #e6a444; --illus-amber: #de7446; --illus-sage: #9c9656; --illus-trunk: #94705d; --illus-water: #749bc4; --illus-ink: #f0e4de; --sun-opacity: 0.74; }
+  :root[data-theme="dark"][data-world="tokyo"][data-season="rain"] { --paper: #0a1018; --ink: #e2ebf3; --ink-muted: #8599ad; --rule: rgba(226, 235, 243, 0.25); --badge-bg: rgba(226, 235, 243, 0.06); --badge-border: rgba(226, 235, 243, 0.22); --toggle-hover: rgba(226, 235, 243, 0.08); --sky-glow: rgba(92, 156, 218, 0.14); --horizon-glow: rgba(232, 106, 138, 0.08); --illus-red: #e26e8e; --illus-gold: #9cb4cf; --illus-amber: #829cb8; --illus-sage: #659c8c; --illus-trunk: #857a77; --illus-water: #5ea0de; --illus-ink: #e2ebf3; --sun-opacity: 0.26; }
+  :root[data-theme="dark"][data-world="thar"] { --paper: #15110a; --ink: #f2e7d5; --ink-muted: #ab9678; --rule: rgba(242, 231, 213, 0.25); --badge-bg: rgba(242, 231, 213, 0.06); --badge-border: rgba(242, 231, 213, 0.22); --toggle-hover: rgba(242, 231, 213, 0.08); --sky-glow: rgba(232, 166, 62, 0.11); --horizon-glow: rgba(229, 141, 66, 0.08); --illus-red: #e58d42; --illus-gold: #e5a844; --illus-amber: #e89848; --illus-sage: #98a462; --illus-trunk: #9c7a5c; --illus-water: #7ba6c7; --illus-ink: #f2e7d5; --sun-opacity: 0.92; }
+  :root[data-theme="dark"][data-world="thar"][data-season="clear"] { --paper: #15110a; --ink: #f2e7d5; --ink-muted: #ab9678; --rule: rgba(242, 231, 213, 0.25); --badge-bg: rgba(242, 231, 213, 0.06); --badge-border: rgba(242, 231, 213, 0.22); --toggle-hover: rgba(242, 231, 213, 0.08); --sky-glow: rgba(232, 166, 62, 0.11); --horizon-glow: rgba(229, 141, 66, 0.08); --illus-red: #e58d42; --illus-gold: #e5a844; --illus-amber: #e89848; --illus-sage: #98a462; --illus-trunk: #9c7a5c; --illus-water: #7ba6c7; --illus-ink: #f2e7d5; --sun-opacity: 0.92; }
+  :root[data-theme="dark"][data-world="thar"][data-season="mirage"] { --paper: #181209; --ink: #f5e6cc; --ink-muted: #b09672; --rule: rgba(245, 230, 204, 0.25); --badge-bg: rgba(245, 230, 204, 0.06); --badge-border: rgba(245, 230, 204, 0.22); --toggle-hover: rgba(245, 230, 204, 0.08); --sky-glow: rgba(242, 172, 48, 0.14); --horizon-glow: rgba(238, 138, 64, 0.10); --illus-red: #ee8a40; --illus-gold: #f0af3c; --illus-amber: #eb8e42; --illus-sage: #a8a45a; --illus-trunk: #9c7654; --illus-water: #80a2be; --illus-ink: #f5e6cc; --sun-opacity: 0.98; }
+  :root[data-theme="dark"][data-world="thar"][data-season="dust"] { --paper: #17110b; --ink: #efe2d0; --ink-muted: #a8917c; --rule: rgba(239, 226, 208, 0.25); --badge-bg: rgba(239, 226, 208, 0.06); --badge-border: rgba(239, 226, 208, 0.22); --toggle-hover: rgba(239, 226, 208, 0.08); --sky-glow: rgba(218, 152, 82, 0.14); --horizon-glow: rgba(217, 135, 79, 0.09); --illus-red: #d9874f; --illus-gold: #d8a460; --illus-amber: #dc8e56; --illus-sage: #9a9668; --illus-trunk: #94755e; --illus-water: #879eb2; --illus-ink: #efe2d0; --sun-opacity: 0.48; }
+  :root[data-theme="dark"][data-world="thar"][data-season="night-wind"] { --paper: #0d0c10; --ink: #eae5ec; --ink-muted: #968fa0; --rule: rgba(234, 229, 236, 0.25); --badge-bg: rgba(234, 229, 236, 0.06); --badge-border: rgba(234, 229, 236, 0.22); --toggle-hover: rgba(234, 229, 236, 0.08); --sky-glow: rgba(136, 132, 182, 0.12); --horizon-glow: rgba(212, 141, 104, 0.08); --illus-red: #d48d68; --illus-gold: #d9b478; --illus-amber: #cc8964; --illus-sage: #85987a; --illus-trunk: #8e786e; --illus-water: #829ec4; --illus-ink: #eae5ec; --sun-opacity: 0.35; }
+  :root[data-theme="dark"][data-world="mariana"] { --paper: #07131a; --ink: #dff1f6; --ink-muted: #95bcc9; --rule: rgba(158, 196, 209, 0.25); --badge-bg: rgba(158, 196, 209, 0.06); --badge-border: rgba(158, 196, 209, 0.22); --toggle-hover: rgba(158, 196, 209, 0.11); --sky-glow: rgba(66, 184, 212, 0.14); --horizon-glow: rgba(90, 210, 200, 0.08); --illus-red: #f08a6c; --illus-gold: #7ee0d2; --illus-amber: #5aa8c9; --illus-sage: #4fb99f; --illus-trunk: #4a768a; --illus-water: #5ec2eb; --illus-ink: #dff1f6; --sun-opacity: 0.85; }
+  :root[data-theme="dark"][data-world="mariana"][data-season="abyss"] { --paper: #07131a; --ink: #dff1f6; --ink-muted: #95bcc9; --rule: rgba(158, 196, 209, 0.25); --badge-bg: rgba(158, 196, 209, 0.06); --badge-border: rgba(158, 196, 209, 0.22); --toggle-hover: rgba(158, 196, 209, 0.11); --sky-glow: rgba(66, 184, 212, 0.14); --horizon-glow: rgba(90, 210, 200, 0.08); --illus-red: #f08a6c; --illus-gold: #7ee0d2; --illus-amber: #5aa8c9; --illus-sage: #4fb99f; --illus-trunk: #4a768a; --illus-water: #5ec2eb; --illus-ink: #dff1f6; --sun-opacity: 0.85; }
+  :root[data-theme="dark"][data-world="mariana"][data-season="vents"] { --paper: #0a1216; --ink: #e6eff2; --ink-muted: #a0b8c0; --rule: rgba(160, 184, 192, 0.25); --badge-bg: rgba(160, 184, 192, 0.06); --badge-border: rgba(160, 184, 192, 0.22); --toggle-hover: rgba(160, 184, 192, 0.11); --sky-glow: rgba(90, 168, 201, 0.12); --horizon-glow: rgba(240, 138, 108, 0.18); --illus-red: #f29168; --illus-gold: #ebb86c; --illus-amber: #d9805a; --illus-sage: #5cb39c; --illus-trunk: #5d7480; --illus-water: #64b6d9; --illus-ink: #e6eff2; --sun-opacity: 0.85; }
+  :root[data-theme="dark"][data-world="mariana"][data-season="biolum"] { --paper: #06151c; --ink: #dff6f4; --ink-muted: #8ec4c0; --rule: rgba(142, 196, 192, 0.25); --badge-bg: rgba(142, 196, 192, 0.06); --badge-border: rgba(142, 196, 192, 0.22); --toggle-hover: rgba(142, 196, 192, 0.11); --sky-glow: rgba(110, 232, 216, 0.18); --horizon-glow: rgba(94, 194, 235, 0.12); --illus-red: #6ee8d8; --illus-gold: #8ef2e0; --illus-amber: #5cc8e8; --illus-sage: #5ad4ae; --illus-trunk: #4d7d8c; --illus-water: #68d4f5; --illus-ink: #dff6f4; --sun-opacity: 0.90; }
+  :root[data-theme="dark"][data-world="mariana"][data-season="current"] { --paper: #081620; --ink: #deeff6; --ink-muted: #8db4c8; --rule: rgba(141, 180, 200, 0.25); --badge-bg: rgba(141, 180, 200, 0.06); --badge-border: rgba(141, 180, 200, 0.22); --toggle-hover: rgba(141, 180, 200, 0.11); --sky-glow: rgba(94, 194, 235, 0.16); --horizon-glow: rgba(79, 185, 159, 0.10); --illus-red: #eb896c; --illus-gold: #7ad4cc; --illus-amber: #5daed4; --illus-sage: #4eb5a2; --illus-trunk: #4b778c; --illus-water: #62c8f0; --illus-ink: #deeff6; --sun-opacity: 0.85; }
 
   * { box-sizing: border-box; }
   button { font: inherit; }
@@ -777,11 +695,11 @@
 
   .horizon {
     position: relative;
-    z-index: 1;
+    z-index: 2;
     width: 100%;
     margin: 0;
     padding-top: 0;
-    overflow: hidden;
+    overflow: visible;
     user-select: none;
     -webkit-user-select: none;
     touch-action: none;
@@ -793,6 +711,8 @@
   }
 
   .horizon-bar {
+    position: relative;
+    z-index: 3;
     width: 100%;
     max-width: 35.5rem;
     margin: 0 auto;
@@ -938,37 +858,136 @@
     background: var(--badge-bg);
   }
 
-  .season-pill {
+  .horizon-pills {
     justify-self: end;
-    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
     margin-right: -8px;
+    position: relative;
+    min-width: 0;
+  }
+  .world-picker {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .world-pill,
+  .season-pill {
+    flex: none;
     appearance: none;
     background: transparent;
-    border: 0;
+    border: 1px solid transparent;
     padding: 4px 8px;
     border-radius: 999px;
     font-family: var(--mono);
     font-size: 10.5px;
     line-height: 1.25;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
     text-transform: lowercase;
     color: var(--ink-muted);
-    opacity: 0.52;
+    opacity: 0.58;
     cursor: pointer;
-    transition: opacity 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+    white-space: nowrap;
+    transition: opacity 0.18s ease, color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
   }
+  .world-pill:hover,
+  .world-pill:focus-visible,
+  .world-pill[aria-expanded="true"],
   .season-pill:hover,
   .season-pill:focus-visible {
-    opacity: 0.95;
+    opacity: 0.96;
     color: var(--ink);
     background: var(--toggle-hover);
     outline: none;
+  }
+  .world-pill[aria-expanded="true"] {
+    border-color: var(--badge-border);
+  }
+  .world-pill-prefix {
+    opacity: 0.65;
+  }
+  .pills-sep {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-muted);
+    opacity: 0.35;
+    pointer-events: none;
+    user-select: none;
+  }
+  .world-menu {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 8px);
+    z-index: 30;
+    min-width: 184px;
+    padding: 6px;
+    border: 1px solid var(--badge-border);
+    border-radius: 10px;
+    background: var(--paper);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .world-menu.is-open {
+    display: flex;
+  }
+  .world-opt {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    border-radius: 6px;
+    padding: 5px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.3;
+    color: var(--ink-muted);
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .world-opt:hover,
+  .world-opt:focus-visible {
+    background: var(--toggle-hover);
+    color: var(--ink);
+    outline: none;
+  }
+  .world-opt.is-active {
+    color: var(--illus-red);
+    background: var(--badge-bg);
+  }
+  .world-opt-meta {
+    font-size: 9.5px;
+    opacity: 0.6;
+  }
+  .world-menu-playground {
+    margin-top: 4px;
+    padding: 6px 8px 4px;
+    border-top: 1px solid var(--rule);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1.3;
+    color: var(--ink-muted);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .world-menu-playground:hover,
+  .world-menu-playground:focus-visible {
+    color: var(--ink);
   }
 
   .horizon svg {
     display: block;
     width: 100%;
     height: clamp(155px, max(23svh, 15vw), 380px);
+    overflow: hidden;
   }
 
   .illus-red    { stroke: var(--illus-red); transition: stroke 3s ease; }
@@ -1002,7 +1021,45 @@
     50% { transform: translate(2.5px, -3.5px); opacity: 0.88; }
   }
 
+  .headlamp-cone {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+  :root[data-world="moon"] .headlamp-cone,
+  :root[data-world="mariana"] .headlamp-cone,
+  :root[data-theme="dark"] .headlamp-cone {
+    opacity: 0.9;
+  }
+  :root[data-world="moon"] .sky-stars { opacity: 0.78; }
+  :root[data-world="moon"][data-season="solar"] .sky-stars { opacity: 0.42; }
+  :root[data-world="moon"][data-season="eclipse"] .sky-stars,
+  :root[data-world="moon"][data-season="night"] .sky-stars { opacity: 0.92; }
+  :root[data-world="mariana"] .sky-stars { opacity: 0.24; }
+  :root[data-world="mariana"][data-season="biolum"] .sky-stars { opacity: 0.56; }
+  :root:not([data-world="moon"]):not([data-world="mariana"]) .sky-stars {
+    opacity: 0;
+    transition: opacity 1.4s ease;
+  }
+
+  :root:not([data-world="delhi"]) #delhi-sky { display: none; }
+  :root[data-world="delhi"] #biome-sky,
+  :root[data-world="delhi"] #bg-parallax,
+  :root[data-world="delhi"] #terrain-fill,
+  :root[data-world="delhi"] #terrain-line { display: none; }
+  :root[data-world="delhi"] #biome-water-surface { opacity: 0; }
+  :root:not([data-world="delhi"]) #biome-water-surface { opacity: 0.6; }
+  :root[data-world="moon"] #biome-water-surface,
+  :root[data-world="thar"] #biome-water-surface {
+    stroke: var(--illus-amber);
+    stroke-dasharray: 4 7;
+    opacity: 0.35;
+  }
+
   @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .headlamp-cone { opacity: 0.9; }
+    :root:not([data-theme="light"]):not([data-world="moon"]):not([data-world="mariana"]) .sky-stars { opacity: 0.72; }
+    :root:not([data-theme="light"]) .sky-orb { opacity: 0.68; }
     :root:not([data-theme="light"]) .sun-core,
     :root:not([data-theme="light"]) .sun-halo,
     :root:not([data-theme="light"]) .wx-summer.wx-summer-rays { opacity: 0; }
@@ -1012,6 +1069,8 @@
     :root:not([data-theme="light"])[data-season="autumn"] .fireflies { opacity: 0.36; }
     :root:not([data-theme="light"])[data-season="monsoon"] .fireflies { opacity: 0; }
   }
+  :root[data-theme="dark"]:not([data-world="moon"]):not([data-world="mariana"]) .sky-stars { opacity: 0.72; }
+  :root[data-theme="dark"] .sky-orb { opacity: 0.68; }
   :root[data-theme="dark"] .sun-core,
   :root[data-theme="dark"] .sun-halo,
   :root[data-theme="dark"] .wx-summer.wx-summer-rays { opacity: 0; }
@@ -1033,17 +1092,86 @@
     text-underline-offset: 0.22em;
   }
 
-  /* Weather overlays crossfade by data-season */
+  /* Weather & atmosphere overlays crossfade by data-world + data-season */
   .wx {
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.65s ease;
   }
-  :root[data-season="spring"] .wx-spring { opacity: 0.82; }
-  :root[data-season="summer"] .wx-summer { opacity: 0.74; }
-  :root[data-season="monsoon"] .wx-monsoon { opacity: 0.65; }
-  :root[data-season="monsoon"].is-cycling .wx-monsoon { opacity: 0.78; }
-  :root[data-season="autumn"] .wx-autumn { opacity: 0.76; }
+  :root[data-world="delhi"][data-season="spring"] .wx-spring,
+  :root[data-world="nyc"][data-season="spring"] .wx-spring,
+  :root[data-world="tokyo"][data-season="sakura"] .wx-spring { opacity: 0.82; }
+
+  :root[data-world="delhi"][data-season="summer"] .wx-summer,
+  :root[data-world="tokyo"][data-season="summer"] .wx-summer,
+  :root[data-world="nyc"][data-season="summer"] .wx-summer,
+  :root[data-world="coast"][data-season="sun"] .wx-summer { opacity: 0.74; }
+  :root[data-world="thar"][data-season="mirage"] .wx-summer { opacity: 0.86; }
+
+  :root[data-world="delhi"][data-season="monsoon"] .wx-monsoon,
+  :root[data-world="coast"][data-season="monsoon"] .wx-monsoon,
+  :root[data-world="tokyo"][data-season="rain"] .wx-monsoon { opacity: 0.65; }
+  :root[data-world="delhi"][data-season="monsoon"].is-cycling .wx-monsoon,
+  :root[data-world="coast"][data-season="monsoon"].is-cycling .wx-monsoon,
+  :root[data-world="tokyo"][data-season="rain"].is-cycling .wx-monsoon { opacity: 0.78; }
+
+  :root[data-world="delhi"][data-season="autumn"] .wx-autumn,
+  :root[data-world="himalayas"][data-season="autumn"] .wx-autumn,
+  :root[data-world="nyc"][data-season="autumn"] .wx-autumn,
+  :root[data-world="tokyo"][data-season="autumn"] .wx-autumn { opacity: 0.76; }
+
+  :root[data-world="delhi"][data-season="autumn"] .wx-mist { opacity: 0.45; }
+  :root[data-world="himalayas"][data-season="mist"] .wx-mist,
+  :root[data-world="coast"][data-season="mist"] .wx-mist { opacity: 0.72; }
+
+  :root[data-world="nyc"][data-season="snow"] .wx-snow,
+  :root[data-world="himalayas"][data-season="snow"] .wx-snow { opacity: 0.82; }
+  .wx-snow circle {
+    fill: var(--illus-water);
+    fill-opacity: 0.58;
+  }
+
+  :root[data-world="thar"][data-season="dust"] .wx-dust { opacity: 0.82; }
+  :root[data-world="thar"][data-season="night-wind"] .wx-dust { opacity: 0.46; }
+
+  :root[data-world="mariana"][data-season="biolum"] .wx-biolum { opacity: 0.90; }
+  :root[data-world="mariana"][data-season="vents"] .wx-biolum { opacity: 0.56; }
+  .biolum-mote { animation: biolum-pulse 4.4s ease-in-out infinite; }
+  .biolum-mote.illus-gold { fill: var(--illus-gold); }
+  .biolum-mote.illus-water { fill: var(--illus-water); }
+  @keyframes biolum-pulse {
+    0%, 100% { transform: translate(0, 0) scale(0.85); opacity: 0.25; }
+    50% { transform: translate(3px, -5px) scale(1.25); opacity: 0.92; }
+  }
+
+  .snow-a { animation: snow-fall 6.5s linear -1.4s infinite; }
+  .snow-b { animation: snow-fall 8.2s linear -4.1s infinite; }
+  @keyframes snow-fall {
+    0% { transform: translate(12px, -32px); opacity: 0; }
+    15% { opacity: 0.85; }
+    85% { opacity: 0.85; }
+    100% { transform: translate(-24px, 72px); opacity: 0; }
+  }
+
+  .dust-drift { animation: dust-sweep 4.2s linear infinite; }
+  @keyframes dust-sweep {
+    0% { transform: translate(60px, 4px); opacity: 0; }
+    18% { opacity: 0.85; }
+    82% { opacity: 0.85; }
+    100% { transform: translate(-90px, -6px); opacity: 0; }
+  }
+
+  .fx-mote { stroke: var(--ink-muted); opacity: 0.36; }
+  .dust-puff { stroke: var(--illus-amber); fill: none; opacity: 0.7; animation: puff-fade 0.45s ease-out forwards; pointer-events: none; }
+  @keyframes puff-fade { 0% { opacity: 0.75; r: 1.2; } 100% { opacity: 0; r: 5.2; } }
+  .beacon-dot { fill: var(--illus-red); animation: beacon-blink 2.2s ease-in-out infinite; }
+  @keyframes beacon-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.22; } }
+  .train-pass { animation: train-zip 5.6s linear infinite; }
+  @keyframes train-zip { 0% { transform: translateX(-110px); opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translateX(260px); opacity: 0; } }
+  .lunar-meteor { animation: meteor-shoot 7.5s ease-out infinite; cursor: pointer; }
+  @keyframes meteor-shoot { 0%, 72% { transform: translate(0, 0); opacity: 0; } 76% { opacity: 0.95; } 88% { transform: translate(85px, 36px); opacity: 0; } 100% { opacity: 0; } }
+  .abyss-bubble { animation: bubble-rise 5.4s linear infinite; }
+  @keyframes bubble-rise { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 0.65; } 85% { opacity: 0.4; } 100% { transform: translateY(-64px); opacity: 0; } }
 
   .summer-rise {
     animation: summer-shimmer 7.5s ease-in-out -2.4s infinite;
@@ -1158,6 +1286,9 @@
     .landmark-cue {
       display: none;
     }
+    .ride-controls {
+      margin-left: -6px;
+    }
     .sec-btn {
       padding: 2px 5px;
     }
@@ -1175,6 +1306,23 @@
     }
     .horizon-bar {
       padding: 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .horizon-pills {
+      margin-right: -6px;
+      gap: 1px;
+    }
+    .world-pill-prefix {
+      display: none;
+    }
+    .world-pill,
+    .season-pill {
+      padding: 4px 6px;
+      font-size: 10px;
+      letter-spacing: 0.03em;
     }
     .horizon svg {
       height: clamp(148px, 23svh, 198px);
@@ -1211,7 +1359,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    body, a, .theme-toggle, .sound-toggle, .keys-toggle, .whisper, .section, #sky-layer, .kite, .wx, .summer-rise, .petal-drift, .leaf-drift, .rain-a, .rain-b, .night-star, .firefly, .yamuna-boat {
+    body, a, .theme-toggle, .sound-toggle, .keys-toggle, .world-pill, .season-pill, .world-menu, .headlamp-cone, .whisper, .section, #sky-layer, .kite, .wx, .summer-rise, .petal-drift, .leaf-drift, .rain-a, .rain-b, .snow-a, .snow-b, .dust-drift, .biolum-mote, .lunar-meteor, .abyss-bubble, .train-pass, .beacon-dot, .dust-puff, .night-star, .firefly, .yamuna-boat {
       transition: none;
       animation: none;
     }
@@ -1223,7 +1371,7 @@
 <a class="skip-link" href="#main">Skip to content</a>
 
 <div class="top-controls">
-  <a class="worlds-link" href="worlds.html" aria-label="Infinite horizons playground" title="Other horizons — Himalayas, Coast, NYC, Moon (W)">
+  <a class="worlds-link" id="worlds-link" href="worlds.html" aria-label="Infinite horizons playground" title="Infinite horizons playground (W)">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="m3 18 6-9 5 6 3-4 4 7H3Z"/>
       <circle cx="17" cy="6" r="2"/>
@@ -1231,7 +1379,7 @@
     <span>worlds</span>
   </a>
   <button class="keys-toggle" id="keys-toggle" type="button" aria-label="Keyboard shortcuts" aria-pressed="false" title="Keyboard shortcuts (?)">?</button>
-  <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Toggle ambient sound" aria-pressed="false" title="Toggle seasonal soundscape (M)">
+  <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Toggle ambient sound" aria-pressed="false" title="Toggle biome soundscape (M)">
     <svg class="icon-sound-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
       <line x1="22" y1="9" x2="16" y2="15"/>
@@ -1426,7 +1574,7 @@
           <button class="copy-btn" id="copy-email" type="button" aria-label="Copy email address" title="Copy email address">copy</button>
         </li>
       </ul>
-      <p class="sec-notes"><a href="now.html">Now &amp; stack</a> &middot; <a href="worlds.html">Infinite horizons playground &rarr;</a></p>
+      <p class="sec-notes"><a href="now.html">Now &amp; stack</a> &middot; <a href="worlds.html" id="elsewhere-worlds-link">Infinite horizons playground &rarr;</a></p>
     </section>
   </div>
 </main>
@@ -1445,10 +1593,31 @@
       <button class="sec-btn" type="button" data-stop="2" title="Open source (3)">03</button>
       <button class="sec-btn" type="button" data-stop="3" title="Elsewhere (4)">04</button>
     </nav>
-    <button class="season-pill" id="season-pill" type="button" title="Click to change season (S)">spring</button>
+    <div class="horizon-pills">
+      <div class="world-picker" id="world-picker">
+        <button class="world-pill" id="world-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="world-menu" title="Switch horizon world ([ / ])"><span class="world-pill-prefix">world: </span><span id="world-pill-name">delhi</span></button>
+        <div class="world-menu" id="world-menu" role="menu" aria-label="Choose homepage world">
+          <button class="world-opt is-active" type="button" role="menuitemradio" aria-checked="true" data-home-world="delhi"><span>New Delhi</span><span class="world-opt-meta">cyclist</span></button>
+          <button class="world-opt" type="button" role="menuitemradio" aria-checked="false" data-home-world="himalayas"><span>Himalayas</span><span class="world-opt-meta">alpine</span></button>
+          <button class="world-opt" type="button" role="menuitemradio" aria-checked="false" data-home-world="coast"><span>Coast</span><span class="world-opt-meta">konkan</span></button>
+          <button class="world-opt" type="button" role="menuitemradio" aria-checked="false" data-home-world="nyc"><span>NYC</span><span class="world-opt-meta">skyline</span></button>
+          <button class="world-opt" type="button" role="menuitemradio" aria-checked="false" data-home-world="moon"><span>Moon</span><span class="world-opt-meta">0.16g</span></button>
+          <button class="world-opt" type="button" role="menuitemradio" aria-checked="false" data-home-world="tokyo"><span>Tokyo</span><span class="world-opt-meta">rail</span></button>
+          <button class="world-opt" type="button" role="menuitemradio" aria-checked="false" data-home-world="thar"><span>Thar</span><span class="world-opt-meta">dunes</span></button>
+          <button class="world-opt" type="button" role="menuitemradio" aria-checked="false" data-home-world="mariana"><span>Mariana</span><span class="world-opt-meta">trench</span></button>
+          <a class="world-menu-playground" id="world-menu-playground" href="worlds.html"><span>Worlds playground</span><span aria-hidden="true">&rarr;</span></a>
+        </div>
+      </div>
+      <span class="pills-sep" aria-hidden="true">&middot;</span>
+      <button class="season-pill" id="season-pill" type="button" title="Cycle weather / atmosphere (S)">spring</button>
+    </div>
   </div>
 <svg id="horizon-svg" viewBox="0 62 1440 214" preserveAspectRatio="xMidYMax slice" role="presentation">
-  <defs>
+  <defs id="static-defs">
+    <linearGradient id="headlamp-grad" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="var(--illus-gold)" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="var(--illus-gold)" stop-opacity="0"/>
+    </linearGradient>
     <g id="sky-tile">
       <g class="illus-ink" stroke-width="1.05" stroke-opacity=".62"><path d="M405.5 94.0q3.2 -4.5 6.5 0q3.2 -4.5 6.5 0"/><path d="M428.5 85.0q2.8 -3.8 5.5 0q2.8 -3.8 5.5 0"/><path d="M449.8 98.0q3.1 -4.3 6.2 0q3.1 -4.3 6.2 0"/><path d="M926.8 88.0q2.6 -3.6 5.2 0q2.6 -3.6 5.2 0"/><path d="M1573.8 92.0q3.1 -4.3 6.2 0q3.1 -4.3 6.2 0"/><path d="M1598.7 83.0q2.7 -3.7 5.3 0q2.7 -3.7 5.3 0"/><path d="M2034.2 89.0q2.9 -4.0 5.9 0q2.9 -4.0 5.9 0"/><path d="M2454.5 96.0q2.8 -3.8 5.5 0q2.8 -3.8 5.5 0"/><path d="M2477.1 86.0q2.4 -3.4 4.9 0q2.4 -3.4 4.9 0"/></g>
       <g class="illus-amber" stroke-width=".75" stroke-opacity=".28"><path d="M320.0 74.0L331.0 74.1L342.0 74.5L353.0 74.3L364.0 74.0"/><path d="M328.0 78.0L336.7 78.3L345.3 77.9L354.0 78.0"/><path d="M820.0 72.0L830.4 72.3L840.8 72.6L851.2 72.8L861.6 71.5L872.0 72.0"/><path d="M828.0 76.0L839.3 76.3L850.7 75.9L862.0 76.0"/><path d="M1380.0 78.0L1389.5 78.4L1399.0 77.8L1408.5 77.6L1418.0 78.0"/><path d="M1388.0 82.0L1398.0 81.6L1408.0 82.0"/><path d="M1860.0 73.0L1869.6 72.5L1879.2 72.5L1888.8 73.3L1898.4 73.6L1908.0 73.0"/><path d="M1868.0 77.0L1878.0 77.3L1888.0 76.9L1898.0 77.0"/><path d="M2340.0 76.0L2350.5 76.3L2361.0 76.0L2371.5 75.7L2382.0 76.0"/><path d="M2348.0 80.0L2360.0 79.7L2372.0 80.0"/><path d="M2740.0 72.0L2749.2 72.3L2758.4 72.1L2767.6 71.5L2776.8 71.3L2786.0 72.0"/><path d="M2748.0 76.0L2757.3 75.7L2766.7 75.4L2776.0 76.0"/></g>
@@ -1563,46 +1732,63 @@
       <g class="illus-water" stroke-width="1.15" stroke-opacity=".85"><path d="M12.0 250.0L21.6 249.8L31.2 250.4L40.8 250.1L50.4 249.8L60.0 250.0"/><path d="M75.0 250.0L84.3 250.2L93.7 249.7L103.0 250.0"/><path d="M118.0 250.0L127.8 249.7L137.6 249.6L147.4 250.4L157.2 249.8L167.0 250.0"/><path d="M179.0 250.0L189.7 250.1L200.3 249.6L211.0 250.0"/><path d="M232.0 250.0L242.5 250.0L253.0 250.0"/><path d="M276.0 250.0L285.3 250.3L294.7 249.9L304.0 250.0"/><path d="M326.0 250.0L335.3 249.7L344.7 249.9L354.0 250.0"/><path d="M369.0 250.0L380.0 250.4L391.0 250.0"/><path d="M415.0 250.0L425.3 250.3L435.7 249.8L446.0 250.0"/><path d="M462.0 250.0L471.6 250.1L481.2 250.4L490.8 250.1L500.4 250.0L510.0 250.0"/><path d="M527.0 250.0L536.4 249.7L545.8 250.4L555.2 250.0L564.6 250.3L574.0 250.0"/><path d="M594.0 250.0L605.0 249.8L616.0 250.1L627.0 250.0"/><path d="M655.0 250.0L664.8 250.0L674.6 249.6L684.4 249.6L694.2 250.1L704.0 250.0"/><path d="M730.0 250.0L739.4 250.2L748.8 250.2L758.2 249.8L767.6 250.1L777.0 250.0"/><path d="M800.0 250.0L809.7 249.8L819.3 250.4L829.0 250.0"/><path d="M854.0 250.0L865.2 249.9L876.5 250.1L887.8 250.2L899.0 250.0"/><path d="M925.0 250.0L937.0 250.2L949.0 250.0"/><path d="M973.0 250.0L983.0 250.3L993.0 250.0"/><path d="M1012.0 250.0L1021.3 250.3L1030.7 250.0L1040.0 250.0"/><path d="M1060.0 250.0L1071.0 250.2L1082.0 250.0"/><path d="M1116.0 250.0L1126.3 249.9L1136.7 250.2L1147.0 250.0"/><path d="M1174.0 250.0L1186.5 249.6L1199.0 250.0"/><path d="M1222.0 250.0L1234.0 250.2L1246.0 250.0"/><path d="M1274.0 250.0L1283.5 250.0L1293.0 249.8L1302.5 250.0L1312.0 250.0"/><path d="M1337.0 250.0L1346.4 249.6L1355.8 250.2L1365.2 250.2L1374.6 249.9L1384.0 250.0"/><path d="M1396.0 250.0L1406.8 249.9L1417.5 249.6L1428.2 249.7L1439.0 250.0"/><path d="M1457.0 250.0L1465.7 250.2L1474.3 250.0L1483.0 250.0"/><path d="M1505.0 250.0L1514.4 249.6L1523.8 250.1L1533.2 250.2L1542.6 249.9L1552.0 250.0"/><path d="M1566.0 250.0L1575.6 250.3L1585.2 249.7L1594.8 249.6L1604.4 249.6L1614.0 250.0"/><path d="M1634.0 250.0L1643.0 250.0L1652.0 249.9L1661.0 249.6L1670.0 250.0"/><path d="M1685.0 250.0L1694.0 249.8L1703.0 250.0"/><path d="M1736.0 250.0L1745.2 249.7L1754.4 250.2L1763.6 250.4L1772.8 250.0L1782.0 250.0"/><path d="M1805.0 250.0L1814.2 249.6L1823.4 250.1L1832.6 250.0L1841.8 250.1L1851.0 250.0"/><path d="M1885.0 250.0L1897.0 250.2L1909.0 250.0"/><path d="M1933.0 250.0L1942.2 250.1L1951.4 249.6L1960.6 249.9L1969.8 249.7L1979.0 250.0"/><path d="M1992.0 250.0L2003.0 250.4L2014.0 249.7L2025.0 250.0"/><path d="M2048.0 250.0L2057.5 249.6L2067.0 250.0"/><path d="M2092.0 250.0L2101.0 250.3L2110.0 250.0"/><path d="M2132.0 250.0L2143.0 250.4L2154.0 250.0"/><path d="M2173.0 250.0L2185.0 249.7L2197.0 250.0"/><path d="M2230.0 250.0L2239.3 249.9L2248.7 249.6L2258.0 250.0"/><path d="M2271.0 250.0L2280.5 250.1L2290.0 249.7L2299.5 249.7L2309.0 250.0"/><path d="M2331.0 250.0L2341.4 250.4L2351.8 249.7L2362.2 249.7L2372.6 249.9L2383.0 250.0"/><path d="M2407.0 250.0L2416.7 249.9L2426.3 249.8L2436.0 250.0"/><path d="M2448.0 250.0L2458.5 250.0L2469.0 249.6L2479.5 250.3L2490.0 250.0"/><path d="M2508.0 250.0L2518.2 249.6L2528.5 249.7L2538.8 249.8L2549.0 250.0"/><path d="M2562.0 250.0L2571.8 250.2L2581.6 250.3L2591.4 250.4L2601.2 250.1L2611.0 250.0"/><path d="M2626.0 250.0L2637.3 250.1L2648.7 250.4L2660.0 250.0"/><path d="M2675.0 250.0L2685.5 250.4L2696.0 250.2L2706.5 249.7L2717.0 250.0"/><path d="M2750.0 250.0L2759.7 250.2L2769.3 250.2L2779.0 250.0"/><path d="M2811.0 250.0L2820.6 249.9L2830.2 250.1L2839.8 250.1L2849.4 249.9L2859.0 250.0"/><path d="M13.0 255.0L23.0 255.2L33.0 254.6L43.0 254.6L53.0 255.2L63.0 255.0"/><path d="M93.0 255.0L105.5 254.8L118.0 255.0"/><path d="M139.0 255.0L150.2 255.1L161.5 254.6L172.8 254.9L184.0 255.0"/><path d="M203.0 255.0L212.0 254.7L221.0 254.7L230.0 254.6L239.0 255.0"/><path d="M257.0 255.0L266.2 254.7L275.4 254.8L284.6 255.3L293.8 254.6L303.0 255.0"/><path d="M325.0 255.0L336.0 255.3L347.0 255.2L358.0 254.8L369.0 255.0"/><path d="M401.0 255.0L410.8 254.8L420.5 255.0L430.2 255.4L440.0 255.0"/><path d="M462.0 255.0L473.0 255.2L484.0 254.8L495.0 255.0"/><path d="M528.0 255.0L538.5 254.8L549.0 254.9L559.5 254.6L570.0 255.0"/><path d="M598.0 255.0L607.8 255.4L617.6 254.6L627.4 255.4L637.2 255.4L647.0 255.0"/><path d="M661.0 255.0L669.7 254.7L678.3 255.0L687.0 255.0"/><path d="M701.0 255.0L711.3 255.0L721.7 254.9L732.0 255.0"/><path d="M751.0 255.0L760.4 254.7L769.8 254.7L779.2 254.9L788.6 255.1L798.0 255.0"/><path d="M819.0 255.0L828.2 255.1L837.5 255.4L846.8 254.7L856.0 255.0"/><path d="M877.0 255.0L886.6 255.4L896.2 254.9L905.8 254.9L915.4 255.0L925.0 255.0"/><path d="M939.0 255.0L950.2 255.1L961.5 254.9L972.8 254.7L984.0 255.0"/><path d="M1012.0 255.0L1021.6 255.2L1031.2 254.9L1040.8 254.6L1050.4 255.4L1060.0 255.0"/><path d="M1072.0 255.0L1081.2 255.0L1090.5 255.0L1099.8 254.7L1109.0 255.0"/><path d="M1140.0 255.0L1150.5 254.8L1161.0 254.8L1171.5 255.1L1182.0 255.0"/><path d="M1208.0 255.0L1217.6 254.8L1227.2 255.2L1236.8 254.7L1246.4 255.4L1256.0 255.0"/><path d="M1270.0 255.0L1279.0 255.3L1288.0 255.0"/><path d="M1300.0 255.0L1310.2 254.9L1320.5 254.9L1330.8 254.9L1341.0 255.0"/><path d="M1368.0 255.0L1378.2 255.0L1388.5 255.1L1398.8 255.1L1409.0 255.0"/><path d="M1433.0 255.0L1444.0 255.4L1455.0 254.7L1466.0 255.4L1477.0 255.0"/><path d="M1490.0 255.0L1499.3 255.2L1508.7 255.4L1518.0 255.0"/><path d="M1536.0 255.0L1546.0 255.2L1556.0 255.1L1566.0 254.9L1576.0 255.0"/><path d="M1604.0 255.0L1614.5 254.9L1625.0 255.0"/><path d="M1657.0 255.0L1668.2 254.8L1679.5 254.6L1690.8 255.3L1702.0 255.0"/><path d="M1721.0 255.0L1730.5 255.1L1740.0 255.0"/><path d="M1774.0 255.0L1783.0 255.1L1792.0 255.4L1801.0 255.0"/><path d="M1821.0 255.0L1830.0 254.8L1839.0 255.1L1848.0 255.0"/><path d="M1868.0 255.0L1877.3 254.7L1886.7 254.6L1896.0 255.0"/><path d="M1908.0 255.0L1918.5 255.2L1929.0 255.4L1939.5 254.6L1950.0 255.0"/><path d="M1974.0 255.0L1984.0 254.7L1994.0 254.9L2004.0 255.0"/><path d="M2029.0 255.0L2038.2 255.4L2047.5 255.1L2056.8 254.9L2066.0 255.0"/><path d="M2094.0 255.0L2103.2 255.2L2112.5 255.4L2121.8 255.3L2131.0 255.0"/><path d="M2156.0 255.0L2168.0 255.1L2180.0 255.0"/><path d="M2212.0 255.0L2222.0 254.8L2232.0 254.7L2242.0 255.2L2252.0 255.0"/><path d="M2268.0 255.0L2277.2 255.4L2286.5 255.3L2295.8 254.6L2305.0 255.0"/><path d="M2317.0 255.0L2328.0 254.9L2339.0 255.0"/><path d="M2373.0 255.0L2384.0 254.8L2395.0 254.9L2406.0 254.7L2417.0 255.0"/><path d="M2449.0 255.0L2458.7 254.7L2468.3 255.0L2478.0 255.0"/><path d="M2512.0 255.0L2522.0 255.0L2532.0 255.3L2542.0 254.7L2552.0 254.6L2562.0 255.0"/><path d="M2577.0 255.0L2586.7 254.8L2596.3 255.4L2606.0 255.0"/><path d="M2624.0 255.0L2635.0 255.1L2646.0 255.1L2657.0 255.3L2668.0 255.0"/><path d="M2694.0 255.0L2703.3 254.8L2712.7 254.9L2722.0 255.0"/><path d="M2736.0 255.0L2744.8 254.9L2753.5 255.1L2762.2 255.0L2771.0 255.0"/><path d="M2785.0 255.0L2797.0 254.6L2809.0 255.0"/><path d="M2821.0 255.0L2830.0 255.1L2839.0 255.0"/><path d="M7.0 260.0L19.0 260.0L31.0 260.0"/><path d="M49.0 260.0L58.0 260.1L67.0 260.0"/><path d="M91.0 260.0L99.8 260.0L108.5 259.9L117.2 259.9L126.0 260.0"/><path d="M153.0 260.0L163.2 260.4L173.5 260.4L183.8 260.3L194.0 260.0"/><path d="M227.0 260.0L237.2 259.9L247.5 260.1L257.8 260.4L268.0 260.0"/><path d="M301.0 260.0L310.8 259.6L320.5 260.3L330.2 259.9L340.0 260.0"/><path d="M355.0 260.0L363.7 260.1L372.3 260.3L381.0 260.0"/><path d="M393.0 260.0L401.8 260.2L410.5 259.8L419.2 260.0L428.0 260.0"/><path d="M462.0 260.0L471.6 259.9L481.2 259.7L490.8 260.4L500.4 260.4L510.0 260.0"/><path d="M538.0 260.0L547.5 260.1L557.0 260.3L566.5 260.4L576.0 260.0"/><path d="M588.0 260.0L597.5 259.9L607.0 260.1L616.5 259.9L626.0 260.0"/><path d="M659.0 260.0L670.5 259.9L682.0 260.0"/><path d="M705.0 260.0L714.6 260.3L724.2 260.4L733.8 260.2L743.4 259.8L753.0 260.0"/><path d="M786.0 260.0L796.0 259.7L806.0 260.0L816.0 260.0"/><path d="M850.0 260.0L860.0 259.7L870.0 260.3L880.0 259.8L890.0 260.2L900.0 260.0"/><path d="M913.0 260.0L922.4 260.4L931.8 260.4L941.2 260.0L950.6 260.0L960.0 260.0"/><path d="M977.0 260.0L988.0 259.7L999.0 260.4L1010.0 260.0"/><path d="M1028.0 260.0L1039.5 259.9L1051.0 260.0"/><path d="M1066.0 260.0L1075.5 260.4L1085.0 260.0"/><path d="M1102.0 260.0L1111.5 260.2L1121.0 259.7L1130.5 259.8L1140.0 260.0"/><path d="M1164.0 260.0L1173.6 259.7L1183.2 259.7L1192.8 260.0L1202.4 260.2L1212.0 260.0"/><path d="M1245.0 260.0L1256.5 259.8L1268.0 260.0"/><path d="M1302.0 260.0L1312.7 260.2L1323.3 260.1L1334.0 260.0"/><path d="M1364.0 260.0L1373.8 260.4L1383.5 260.2L1393.2 260.2L1403.0 260.0"/><path d="M1427.0 260.0L1438.2 259.8L1449.5 259.7L1460.8 259.6L1472.0 260.0"/><path d="M1491.0 260.0L1502.5 260.2L1514.0 260.0"/><path d="M1536.0 260.0L1546.0 260.1L1556.0 259.7L1566.0 260.0"/><path d="M1581.0 260.0L1590.5 260.1L1600.0 259.6L1609.5 259.6L1619.0 260.0"/><path d="M1643.0 260.0L1653.4 260.3L1663.8 260.4L1674.2 259.8L1684.6 259.9L1695.0 260.0"/><path d="M1713.0 260.0L1721.7 260.1L1730.3 260.1L1739.0 260.0"/><path d="M1767.0 260.0L1779.0 259.6L1791.0 260.0"/><path d="M1815.0 260.0L1824.4 259.7L1833.8 260.4L1843.2 260.3L1852.6 260.0L1862.0 260.0"/><path d="M1884.0 260.0L1893.4 260.1L1902.8 259.7L1912.2 260.1L1921.6 260.3L1931.0 260.0"/><path d="M1947.0 260.0L1957.0 259.8L1967.0 260.0"/><path d="M1998.0 260.0L2008.0 259.7L2018.0 260.4L2028.0 260.2L2038.0 260.0L2048.0 260.0"/><path d="M2082.0 260.0L2092.3 259.8L2102.7 260.4L2113.0 260.0"/><path d="M2140.0 260.0L2150.5 259.7L2161.0 260.0"/><path d="M2183.0 260.0L2193.3 260.2L2203.7 259.6L2214.0 260.0"/><path d="M2233.0 260.0L2242.7 260.2L2252.3 259.8L2262.0 260.0"/><path d="M2289.0 260.0L2298.3 260.0L2307.7 259.9L2317.0 260.0"/><path d="M2329.0 260.0L2338.6 260.2L2348.2 259.9L2357.8 260.0L2367.4 259.8L2377.0 260.0"/><path d="M2400.0 260.0L2410.0 260.3L2420.0 259.9L2430.0 260.0"/><path d="M2464.0 260.0L2472.7 260.2L2481.3 260.1L2490.0 260.0"/><path d="M2512.0 260.0L2522.5 259.8L2533.0 260.0"/><path d="M2567.0 260.0L2576.3 259.7L2585.7 260.2L2595.0 260.0"/><path d="M2625.0 260.0L2634.0 259.7L2643.0 260.3L2652.0 259.7L2661.0 260.0"/><path d="M2677.0 260.0L2686.0 260.2L2695.0 260.0"/><path d="M2718.0 260.0L2730.0 260.3L2742.0 260.0"/><path d="M2775.0 260.0L2784.0 260.4L2793.0 259.9L2802.0 260.0"/><path d="M2826.0 260.0L2835.3 259.6L2844.7 260.4L2854.0 260.0"/><path d="M11.0 266.0L21.5 266.4L32.0 266.0"/><path d="M47.0 266.0L56.8 265.9L66.5 265.7L76.2 266.2L86.0 266.0"/><path d="M116.0 266.0L127.0 265.7L138.0 265.9L149.0 266.0"/><path d="M162.0 266.0L171.2 266.1L180.5 265.7L189.8 266.2L199.0 266.0"/><path d="M233.0 266.0L244.5 266.3L256.0 266.0"/><path d="M282.0 266.0L292.5 266.1L303.0 266.0L313.5 265.6L324.0 266.0"/><path d="M344.0 266.0L356.5 265.7L369.0 266.0"/><path d="M383.0 266.0L393.0 265.6L403.0 266.1L413.0 266.1L423.0 265.8L433.0 266.0"/><path d="M452.0 266.0L464.0 265.7L476.0 266.0"/><path d="M506.0 266.0L515.6 266.2L525.2 265.8L534.8 265.7L544.4 265.8L554.0 266.0"/><path d="M586.0 266.0L596.4 265.9L606.8 266.2L617.2 265.9L627.6 266.3L638.0 266.0"/><path d="M655.0 266.0L665.2 265.6L675.4 266.3L685.6 266.0L695.8 266.3L706.0 266.0"/><path d="M733.0 266.0L745.5 266.4L758.0 266.0"/><path d="M776.0 266.0L788.5 266.3L801.0 266.0"/><path d="M818.0 266.0L827.7 266.0L837.3 266.3L847.0 266.0"/><path d="M859.0 266.0L871.5 265.7L884.0 266.0"/><path d="M897.0 266.0L907.3 265.7L917.7 266.1L928.0 266.0"/><path d="M960.0 266.0L970.0 266.4L980.0 266.0"/><path d="M994.0 266.0L1004.0 265.9L1014.0 266.0L1024.0 265.9L1034.0 266.4L1044.0 266.0"/><path d="M1065.0 266.0L1074.0 265.8L1083.0 266.0"/><path d="M1102.0 266.0L1112.2 266.1L1122.4 266.0L1132.6 266.1L1142.8 266.2L1153.0 266.0"/><path d="M1174.0 266.0L1184.2 266.1L1194.4 266.0L1204.6 266.2L1214.8 266.1L1225.0 266.0"/><path d="M1248.0 266.0L1258.0 265.6L1268.0 266.0"/><path d="M1287.0 266.0L1296.0 266.3L1305.0 265.7L1314.0 266.0"/><path d="M1335.0 266.0L1343.7 266.0L1352.3 266.1L1361.0 266.0"/><path d="M1392.0 266.0L1400.8 266.2L1409.5 265.9L1418.2 266.0L1427.0 266.0"/><path d="M1443.0 266.0L1454.3 266.1L1465.7 265.7L1477.0 266.0"/><path d="M1501.0 266.0L1510.4 266.4L1519.8 266.2L1529.2 266.4L1538.6 265.7L1548.0 266.0"/><path d="M1562.0 266.0L1572.3 266.1L1582.7 265.8L1593.0 266.0"/><path d="M1607.0 266.0L1617.0 265.9L1627.0 266.1L1637.0 266.0"/><path d="M1671.0 266.0L1681.0 265.7L1691.0 266.3L1701.0 265.8L1711.0 266.3L1721.0 266.0"/><path d="M1752.0 266.0L1762.5 266.4L1773.0 265.8L1783.5 265.8L1794.0 266.0"/><path d="M1806.0 266.0L1816.4 266.2L1826.8 265.9L1837.2 265.8L1847.6 265.6L1858.0 266.0"/><path d="M1873.0 266.0L1882.8 265.7L1892.5 266.3L1902.2 265.8L1912.0 266.0"/><path d="M1932.0 266.0L1944.0 266.4L1956.0 266.0"/><path d="M1980.0 266.0L1990.7 266.4L2001.3 266.3L2012.0 266.0"/><path d="M2036.0 266.0L2048.5 266.0L2061.0 266.0"/><path d="M2078.0 266.0L2087.2 266.3L2096.5 266.0L2105.8 266.0L2115.0 266.0"/><path d="M2145.0 266.0L2154.0 265.8L2163.0 265.6L2172.0 265.6L2181.0 266.0"/><path d="M2210.0 266.0L2219.5 265.7L2229.0 266.3L2238.5 266.2L2248.0 266.0"/><path d="M2272.0 266.0L2282.4 266.1L2292.8 266.3L2303.2 266.0L2313.6 265.7L2324.0 266.0"/><path d="M2353.0 266.0L2362.0 266.0L2371.0 266.0"/><path d="M2404.0 266.0L2413.0 265.7L2422.0 265.9L2431.0 266.0"/><path d="M2464.0 266.0L2472.8 266.4L2481.5 266.1L2490.2 265.9L2499.0 266.0"/><path d="M2512.0 266.0L2523.0 266.1L2534.0 266.2L2545.0 266.0"/><path d="M2578.0 266.0L2587.7 266.4L2597.3 266.3L2607.0 266.0"/><path d="M2633.0 266.0L2643.0 265.8L2653.0 265.9L2663.0 266.4L2673.0 266.3L2683.0 266.0"/><path d="M2704.0 266.0L2714.7 266.1L2725.3 265.6L2736.0 266.0"/><path d="M2757.0 266.0L2766.2 266.2L2775.5 266.3L2784.8 266.1L2794.0 266.0"/><path d="M2819.0 266.0L2830.0 266.4L2841.0 266.0"/><path d="M11.0 272.0L21.5 272.2L32.0 272.0"/><path d="M46.0 272.0L55.8 272.4L65.6 271.9L75.4 272.0L85.2 272.2L95.0 272.0"/><path d="M107.0 272.0L116.6 272.0L126.2 272.4L135.8 272.3L145.4 272.2L155.0 272.0"/><path d="M182.0 272.0L192.8 272.1L203.5 272.4L214.2 272.2L225.0 272.0"/><path d="M237.0 272.0L248.2 272.0L259.5 271.9L270.8 272.4L282.0 272.0"/><path d="M316.0 272.0L326.2 272.1L336.4 272.1L346.6 272.4L356.8 272.2L367.0 272.0"/><path d="M400.0 272.0L410.2 271.7L420.4 271.9L430.6 271.7L440.8 271.9L451.0 272.0"/><path d="M470.0 272.0L480.5 272.0L491.0 272.0"/><path d="M516.0 272.0L525.3 272.4L534.7 271.9L544.0 272.0"/><path d="M567.0 272.0L578.0 272.3L589.0 272.3L600.0 272.0"/><path d="M629.0 272.0L638.0 272.0L647.0 271.8L656.0 271.6L665.0 272.0"/><path d="M686.0 272.0L696.8 272.4L707.5 272.4L718.2 272.4L729.0 272.0"/><path d="M747.0 272.0L757.0 272.4L767.0 272.4L777.0 272.3L787.0 271.6L797.0 272.0"/><path d="M810.0 272.0L819.0 272.0L828.0 272.0"/><path d="M859.0 272.0L868.2 271.6L877.5 271.9L886.8 272.2L896.0 272.0"/><path d="M919.0 272.0L929.8 271.6L940.5 271.9L951.2 271.7L962.0 272.0"/><path d="M985.0 272.0L995.2 272.4L1005.4 271.9L1015.6 272.4L1025.8 271.6L1036.0 272.0"/><path d="M1064.0 272.0L1075.3 272.0L1086.7 271.9L1098.0 272.0"/><path d="M1117.0 272.0L1127.2 272.4L1137.5 272.0L1147.8 271.8L1158.0 272.0"/><path d="M1183.0 272.0L1192.2 272.3L1201.4 271.7L1210.6 271.9L1219.8 271.9L1229.0 272.0"/><path d="M1262.0 272.0L1272.0 271.7L1282.0 271.7L1292.0 271.6L1302.0 272.0"/><path d="M1336.0 272.0L1346.8 272.2L1357.5 272.4L1368.2 271.7L1379.0 272.0"/><path d="M1404.0 272.0L1414.0 272.4L1424.0 272.4L1434.0 272.0"/><path d="M1461.0 272.0L1473.5 272.0L1486.0 272.0"/><path d="M1511.0 272.0L1520.8 272.2L1530.6 271.8L1540.4 272.2L1550.2 272.3L1560.0 272.0"/><path d="M1593.0 272.0L1603.0 271.7L1613.0 272.4L1623.0 272.3L1633.0 271.7L1643.0 272.0"/><path d="M1667.0 272.0L1677.0 271.6L1687.0 272.2L1697.0 271.6L1707.0 272.0"/><path d="M1735.0 272.0L1744.8 272.4L1754.5 272.2L1764.2 271.9L1774.0 272.0"/><path d="M1799.0 272.0L1808.0 272.0L1817.0 272.2L1826.0 271.8L1835.0 272.0"/><path d="M1856.0 272.0L1865.0 271.7L1874.0 271.8L1883.0 272.0"/><path d="M1911.0 272.0L1923.5 272.4L1936.0 272.0"/><path d="M1956.0 272.0L1967.0 272.3L1978.0 271.7L1989.0 272.0"/><path d="M2022.0 272.0L2034.0 272.2L2046.0 272.0"/><path d="M2080.0 272.0L2089.7 272.4L2099.3 272.1L2109.0 272.0"/><path d="M2127.0 272.0L2136.0 271.7L2145.0 271.9L2154.0 272.0"/><path d="M2173.0 272.0L2181.8 272.4L2190.5 271.9L2199.2 272.1L2208.0 272.0"/><path d="M2226.0 272.0L2237.5 271.9L2249.0 272.0"/><path d="M2262.0 272.0L2272.2 272.2L2282.4 272.4L2292.6 271.7L2302.8 271.9L2313.0 272.0"/><path d="M2334.0 272.0L2344.5 271.9L2355.0 272.0"/><path d="M2383.0 272.0L2393.5 271.6L2404.0 272.0"/><path d="M2425.0 272.0L2435.2 272.4L2445.5 272.2L2455.8 271.8L2466.0 272.0"/><path d="M2486.0 272.0L2496.5 271.6L2507.0 272.0"/><path d="M2524.0 272.0L2534.5 272.2L2545.0 272.0"/><path d="M2578.0 272.0L2588.3 272.0L2598.7 272.4L2609.0 272.0"/><path d="M2630.0 272.0L2642.0 271.7L2654.0 272.0"/><path d="M2679.0 272.0L2688.8 271.9L2698.6 271.7L2708.4 272.2L2718.2 272.2L2728.0 272.0"/><path d="M2751.0 272.0L2759.7 271.9L2768.3 272.3L2777.0 272.0"/><path d="M2799.0 272.0L2809.2 271.9L2819.4 272.1L2829.6 271.7L2839.8 271.9L2850.0 272.0"/><g class="yamuna-boat" style="transform-origin:165px 262px;animation-delay:-0.0s"><path d="M155.0 262.0L161.7 262.2L168.3 261.8L175.0 262.0L171.0 266.0L165.0 265.9L159.0 266.0L155.0 262.0Z"/><path d="M165.0 262.0L164.8 255.0L165.0 248.0"/><path d="M165.0 249.0L169.0 254.5L173.0 260.0L165.0 260.0L165.2 254.5L165.0 249.0Z"/></g><g class="yamuna-boat" style="transform-origin:508px 265px;animation-delay:-1.1s"><path d="M498.5 265.0L504.8 265.1L511.2 264.8L517.5 265.0L513.7 268.8L508.0 268.7L502.3 268.8L498.5 265.0Z"/><path d="M508.0 265.0L508.2 258.4L508.0 251.7"/><path d="M508.0 252.7L512.0 257.7L515.6 263.1L508.0 263.1L508.0 257.9L508.0 252.7Z"/></g><g class="yamuna-boat" style="transform-origin:972px 261px;animation-delay:-2.2s"><path d="M961.5 261.0L966.8 260.9L972.0 261.1L977.2 261.2L982.5 261.0L978.3 265.2L972.0 265.3L965.7 265.2L961.5 261.0Z"/><path d="M972.0 261.0L972.1 253.7L972.0 246.3"/><path d="M972.0 247.3L976.4 253.0L980.4 258.9L972.0 258.9L971.8 253.1L972.0 247.3Z"/></g><g class="yamuna-boat" style="transform-origin:1580px 263px;animation-delay:-3.3s"><path d="M1570.0 263.0L1576.7 263.0L1583.3 262.9L1590.0 263.0L1586.0 267.0L1580.0 266.8L1574.0 267.0L1570.0 263.0Z"/><path d="M1580.0 263.0L1580.1 256.0L1580.0 249.0"/><path d="M1580.0 250.0L1583.8 255.6L1588.0 261.0L1580.0 261.0L1580.2 255.5L1580.0 250.0Z"/></g><g class="yamuna-boat" style="transform-origin:2010px 266px;animation-delay:-4.4s"><path d="M2000.8 266.0L2006.9 266.2L2013.1 266.0L2019.2 266.0L2015.5 269.7L2010.0 269.6L2004.5 269.7L2000.8 266.0Z"/><path d="M2010.0 266.0L2010.2 259.6L2010.0 253.1"/><path d="M2010.0 254.0L2013.9 259.0L2017.4 264.2L2010.0 264.2L2010.0 259.1L2010.0 254.0Z"/></g><g class="yamuna-boat" style="transform-origin:2490px 261px;animation-delay:-5.5s"><path d="M2479.5 261.0L2484.8 261.2L2490.0 261.0L2495.2 260.8L2500.5 261.0L2496.3 265.2L2490.0 265.2L2483.7 265.2L2479.5 261.0Z"/><path d="M2490.0 261.0L2490.1 253.7L2490.0 246.3"/><path d="M2490.0 247.3L2494.4 253.0L2498.4 258.9L2490.0 258.9L2489.8 253.1L2490.0 247.3Z"/></g></g>
     </g>
   </defs>
+  <defs id="biome-defs"></defs>
   <g fill="none" stroke-linecap="round" stroke-linejoin="round">
     <g id="sky-layer">
-      <g class="sun-group" id="sun-group">
-        <circle class="illus-gold sun-core" cx="132" cy="100" r="17" stroke-width="1.2"/>
-        <circle class="illus-amber sun-halo" cx="132" cy="100" r="22" stroke-width=".75" stroke-dasharray="3 6"/>
-        <g class="wx wx-summer wx-summer-rays illus-gold" stroke-width="1.1"><path d="M155.0 100.0L164.0 100.0"/><path d="M151.9 111.5L156.2 114.0"/><path d="M143.5 119.9L148.0 127.7"/><path d="M132.0 123.0L132.0 128.0"/><path d="M120.5 119.9L116.0 127.7"/><path d="M112.1 111.5L107.8 114.0"/><path d="M109.0 100.0L100.0 100.0"/><path d="M112.1 88.5L107.8 86.0"/><path d="M120.5 80.1L116.0 72.3"/><path d="M132.0 77.0L132.0 72.0"/><path d="M143.5 80.1L148.0 72.3"/><path d="M151.9 88.5L156.2 86.0"/></g>
+      <g id="delhi-sky">
+        <g class="sun-group" id="sun-group">
+          <circle class="illus-gold sun-core" cx="132" cy="100" r="17" stroke-width="1.2"/>
+          <circle class="illus-amber sun-halo" cx="132" cy="100" r="22" stroke-width=".75" stroke-dasharray="3 6"/>
+          <g class="wx wx-summer wx-summer-rays illus-gold" stroke-width="1.1"><path d="M155.0 100.0L164.0 100.0"/><path d="M151.9 111.5L156.2 114.0"/><path d="M143.5 119.9L148.0 127.7"/><path d="M132.0 123.0L132.0 128.0"/><path d="M120.5 119.9L116.0 127.7"/><path d="M112.1 111.5L107.8 114.0"/><path d="M109.0 100.0L100.0 100.0"/><path d="M112.1 88.5L107.8 86.0"/><path d="M120.5 80.1L116.0 72.3"/><path d="M132.0 77.0L132.0 72.0"/><path d="M143.5 80.1L148.0 72.3"/><path d="M151.9 88.5L156.2 86.0"/></g>
+        </g>
+        <g class="night-sky" id="night-sky">
+          <path class="illus-gold moon-crescent" d="M138.3 86.4A15 15 0 1 0 145.0 107.5A12.5 12.5 0 1 1 138.3 86.4Z" stroke-width="1.2"/>
+          <g class="night-stars" stroke="none"><circle class="night-star" style="animation-delay:-0.0s" cx="58" cy="74" r="0.90"/><circle class="night-star" style="animation-delay:-0.7s" cx="96" cy="86" r="0.70"/><circle class="night-star" style="animation-delay:-1.4s" cx="192" cy="72" r="1.05"/><circle class="night-star" style="animation-delay:-2.1s" cx="268" cy="82" r="0.75"/><circle class="night-star" style="animation-delay:-2.8s" cx="344" cy="70" r="0.90"/><circle class="night-star" style="animation-delay:-3.5s" cx="430" cy="88" r="0.80"/><circle class="night-star" style="animation-delay:-4.2s" cx="518" cy="73" r="1.00"/><circle class="night-star" style="animation-delay:-4.9s" cx="612" cy="80" r="0.70"/><circle class="night-star" style="animation-delay:-5.6s" cx="702" cy="71" r="0.95"/><circle class="night-star" style="animation-delay:-6.3s" cx="795" cy="84" r="0.75"/><circle class="night-star" style="animation-delay:-7.0s" cx="884" cy="74" r="1.05"/><circle class="night-star" style="animation-delay:-7.7s" cx="966" cy="88" r="0.70"/><circle class="night-star" style="animation-delay:-8.4s" cx="1054" cy="72" r="0.90"/><circle class="night-star" style="animation-delay:-9.1s" cx="1140" cy="80" r="0.85"/><circle class="night-star" style="animation-delay:-9.8s" cx="1222" cy="73" r="1.00"/><circle class="night-star" style="animation-delay:-10.5s" cx="1312" cy="70" r="0.75"/><circle class="night-star" style="animation-delay:-11.2s" cx="1388" cy="83" r="0.95"/></g>
+        </g>
+        <g id="sky-track"><use href="#sky-tile"/><use href="#sky-tile" x="2880"/></g>
+        <g class="kite" id="kite">
+          <g class="illus-amber" stroke-width="1.2"><path d="M1296.0 74.0L1302.2 78.8L1307.8 84.2L1314.0 89.0L1307.8 93.8L1302.1 99.1L1296.0 104.0L1290.1 98.8L1284.1 93.9L1278.0 89.0L1283.9 83.9L1290.1 79.2L1296.0 74.0Z"/><path d="M1296.0 74.0L1296.0 81.5L1296.2 89.0L1296.1 96.5L1296.0 104.0"/><path d="M1278.0 89.0L1287.0 89.0L1296.0 88.9L1305.0 88.8L1314.0 89.0"/></g>
+          <path class="illus-ink" d="M1296 104c4 28 6 58-10 106" stroke-width=".75" stroke-opacity=".45"/>
+        </g>
       </g>
-      <g class="night-sky" id="night-sky">
-        <path class="illus-gold moon-crescent" d="M138.3 86.4A15 15 0 1 0 145.0 107.5A12.5 12.5 0 1 1 138.3 86.4Z" stroke-width="1.2"/>
-        <g class="night-stars" stroke="none"><circle class="night-star" style="animation-delay:-0.0s" cx="58" cy="74" r="0.90"/><circle class="night-star" style="animation-delay:-0.7s" cx="96" cy="86" r="0.70"/><circle class="night-star" style="animation-delay:-1.4s" cx="192" cy="72" r="1.05"/><circle class="night-star" style="animation-delay:-2.1s" cx="268" cy="82" r="0.75"/><circle class="night-star" style="animation-delay:-2.8s" cx="344" cy="70" r="0.90"/><circle class="night-star" style="animation-delay:-3.5s" cx="430" cy="88" r="0.80"/><circle class="night-star" style="animation-delay:-4.2s" cx="518" cy="73" r="1.00"/><circle class="night-star" style="animation-delay:-4.9s" cx="612" cy="80" r="0.70"/><circle class="night-star" style="animation-delay:-5.6s" cx="702" cy="71" r="0.95"/><circle class="night-star" style="animation-delay:-6.3s" cx="795" cy="84" r="0.75"/><circle class="night-star" style="animation-delay:-7.0s" cx="884" cy="74" r="1.05"/><circle class="night-star" style="animation-delay:-7.7s" cx="966" cy="88" r="0.70"/><circle class="night-star" style="animation-delay:-8.4s" cx="1054" cy="72" r="0.90"/><circle class="night-star" style="animation-delay:-9.1s" cx="1140" cy="80" r="0.85"/><circle class="night-star" style="animation-delay:-9.8s" cx="1222" cy="73" r="1.00"/><circle class="night-star" style="animation-delay:-10.5s" cx="1312" cy="70" r="0.75"/><circle class="night-star" style="animation-delay:-11.2s" cx="1388" cy="83" r="0.95"/></g>
-      </g>
-      <g id="sky-track"><use href="#sky-tile"/><use href="#sky-tile" x="2880"/></g>
-      <g class="kite" id="kite">
-        <g class="illus-amber" stroke-width="1.2"><path d="M1296.0 74.0L1302.2 78.8L1307.8 84.2L1314.0 89.0L1307.8 93.8L1302.1 99.1L1296.0 104.0L1290.1 98.8L1284.1 93.9L1278.0 89.0L1283.9 83.9L1290.1 79.2L1296.0 74.0Z"/><path d="M1296.0 74.0L1296.0 81.5L1296.2 89.0L1296.1 96.5L1296.0 104.0"/><path d="M1278.0 89.0L1287.0 89.0L1296.0 88.9L1305.0 88.8L1314.0 89.0"/></g>
-        <path class="illus-ink" d="M1296 104c4 28 6 58-10 106" stroke-width=".75" stroke-opacity=".45"/>
-      </g>
+      <g id="biome-sky"></g>
     </g>
+    <g id="bg-parallax" opacity="0.25"></g>
     <g id="world-track"></g>
-    <g id="water-track"><use href="#water-tile"/><use href="#water-tile" x="2880"/></g>
+    <path id="terrain-fill" fill="var(--paper)" stroke="none"/>
+    <path id="terrain-line" class="illus-red" fill="none" stroke-width="1.4" stroke-linecap="round"/>
+    <g id="water-band">
+      <path id="biome-water-surface" class="illus-water water-surface" stroke-width="1.2" opacity="0" d="M0 242 Q360 240 720 242 T1440 242"/>
+      <g id="water-track"><use href="#water-tile"/><use href="#water-tile" x="2880"/></g>
+    </g>
+    <g id="fx-layer" pointer-events="none"></g>
     <g class="wx wx-summer"><g class="summer-rise"><circle class="illus-gold" fill="var(--illus-gold)" fill-opacity=".42" cx="122" cy="92" r="1.25"/><circle class="illus-gold" fill="var(--illus-gold)" fill-opacity=".42" cx="209" cy="129" r="1.25"/><circle class="illus-gold" fill="var(--illus-gold)" fill-opacity=".42" cx="347" cy="166" r="1.25"/><circle class="illus-gold" fill="var(--illus-gold)" fill-opacity=".42" cx="439" cy="98" r="1.25"/><circle class="illus-gold" fill="var(--illus-gold)" fill-opacity=".42" cx="569" cy="135" r="1.25"/><circle class="illus-gold" fill="var(--illus-gold)" fill-opacity=".42" cx="663" cy="172" r="1.25"/><circle class="illus-gold" fill="var(--illus-gold)" fill-opacity=".42" cx="775" cy="104" r="1.25"/><circle class="illus-gold" fill="var(--illus-gold)" fill-opacity=".42" cx="888" cy="141" r="1.25"/><circle class="illus-gold" fill="var(--illus-gold)" fill-opacity=".42" cx="1024" cy="178" r="1.25"/><circle class="illus-gold" fill="var(--illus-gold)" fill-opacity=".42" cx="1131" cy="110" r="1.25"/><circle class="illus-gold" fill="var(--illus-gold)" fill-opacity=".42" cx="1223" cy="147" r="1.25"/><circle class="illus-gold" fill="var(--illus-gold)" fill-opacity=".42" cx="1342" cy="184" r="1.25"/><path class="illus-amber" stroke-opacity=".28" stroke-width=".9" d="M180 174q10.5 -3.5 21.0 0t21.0 0"/><path class="illus-amber" stroke-opacity=".28" stroke-width=".9" d="M485 166q12.5 -3.5 25.0 0t25.0 0"/><path class="illus-amber" stroke-opacity=".28" stroke-width=".9" d="M745 170q12.0 -3.5 24.0 0t24.0 0"/><path class="illus-amber" stroke-opacity=".28" stroke-width=".9" d="M945 164q11.0 -3.5 22.0 0t22.0 0"/><path class="illus-amber" stroke-opacity=".28" stroke-width=".9" d="M1180 172q11.5 -3.5 23.0 0t23.0 0"/></g></g>
-    <g class="wx wx-autumn illus-water" stroke-width="1" stroke-dasharray="14 10"><path d="M140.0 241.0L160.0 241.2L180.0 241.0L200.0 241.3L220.0 241.3L240.0 240.7L260.0 240.6L280.0 240.9L300.0 240.7L320.0 241.4L340.0 240.9L360.0 241.0L380.0 241.0"/><path d="M495.0 243.0L514.5 242.6L534.1 242.6L553.6 243.4L573.2 242.9L592.7 243.3L612.3 243.3L631.8 242.6L651.4 243.0L670.9 243.3L690.5 243.1L710.0 243.0"/><path d="M750.0 240.0L769.5 240.4L789.0 239.9L808.5 239.7L828.0 239.7L847.5 240.2L867.0 239.6L886.5 240.2L906.0 239.6L925.5 240.2L945.0 240.0"/><path d="M1030.0 242.0L1050.0 242.2L1070.0 241.9L1090.0 241.6L1110.0 241.6L1130.0 242.1L1150.0 242.0L1170.0 242.1L1190.0 241.7L1210.0 241.6L1230.0 241.6L1250.0 241.7L1270.0 241.5L1290.0 242.0"/></g>
+    <g class="wx wx-mist illus-water" stroke-width="1" stroke-dasharray="14 10"><path d="M140.0 241.0L160.0 241.2L180.0 241.0L200.0 241.3L220.0 241.3L240.0 240.7L260.0 240.6L280.0 240.9L300.0 240.7L320.0 241.4L340.0 240.9L360.0 241.0L380.0 241.0"/><path d="M495.0 243.0L514.5 242.6L534.1 242.6L553.6 243.4L573.2 242.9L592.7 243.3L612.3 243.3L631.8 242.6L651.4 243.0L670.9 243.3L690.5 243.1L710.0 243.0"/><path d="M750.0 240.0L769.5 240.4L789.0 239.9L808.5 239.7L828.0 239.7L847.5 240.2L867.0 239.6L886.5 240.2L906.0 239.6L925.5 240.2L945.0 240.0"/><path d="M1030.0 242.0L1050.0 242.2L1070.0 241.9L1090.0 241.6L1110.0 241.6L1130.0 242.1L1150.0 242.0L1170.0 242.1L1190.0 241.7L1210.0 241.6L1230.0 241.6L1250.0 241.7L1270.0 241.5L1290.0 242.0"/></g>
     <g class="wx wx-spring"><g class="petal-drift"><path class="illus-red petal-fill" d="M59.6 76.3Q62.1 79.7 66.4 79.7Q63.9 76.3 59.6 76.3Z"/><path class="illus-amber petal-fill" d="M107.3 118.0Q110.5 120.8 114.7 120.0Q111.5 117.2 107.3 118.0Z"/><path class="illus-gold petal-fill" d="M174.6 158.2Q177.1 161.7 181.4 161.8Q178.9 158.3 174.6 158.2Z"/><path class="illus-red petal-fill" d="M232.3 81.8Q236.4 82.9 239.7 80.2Q235.6 79.1 232.3 81.8Z"/><path class="illus-amber petal-fill" d="M286.2 121.4Q289.7 123.9 293.8 122.6Q290.3 120.1 286.2 121.4Z"/><path class="illus-gold petal-fill" d="M347.5 161.5Q350.3 164.8 354.5 164.5Q351.7 161.2 347.5 161.5Z"/><path class="illus-red petal-fill" d="M416.3 82.9Q419.5 85.8 423.7 85.1Q420.5 82.2 416.3 82.9Z"/><path class="illus-amber petal-fill" d="M479.5 126.5Q483.7 126.8 486.5 123.5Q482.3 123.2 479.5 126.5Z"/><path class="illus-gold petal-fill" d="M533.2 165.8Q536.9 167.9 540.8 166.2Q537.1 164.1 533.2 165.8Z"/><path class="illus-red petal-fill" d="M622.4 85.7Q625.4 88.8 629.6 88.3Q626.6 85.2 622.4 85.7Z"/><path class="illus-amber petal-fill" d="M681.2 127.6Q684.8 129.9 688.8 128.4Q685.2 126.1 681.2 127.6Z"/><path class="illus-gold petal-fill" d="M742.4 167.9Q745.4 170.8 749.6 170.1Q746.6 167.2 742.4 167.9Z"/><path class="illus-red petal-fill" d="M793.7 88.0Q796.0 91.6 800.3 92.0Q798.0 88.4 793.7 88.0Z"/><path class="illus-amber petal-fill" d="M851.6 129.3Q854.2 132.7 858.4 132.7Q855.8 129.3 851.6 129.3Z"/><path class="illus-gold petal-fill" d="M925.2 171.5Q928.8 173.9 932.8 172.5Q929.2 170.1 925.2 171.5Z"/><path class="illus-red petal-fill" d="M973.5 91.6Q976.3 94.8 980.5 94.4Q977.7 91.2 973.5 91.6Z"/><path class="illus-amber petal-fill" d="M1036.3 134.8Q1040.4 135.9 1043.7 133.2Q1039.6 132.1 1036.3 134.8Z"/><path class="illus-gold petal-fill" d="M1097.2 174.6Q1100.8 176.9 1104.8 175.4Q1101.2 173.1 1097.2 174.6Z"/><path class="illus-red petal-fill" d="M1178.6 94.4Q1181.2 97.7 1185.4 97.6Q1182.8 94.3 1178.6 94.4Z"/><path class="illus-amber petal-fill" d="M1227.5 138.6Q1231.8 138.7 1234.5 135.4Q1230.2 135.3 1227.5 138.6Z"/><path class="illus-gold petal-fill" d="M1284.3 176.9Q1287.5 179.8 1291.7 179.1Q1288.5 176.2 1284.3 176.9Z"/><path class="illus-red petal-fill" d="M1352.2 99.6Q1356.3 100.9 1359.8 98.4Q1355.7 97.1 1352.2 99.6Z"/></g></g>
     <g class="wx wx-autumn"><g class="leaf-drift"><path class="illus-gold leaf-fill" d="M41.0 75.9Q45.1 80.2 51.0 80.1Q46.9 75.8 41.0 75.9Z"/><path class="illus-amber leaf-fill" d="M124.0 119.0Q128.1 123.2 134.0 123.0Q129.9 118.8 124.0 119.0Z"/><path class="illus-gold leaf-fill" d="M201.8 165.3Q207.6 166.3 212.2 162.7Q206.4 161.7 201.8 165.3Z"/><path class="illus-amber leaf-fill" d="M294.6 89.4Q300.2 91.4 305.4 88.6Q299.8 86.6 294.6 89.4Z"/><path class="illus-gold leaf-fill" d="M379.1 129.7Q383.0 134.2 388.9 134.3Q385.0 129.8 379.1 129.7Z"/><path class="illus-amber leaf-fill" d="M433.6 174.4Q438.7 177.4 444.4 175.6Q439.3 172.6 433.6 174.4Z"/><path class="illus-gold leaf-fill" d="M522.3 102.6Q528.1 102.1 531.7 97.4Q525.9 97.9 522.3 102.6Z"/><path class="illus-amber leaf-fill" d="M603.8 139.6Q606.5 144.8 612.2 146.4Q609.5 141.2 603.8 139.6Z"/><path class="illus-gold leaf-fill" d="M672.0 184.0Q676.1 188.2 682.0 188.0Q677.9 183.8 672.0 184.0Z"/><path class="illus-amber leaf-fill" d="M760.8 112.3Q766.6 113.3 771.2 109.7Q765.4 108.7 760.8 112.3Z"/><path class="illus-gold leaf-fill" d="M843.6 154.1Q849.1 156.4 854.4 153.9Q848.9 151.6 843.6 154.1Z"/><path class="illus-amber leaf-fill" d="M920.7 78.2Q925.7 81.4 931.3 79.8Q926.3 76.6 920.7 78.2Z"/><path class="illus-gold leaf-fill" d="M994.3 124.6Q1000.2 124.1 1003.7 119.4Q997.8 119.9 994.3 124.6Z"/><path class="illus-amber leaf-fill" d="M1065.7 165.9Q1071.4 167.4 1076.3 164.1Q1070.6 162.6 1065.7 165.9Z"/><path class="illus-gold leaf-fill" d="M1163.6 90.0Q1169.0 92.4 1174.4 90.0Q1169.0 87.6 1163.6 90.0Z"/><path class="illus-amber leaf-fill" d="M1240.6 133.1Q1246.0 135.4 1251.4 132.9Q1246.0 130.6 1240.6 133.1Z"/><path class="illus-gold leaf-fill" d="M1319.1 173.7Q1323.0 178.2 1328.9 178.3Q1325.0 173.8 1319.1 173.7Z"/><path class="illus-amber leaf-fill" d="M1387.5 104.0Q1393.3 103.0 1396.5 98.0Q1390.7 99.0 1387.5 104.0Z"/></g></g>
     <g class="wx wx-monsoon illus-water" stroke-width="1.0"><g stroke-opacity=".34" stroke-width="1.3"><path d="M150.0 82.0L165.0 81.2L180.0 81.7L195.0 81.7L210.0 82.8L225.0 81.3L240.0 82.0"/><path d="M490.0 80.0L505.8 79.2L521.7 79.4L537.5 79.9L553.3 79.7L569.2 79.4L585.0 80.0"/><path d="M835.0 84.0L851.7 83.9L868.3 84.7L885.0 84.3L901.7 84.2L918.3 83.6L935.0 84.0"/><path d="M1150.0 81.0L1165.0 81.7L1180.0 80.6L1195.0 81.0L1210.0 80.8L1225.0 80.6L1240.0 81.7L1255.0 81.0"/></g><g class="rain-a"><path d="M26 72l-4.9 19.0"/><path d="M108 154l-6.2 24.0"/><path d="M170 94l-4.2 16.0"/><path d="M250 176l-5.5 21.0"/><path d="M310 116l-3.9 15.0"/><path d="M388 198l-3.9 15.0"/><path d="M447 138l-4.4 17.0"/><path d="M524 78l-4.4 17.0"/><path d="M589 160l-6.0 23.0"/><path d="M662 100l-4.4 17.0"/><path d="M740 182l-4.4 17.0"/><path d="M811 122l-4.4 17.0"/><path d="M883 204l-4.9 19.0"/><path d="M936 144l-3.9 15.0"/><path d="M1015 84l-4.2 16.0"/><path d="M1080 166l-3.9 15.0"/><path d="M1153 106l-5.5 21.0"/><path d="M1227 188l-4.9 19.0"/><path d="M1289 128l-5.7 22.0"/><path d="M1363 210l-4.2 16.0"/></g><g class="rain-b"><path d="M66 113l-4.4 17.0"/><path d="M137 195l-4.2 16.0"/><path d="M214 135l-4.7 18.0"/><path d="M274 75l-6.0 23.0"/><path d="M344 157l-5.5 21.0"/><path d="M414 97l-3.9 15.0"/><path d="M488 179l-4.2 16.0"/><path d="M551 119l-3.9 15.0"/><path d="M631 201l-4.2 16.0"/><path d="M706 141l-6.2 24.0"/><path d="M770 81l-5.2 20.0"/><path d="M838 163l-3.9 15.0"/><path d="M918 103l-4.2 16.0"/><path d="M974 185l-6.0 23.0"/><path d="M1057 125l-5.5 21.0"/><path d="M1118 207l-3.9 15.0"/><path d="M1193 147l-4.4 17.0"/><path d="M1258 87l-5.5 21.0"/><path d="M1326 169l-4.2 16.0"/><path d="M1400 109l-5.2 20.0"/></g></g>
+    <g class="wx wx-snow" stroke="none"><g class="snow-a"><circle cx="37" cy="70" r="1.15"/><circle cx="150" cy="156" r="2.05"/><circle cx="243" cy="104" r="1.60"/><circle cx="334" cy="190" r="1.15"/><circle cx="448" cy="138" r="2.05"/><circle cx="543" cy="86" r="1.60"/><circle cx="649" cy="172" r="1.15"/><circle cx="748" cy="120" r="2.05"/><circle cx="860" cy="206" r="1.60"/><circle cx="942" cy="154" r="1.15"/><circle cx="1047" cy="102" r="2.05"/><circle cx="1147" cy="188" r="1.60"/><circle cx="1249" cy="136" r="1.15"/><circle cx="1374" cy="84" r="2.05"/></g><g class="snow-b"><circle cx="79" cy="113" r="1.60"/><circle cx="182" cy="199" r="1.15"/><circle cx="302" cy="147" r="2.05"/><circle cx="404" cy="95" r="1.60"/><circle cx="505" cy="181" r="1.15"/><circle cx="600" cy="129" r="2.05"/><circle cx="710" cy="77" r="1.60"/><circle cx="803" cy="163" r="1.15"/><circle cx="913" cy="111" r="2.05"/><circle cx="1002" cy="197" r="1.60"/><circle cx="1099" cy="145" r="1.15"/><circle cx="1217" cy="93" r="2.05"/><circle cx="1318" cy="179" r="1.60"/><circle cx="1406" cy="127" r="1.15"/></g></g>
+    <g class="wx wx-dust illus-amber" stroke-width=".95" stroke-opacity=".46"><g class="dust-drift"><path d="M47.0 88.0L58.5 87.6L70.0 86.5"/><path d="M128.0 125.0L138.7 125.4L149.3 125.5L160.0 125.2"/><path d="M199.0 162.0L208.0 162.1L217.0 162.1L226.0 162.6"/><path d="M261.0 199.0L272.3 199.3L283.7 199.0L295.0 198.6"/><path d="M347.0 106.0L356.2 105.6L365.5 105.7L374.8 105.5L384.0 104.7"/><path d="M430.0 143.0L440.0 143.4L450.0 143.9"/><path d="M497.0 180.0L506.5 180.4L516.0 179.9L525.5 180.6L535.0 180.4"/><path d="M583.0 217.0L593.3 216.3L603.7 216.0L614.0 216.1"/><path d="M658.0 124.0L668.5 123.8L679.0 124.3L689.5 124.8L700.0 125.0"/><path d="M717.0 161.0L729.0 161.4L741.0 161.3"/><path d="M800.0 198.0L812.0 198.2L824.0 198.2"/><path d="M868.0 105.0L876.3 105.2L884.7 104.6L893.0 104.3"/><path d="M961.0 142.0L972.0 141.4L983.0 141.5L994.0 140.6"/><path d="M1019.0 179.0L1028.7 179.7L1038.3 179.5L1048.0 179.8"/><path d="M1105.0 216.0L1115.5 215.8L1126.0 215.5L1136.5 215.9L1147.0 215.7"/><path d="M1181.0 123.0L1191.3 123.4L1201.7 123.8L1212.0 124.2"/><path d="M1271.0 160.0L1282.0 159.6L1293.0 158.6"/><path d="M1338.0 197.0L1347.0 196.8L1356.0 197.2L1365.0 198.0L1374.0 198.1"/></g></g>
+    <g class="wx wx-biolum" stroke="none"><circle class="biolum-mote illus-gold" style="animation-delay:-0.00s" cx="41" cy="82" r="1.20"/><circle class="biolum-mote illus-water" style="animation-delay:-0.55s" cx="119" cy="129" r="1.75"/><circle class="biolum-mote illus-gold" style="animation-delay:-1.10s" cx="206" cy="176" r="2.30"/><circle class="biolum-mote illus-water" style="animation-delay:-1.65s" cx="283" cy="223" r="1.20"/><circle class="biolum-mote illus-gold" style="animation-delay:-2.20s" cx="357" cy="128" r="1.75"/><circle class="biolum-mote illus-water" style="animation-delay:-2.75s" cx="436" cy="175" r="2.30"/><circle class="biolum-mote illus-gold" style="animation-delay:-3.30s" cx="536" cy="222" r="1.20"/><circle class="biolum-mote illus-water" style="animation-delay:-3.85s" cx="603" cy="127" r="1.75"/><circle class="biolum-mote illus-gold" style="animation-delay:-4.40s" cx="688" cy="174" r="2.30"/><circle class="biolum-mote illus-water" style="animation-delay:-4.95s" cx="746" cy="221" r="1.20"/><circle class="biolum-mote illus-gold" style="animation-delay:-5.50s" cx="837" cy="126" r="1.75"/><circle class="biolum-mote illus-water" style="animation-delay:-6.05s" cx="912" cy="173" r="2.30"/><circle class="biolum-mote illus-gold" style="animation-delay:-6.60s" cx="995" cy="220" r="1.20"/><circle class="biolum-mote illus-water" style="animation-delay:-7.15s" cx="1077" cy="125" r="1.75"/><circle class="biolum-mote illus-gold" style="animation-delay:-7.70s" cx="1130" cy="172" r="2.30"/><circle class="biolum-mote illus-water" style="animation-delay:-8.25s" cx="1230" cy="219" r="1.20"/><circle class="biolum-mote illus-gold" style="animation-delay:-8.80s" cx="1299" cy="124" r="1.75"/><circle class="biolum-mote illus-water" style="animation-delay:-9.35s" cx="1375" cy="171" r="2.30"/></g>
     <g id="ripples"></g>
     <g class="runner" id="runner" transform="translate(556 220)">
       <g id="runner-tilt" class="illus-ink" stroke-width="1.5" fill="none">
-        <g id="wheel-back" transform="translate(-7 -6)">
-          <circle cx="0" cy="0" r="5"/>
-          <path d="M0 0L4.6 0M0 0L-2.3 3.98M0 0L-2.3 -3.98" stroke-width=".85" stroke-opacity=".65"/>
+        <path id="headlamp" class="headlamp-cone" d="M10 -12 L154 -38 L154 8 Z" fill="url(#headlamp-grad)" stroke="none"/>
+        <g id="vehicle-body">
+          <g id="wheel-back" transform="translate(-7 -6)">
+            <circle cx="0" cy="0" r="5"/>
+            <path d="M0 0L4.6 0M0 0L-2.3 3.98M0 0L-2.3 -3.98" stroke-width=".85" stroke-opacity=".65"/>
+          </g>
+          <g id="wheel-front" transform="translate(9 -6)">
+            <circle cx="0" cy="0" r="5"/>
+            <path d="M0 0L4.6 0M0 0L-2.3 3.98M0 0L-2.3 -3.98" stroke-width=".85" stroke-opacity=".65"/>
+          </g>
+          <path id="leg-back" d="M0-14L2.0 -11.4L-2.3 -8.6" stroke-opacity=".46"/>
+          <path d="M-7-6 0-14h7l2 8M0-14l-2-4m9 4 2-3"/>
+          <circle class="runner-head" cx="2" cy="-23" r="2.6"/>
+          <path d="M2-20l-2 6M0-17l6-1"/>
+          <path id="leg-front" d="M0-14L3.8 -10.3L1.3 -5.4"/>
         </g>
-        <g id="wheel-front" transform="translate(9 -6)">
-          <circle cx="0" cy="0" r="5"/>
-          <path d="M0 0L4.6 0M0 0L-2.3 3.98M0 0L-2.3 -3.98" stroke-width=".85" stroke-opacity=".65"/>
-        </g>
-        <path id="leg-back" d="M0-14L2.0 -11.4L-2.3 -8.6" stroke-opacity=".46"/>
-        <path d="M-7-6 0-14h7l2 8M0-14l-2-4m9 4 2-3"/>
-        <circle class="runner-head" cx="2" cy="-23" r="2.6"/>
-        <path d="M2-20l-2 6M0-17l6-1"/>
-        <path id="leg-front" d="M0-14L3.8 -10.3L1.3 -5.4"/>
       </g>
     </g>
   </g>
@@ -1611,54 +1797,62 @@
 
 <script>
 (function(){
-  var PAPER_COLORS = {
-    light: { spring: "#ffffff", summer: "#fdf6e7", monsoon: "#eef3f7", autumn: "#faf1eb" },
-    dark: { spring: "#0d0d0c", summer: "#16110b", monsoon: "#0a1118", autumn: "#150e0c" }
-  };
-  var FAV_ACCENTS = {
-    light: { spring: "#c84b31", summer: "#cf5628", monsoon: "#9f5244", autumn: "#b8442a" },
-    dark: { spring: "#e06b50", summer: "#ea7846", monsoon: "#bf7363", autumn: "#d46246" }
-  };
-  var SEASONS = ["spring", "summer", "monsoon", "autumn"];
-  var seasonIdx = 0;
+  var WORLD_IDS = ["delhi","himalayas","coast","nyc","moon","tokyo","thar","mariana"];
+  var WORLD_WEATHERS = {"delhi":["spring","summer","monsoon","autumn"],"himalayas":["clear","mist","snow","autumn"],"coast":["breeze","sun","monsoon","mist"],"nyc":["spring","summer","autumn","snow"],"moon":["earthshine","solar","eclipse","night"],"tokyo":["sakura","summer","autumn","rain"],"thar":["clear","mirage","dust","night-wind"],"mariana":["abyss","vents","biolum","current"]};
+  var WORLD_LABELS = {"delhi":"New Delhi","himalayas":"Himalayas","coast":"Coast","nyc":"NYC","moon":"Moon","tokyo":"Tokyo","thar":"Thar","mariana":"Mariana"};
+  var PAPER_COLORS = {"light":{"delhi":{"spring":"#ffffff","summer":"#fdf6e7","monsoon":"#eef3f7","autumn":"#faf1eb"},"himalayas":{"clear":"#f8fbfe","mist":"#edf2f5","snow":"#f2f6fa","autumn":"#faf4ec"},"coast":{"breeze":"#f7fbfb","sun":"#fdf8ea","monsoon":"#e9f0f4","mist":"#eff4f5"},"nyc":{"spring":"#ffffff","summer":"#fdf8ec","autumn":"#faf2eb","snow":"#f1f5f9"},"moon":{"earthshine":"#0b0c10","solar":"#10121a","eclipse":"#0d090c","night":"#08090d"},"tokyo":{"sakura":"#fff9fa","summer":"#fcfaf2","autumn":"#faf2ec","rain":"#edf2f7"},"thar":{"clear":"#fcf7ed","mirage":"#fdf2dc","dust":"#f6ead9","night-wind":"#eee9e2"},"mariana":{"abyss":"#07131a","vents":"#0a1216","biolum":"#06151c","current":"#081620"}},"dark":{"delhi":{"spring":"#0d0d0c","summer":"#16110b","monsoon":"#0a1118","autumn":"#150e0c"},"himalayas":{"clear":"#0b1016","mist":"#0d1319","snow":"#0a1017","autumn":"#14100c"},"coast":{"breeze":"#091214","sun":"#15120b","monsoon":"#081017","mist":"#0b1215"},"nyc":{"spring":"#0d0d0c","summer":"#15120c","autumn":"#150f0c","snow":"#0c1117"},"moon":{"earthshine":"#0b0c10","solar":"#10121a","eclipse":"#0d090c","night":"#08090d"},"tokyo":{"sakura":"#110d10","summer":"#11110e","autumn":"#140e0c","rain":"#0a1018"},"thar":{"clear":"#15110a","mirage":"#181209","dust":"#17110b","night-wind":"#0d0c10"},"mariana":{"abyss":"#07131a","vents":"#0a1216","biolum":"#06151c","current":"#081620"}}};
+  var FAV_ACCENTS = {"light":{"delhi":{"spring":"#c84b31","summer":"#cf5628","monsoon":"#9f5244","autumn":"#b8442a"},"himalayas":{"clear":"#c84b31","mist":"#a85748","snow":"#b34d3e","autumn":"#b55432"},"coast":{"breeze":"#c8563c","sun":"#c46d29","monsoon":"#9f5648","mist":"#ad5d4c"},"nyc":{"spring":"#c84b31","summer":"#cf5e2a","autumn":"#b8442a","snow":"#a84f47"},"moon":{"earthshine":"#e5a95e","solar":"#ebd078","eclipse":"#e06b50","night":"#c99858"},"tokyo":{"sakura":"#c83e63","summer":"#c83e63","autumn":"#b83c34","rain":"#b54868"},"thar":{"clear":"#c46a22","mirage":"#cc641f","dust":"#b5622c","night-wind":"#9b5c42"},"mariana":{"abyss":"#f08a6c","vents":"#f29168","biolum":"#6ee8d8","current":"#eb896c"}},"dark":{"delhi":{"spring":"#e06b50","summer":"#ea7846","monsoon":"#bf7363","autumn":"#d46246"},"himalayas":{"clear":"#e06e54","mist":"#cc7868","snow":"#d67262","autumn":"#df7b54"},"coast":{"breeze":"#e0755b","sun":"#e5924c","monsoon":"#c47768","mist":"#cf7e6d"},"nyc":{"spring":"#e06b50","summer":"#ea804c","autumn":"#d8684b","snow":"#cf766b"},"moon":{"earthshine":"#e5a95e","solar":"#ebd078","eclipse":"#e06b50","night":"#c99858"},"tokyo":{"sakura":"#e86a8a","summer":"#e66384","autumn":"#dc5f56","rain":"#e26e8e"},"thar":{"clear":"#e58d42","mirage":"#ee8a40","dust":"#d9874f","night-wind":"#d48d68"},"mariana":{"abyss":"#f08a6c","vents":"#f29168","biolum":"#6ee8d8","current":"#eb896c"}}};
+
+  var rootEl = document.documentElement;
+  var currentWorld = (rootEl.getAttribute("data-world") || "delhi").toLowerCase();
+  if(WORLD_IDS.indexOf(currentWorld) < 0) currentWorld = "delhi";
+  var initWeathers = WORLD_WEATHERS[currentWorld] || WORLD_WEATHERS.delhi;
+  var initWeatherAttr = (rootEl.getAttribute("data-season") || initWeathers[0]).toLowerCase();
+  var weatherIdx = Math.max(0, initWeathers.indexOf(initWeatherAttr));
 
   var btn = document.getElementById("theme-toggle");
   function effectiveTheme(){
-    var attr = document.documentElement.getAttribute("data-theme");
+    var attr = rootEl.getAttribute("data-theme");
     if(attr === "light" || attr === "dark") return attr;
     return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  function activeWeatherName(){
+    var list = WORLD_WEATHERS[currentWorld] || WORLD_WEATHERS.delhi;
+    return list[weatherIdx] || list[0];
   }
   function syncFavicon(){
     var el = document.getElementById("site-favicon");
     if(!el) return;
     var mode = effectiveTheme();
-    var season = SEASONS[seasonIdx] || "spring";
-    var hex = (FAV_ACCENTS[mode] && FAV_ACCENTS[mode][season]) || "#c84b31";
+    var wMap = FAV_ACCENTS[mode] && FAV_ACCENTS[mode][currentWorld] ? FAV_ACCENTS[mode][currentWorld] : FAV_ACCENTS[mode].delhi;
+    var weather = activeWeatherName();
+    var hex = (wMap && wMap[weather]) || "#c84b31";
     el.setAttribute("href", "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='10' fill='" + hex + "'/><text x='32' y='42' text-anchor='middle' font-family='Georgia,serif' font-size='26' fill='white'>A</text></svg>"));
   }
   function syncThemeColor(){
     var metas = document.querySelectorAll('meta[name="theme-color"]');
     if(!metas.length) return;
     var mode = effectiveTheme();
-    var season = SEASONS[seasonIdx] || "spring";
-    var color = (PAPER_COLORS[mode] && PAPER_COLORS[mode][season]) || PAPER_COLORS[mode].spring;
+    var wMap = PAPER_COLORS[mode] && PAPER_COLORS[mode][currentWorld] ? PAPER_COLORS[mode][currentWorld] : PAPER_COLORS[mode].delhi;
+    var weather = activeWeatherName();
+    var color = (wMap && wMap[weather]) || "#ffffff";
     metas[0].setAttribute("content", color);
     metas[0].removeAttribute("media");
     for(var i = 1; i < metas.length; i++) metas[i].parentNode.removeChild(metas[i]);
   }
   function syncToggle(){
+    if(!btn) return;
     var dark = effectiveTheme() === "dark";
     btn.setAttribute("aria-pressed", dark ? "true" : "false");
     btn.title = dark ? "Switch to light mode (D)" : "Switch to dark mode (D)";
   }
   var themeFastTimer = null;
   function toggleTheme(){
-    var root = document.documentElement;
-    root.classList.add("theme-fast");
+    rootEl.classList.add("theme-fast");
     clearTimeout(themeFastTimer);
-    themeFastTimer = setTimeout(function(){ root.classList.remove("theme-fast"); }, 240);
+    themeFastTimer = setTimeout(function(){ rootEl.classList.remove("theme-fast"); }, 240);
     var next = effectiveTheme() === "dark" ? "light" : "dark";
-    root.setAttribute("data-theme", next);
+    rootEl.setAttribute("data-theme", next);
     try{ localStorage.setItem("theme", next); }catch(e){}
     syncToggle();
     syncThemeColor();
@@ -1667,7 +1861,7 @@
   syncToggle();
   syncThemeColor();
   syncFavicon();
-  btn.addEventListener("click", toggleTheme);
+  if(btn) btn.addEventListener("click", toggleTheme);
   if(window.matchMedia){
     var mq = window.matchMedia("(prefers-color-scheme: dark)");
     if(mq.addEventListener) mq.addEventListener("change", function(){ syncToggle(); syncThemeColor(); syncFavicon(); });
@@ -1717,7 +1911,7 @@
   var keysBtn = document.getElementById("keys-toggle");
   var keysWhisper = document.getElementById("keys-whisper");
   var keysOpen = false;
-  var KEYS_TEXT = "←/→ ride · Shift sprint · Space bell · S season · M sound · D theme · W worlds · / jump · g+h/w/n/k/t · 1–4";
+  var KEYS_TEXT = "←/→ ride · Shift sprint · Space hop · [/] world · S weather · M sound · D theme · W playground · / jump · 1–4";
   function setKeysOpen(on){
     keysOpen = !!on;
     if(keysBtn){
@@ -1741,11 +1935,61 @@
     });
   }
 
+  var worldPicker = document.getElementById("world-picker");
+  var worldPill = document.getElementById("world-pill");
+  var worldPillName = document.getElementById("world-pill-name");
+  var worldMenu = document.getElementById("world-menu");
+  var worldOpts = Array.prototype.slice.call(document.querySelectorAll("[data-home-world]"));
+  var worldsLinkTop = document.getElementById("worlds-link");
+  var worldsLinkElse = document.getElementById("elsewhere-worlds-link");
+  var worldsLinkMenu = document.getElementById("world-menu-playground");
   var seasonPill = document.getElementById("season-pill");
+  var worldMenuOpen = false;
   var pedalTickAccum = 0;
+
+  function setWorldMenuOpen(on){
+    worldMenuOpen = !!on;
+    if(worldMenu) worldMenu.classList.toggle("is-open", worldMenuOpen);
+    if(worldPill) worldPill.setAttribute("aria-expanded", worldMenuOpen ? "true" : "false");
+  }
+
+  if(worldPill){
+    worldPill.addEventListener("click", function(e){
+      e.stopPropagation();
+      setWorldMenuOpen(!worldMenuOpen);
+    });
+  }
+  document.addEventListener("click", function(e){
+    if(worldMenuOpen && worldPicker && !worldPicker.contains(e.target)){
+      setWorldMenuOpen(false);
+    }
+  });
+
+  function syncWorldUi(){
+    if(worldPillName) worldPillName.textContent = currentWorld;
+    if(worldPill){
+      var label = WORLD_LABELS[currentWorld] || currentWorld;
+      worldPill.setAttribute("aria-label", "Active horizon: " + label + ". Switch world");
+    }
+    worldOpts.forEach(function(opt){
+      var on = opt.getAttribute("data-home-world") === currentWorld;
+      opt.classList.toggle("is-active", on);
+      opt.setAttribute("aria-checked", on ? "true" : "false");
+    });
+    var href = "worlds.html#" + currentWorld;
+    if(worldsLinkTop) worldsLinkTop.setAttribute("href", href);
+    if(worldsLinkElse) worldsLinkElse.setAttribute("href", href);
+    if(worldsLinkMenu) worldsLinkMenu.setAttribute("href", href);
+  }
 
   function setSoundSpeed(n){ if(window.SiteSound) window.SiteSound.setSpeed(n); }
   function playBell(){ if(window.SiteSound) window.SiteSound.playBell(); }
+  function playHopSfx(){
+    if(!window.SiteSound) return;
+    if(currentWorld === "delhi") window.SiteSound.playBell();
+    else if(window.SiteSound.playHop) window.SiteSound.playHop(currentWorld);
+    else window.SiteSound.playBell();
+  }
   function playSpokeTick(){ if(window.SiteSound) window.SiteSound.playSpokeTick(); }
   function playRipple(){ if(window.SiteSound) window.SiteSound.playRipple(); }
   function playKiteFlutter(){ if(window.SiteSound) window.SiteSound.playKiteFlutter(); }
@@ -1753,15 +1997,23 @@
   var seasonPinned = false;
 
   function setSeason(idx, manual){
-    seasonIdx = (idx + SEASONS.length) % SEASONS.length;
-    var name = SEASONS[seasonIdx];
-    document.documentElement.setAttribute("data-season", name);
-    if(seasonPill) seasonPill.textContent = name;
+    var list = WORLD_WEATHERS[currentWorld] || WORLD_WEATHERS.delhi;
+    weatherIdx = ((idx % list.length) + list.length) % list.length;
+    var name = list[weatherIdx];
+    rootEl.setAttribute("data-season", name);
+    if(seasonPill){
+      seasonPill.textContent = name;
+      seasonPill.setAttribute("aria-label", "Weather or atmosphere: " + name + ". Click to cycle");
+    }
     if(manual){
       seasonPinned = true;
       try{
-        localStorage.setItem("season", name);
-        localStorage.setItem("season_pinned", "1");
+        localStorage.setItem("season_" + currentWorld, name);
+        localStorage.setItem("season_pinned_" + currentWorld, "1");
+        if(currentWorld === "delhi"){
+          localStorage.setItem("season", name);
+          localStorage.setItem("season_pinned", "1");
+        }
       }catch(e){}
     }
     syncThemeColor();
@@ -1770,7 +2022,7 @@
   }
 
   function nextSeason(){
-    setSeason(seasonIdx + 1, true);
+    setSeason(weatherIdx + 1, true);
   }
 
   var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1841,6 +2093,12 @@
   var rideHint = document.getElementById("ride-hint");
   var landmarkCue = document.getElementById("landmark-cue");
   var svg = document.getElementById("horizon-svg");
+  var biomeDefs = document.getElementById("biome-defs");
+  var biomeSky = document.getElementById("biome-sky");
+  var bgParallax = document.getElementById("bg-parallax");
+  var terrainFill = document.getElementById("terrain-fill");
+  var terrainLine = document.getElementById("terrain-line");
+  var fxLayer = document.getElementById("fx-layer");
   var skyTrack = document.getElementById("sky-track");
   var worldTrack = document.getElementById("world-track");
   var waterTrack = document.getElementById("water-track");
@@ -1848,12 +2106,16 @@
   var ripples = document.getElementById("ripples");
   var runner = document.getElementById("runner");
   var runnerTilt = document.getElementById("runner-tilt");
+  var vehicleBody = document.getElementById("vehicle-body");
+  var DELHI_VEHICLE_HTML = vehicleBody ? vehicleBody.innerHTML : "";
   var wheelBack = document.getElementById("wheel-back");
   var wheelFront = document.getElementById("wheel-front");
   var legBack = document.getElementById("leg-back");
   var legFront = document.getElementById("leg-front");
+  var propEl = null;
   var kiteTimer = null;
 
+  var SVG_NS = "http://www.w3.org/2000/svg";
   var SEGMENTS = {"g0":{"w":180},"g1":{"w":240},"g2":{"w":180},"g3":{"w":240},"qutub":{"w":120,"name":"qutub minar","a":26,"b":94},"india_gate":{"w":360,"name":"india gate","a":44,"b":316},"safdarjung":{"w":180,"name":"safdarjung's tomb","a":30,"b":150},"lotus":{"w":240,"name":"lotus temple","a":42,"b":198},"humayun":{"w":240,"name":"humayun's tomb","a":22,"b":218},"red_fort":{"w":300,"name":"red fort","a":46,"b":254},"jama_masjid":{"w":300,"name":"jama masjid","a":38,"b":262},"jantar_mantar":{"w":240,"name":"jantar mantar","a":34,"b":206},"signature_bridge":{"w":360,"name":"signature bridge","a":54,"b":310},"purana_qila":{"w":240,"name":"purana qila","a":32,"b":208},"baoli":{"w":240,"name":"agrasen ki baoli","a":40,"b":200},"rashtrapati":{"w":300,"name":"raisina hill","a":34,"b":266},"hauz_khas":{"w":240,"name":"hauz khas","a":34,"b":206},"connaught":{"w":300,"name":"connaught place","a":36,"b":264}};
   var INITIAL_SEQ = ["g0", "qutub", "g1", "india_gate", "g2", "safdarjung", "g3"];
   var GROVE_IDS = ["g0", "g1", "g2", "g3"];
@@ -1905,7 +2167,7 @@
     return deck;
   }
 
-  function pickSegId(idx){
+  function pickDelhiSegId(idx){
     if(idx >= 0 && idx < INITIAL_SEQ.length) return INITIAL_SEQ[idx];
     if((idx & 1) === 0){
       var gr = mulberry32(0x4A3C2B1D ^ Math.imul(idx, 0x9E3779B1))();
@@ -1922,35 +2184,60 @@
     }
   }
 
+  var packCache = new Map();
+  var activePack = null;
+  var biomeBoatXs = [];
+  var particles = [];
+  var worldLoadSeq = 0;
+
   var posChunks = [];
   var negChunks = [];
   var posFrontier = 0;
   var negFrontier = 0;
-  var SVG_NS = "http://www.w3.org/2000/svg";
+  var posStepCount = 0;
+  var negStepCount = 0;
   var activeChunkEls = new Map();
+
+  function activeSegMeta(id){
+    if(activePack && activePack.segments && activePack.segments[id]) return activePack.segments[id];
+    return SEGMENTS[id];
+  }
+
+  function pickSegId(idx){
+    if(activePack && activePack.cycle && activePack.cycle.length){
+      var cyc = activePack.cycle, n = cyc.length;
+      return cyc[((idx % n) + n) % n];
+    }
+    return pickDelhiSegId(idx);
+  }
 
   function ensureRightTo(maxX){
     while(posFrontier < maxX){
-      var idx = posChunks.length;
-      var id = pickSegId(idx);
-      var w = SEGMENTS[id].w;
-      posChunks.push({ idx: idx, id: id, x0: posFrontier, x1: posFrontier + w });
+      var step = posStepCount++;
+      var id = pickSegId(step);
+      var meta = activeSegMeta(id);
+      if(!meta) break;
+      var w = meta.w;
+      posChunks.push({ idx: step, id: id, x0: posFrontier, x1: posFrontier + w });
       posFrontier += w;
     }
   }
 
   function ensureLeftTo(minX){
     while(negFrontier > minX){
-      var idx = -(negChunks.length + 1);
-      var id = pickSegId(idx);
-      var w = SEGMENTS[id].w;
-      negChunks.push({ idx: idx, id: id, x0: negFrontier - w, x1: negFrontier });
+      var step = -(++negStepCount);
+      var id = pickSegId(step);
+      var meta = activeSegMeta(id);
+      if(!meta) break;
+      var w = meta.w;
+      negChunks.push({ idx: step, id: id, x0: negFrontier - w, x1: negFrontier });
       negFrontier -= w;
     }
   }
 
   function renderWorldChunks(){
     if(!worldTrack) return;
+    if(currentWorld !== "delhi" && !activePack) return;
     var minV = worldX - 540;
     var maxV = worldX + 1980;
     ensureLeftTo(minV);
@@ -1981,10 +2268,11 @@
       }
     });
 
+    var prefix = activePack ? "#wseg-" : "#seg-";
     for(var k = 0; k < toAdd.length; k++){
       var ch = toAdd[k];
       var u = document.createElementNS(SVG_NS, "use");
-      u.setAttribute("href", "#seg-" + ch.id);
+      u.setAttribute("href", prefix + ch.id);
       u.setAttribute("x", String(ch.x0));
       worldTrack.appendChild(u);
       activeChunkEls.set(ch.idx, u);
@@ -1992,6 +2280,7 @@
   }
 
   function chunkAtWorldX(wx){
+    if(currentWorld !== "delhi" && !activePack) return null;
     if(wx >= 0){
       ensureRightTo(wx + 1);
       var lo = 0, hi = posChunks.length - 1;
@@ -2032,7 +2321,7 @@
     hauz_khas: { tag: "hauz khas · 1354", note: "Hauz Khas (1354) — riverside madrasa arches & Firoz Shah's dome." },
     connaught: { tag: "connaught pl. · 1933", note: "Connaught Place (1933) — concentric Georgian colonnade around Central Park." }
   };
-  var BOAT_XS = [165, 508, 972, 1580, 2010, 2490];
+  var DELHI_BOAT_XS = [165, 508, 972, 1580, 2010, 2490];
   var hoverCue = "";
   var rideCue = "";
   var clickCue = "";
@@ -2072,7 +2361,7 @@
   function monumentAtWorldX(wx){
     var ch = chunkAtWorldX(wx);
     if(!ch) return null;
-    var meta = SEGMENTS[ch.id];
+    var meta = activeSegMeta(ch.id);
     if(!meta || !meta.name) return null;
     var lx = wx - ch.x0;
     return (lx >= meta.a && lx <= meta.b) ? { id: ch.id, meta: meta } : null;
@@ -2084,20 +2373,24 @@
   }
 
   function boatNearScreenX(sx){
-    var wx = wrapMod(sx + waterX, TILE_W);
-    for(var i = 0; i < BOAT_XS.length; i++){
-      if(Math.abs(wx - BOAT_XS[i]) <= 22) return BOAT_XS[i];
+    var tw = currentWorld === "delhi" ? 2880 : 1440;
+    var list = currentWorld === "delhi" ? DELHI_BOAT_XS : biomeBoatXs;
+    if(!list.length) return null;
+    var wx = wrapMod(sx + waterX, tw);
+    for(var i = 0; i < list.length; i++){
+      if(Math.abs(wx - list[i]) <= 22) return list[i];
     }
     return null;
   }
 
   var TILE_W = 2880;
+  var BG_TILE_W = 1440;
   var STOP_CYCLE = STOP_STEP * sections.length;
   var BASE_X = 556;
-  var BASE_Y = 220;
   var worldX = 0;
   var waterX = 0;
   var skyX = 0;
+  var bgX = 0;
   var wheelAngle = 0;
   var crankAngle = 0.7;
   var totalDist = 0;
@@ -2108,8 +2401,6 @@
   var leanPending = false;
   var lastTime = null;
   var vel = 0;
-  var CRUISE_SPEED = 325;
-  var SPRINT_SPEED = 480;
   var leftDown = false;
   var rightDown = false;
   var shiftDown = false;
@@ -2126,6 +2417,197 @@
   var autoTargetX = 0;
   var rainRippleCooldown = 0;
   var rafId = null;
+
+  function activeBaseY(){
+    return currentWorld === "delhi" ? 220 : 222;
+  }
+  function activeCruise(){
+    return activePack && activePack.cruise ? activePack.cruise : 325;
+  }
+  function activeSprint(){
+    return currentWorld === "delhi" ? 480 : Math.round(activeCruise() * 1.48);
+  }
+  function activeGravity(){
+    return activePack && activePack.gravity ? activePack.gravity : 760;
+  }
+  function activeJumpVel(){
+    return activePack && activePack.jumpVel ? activePack.jumpVel : -185;
+  }
+  function activeDrag(){
+    return activePack && activePack.drag ? activePack.drag : 4.2;
+  }
+
+  function terrainY(wx){
+    if(!activePack || !activePack.terrain || !activePack.terrain.amp) return activeBaseY();
+    var t = activePack.terrain;
+    return activeBaseY() + t.amp * Math.sin(wx * t.freq) + (t.amp2 || 0) * Math.cos(wx * (t.freq2 || t.freq * 2.1));
+  }
+
+  function terrainSlopeDeg(wx){
+    if(!activePack || !activePack.terrain || !activePack.terrain.amp) return 0;
+    var dy = terrainY(wx + 8) - terrainY(wx - 8);
+    return Math.atan2(dy, 16) * 180 / Math.PI;
+  }
+
+  function updateTerrainPath(){
+    if(!terrainLine || !terrainFill) return;
+    if(currentWorld === "delhi" || !activePack){
+      terrainLine.setAttribute("d", "");
+      terrainFill.setAttribute("d", "");
+      return;
+    }
+    var dLine = "", dFill = "";
+    var sloped = !!(activePack.terrain && activePack.terrain.amp);
+    for(var sx = -96; sx <= 1536; sx += 24){
+      var y = terrainY(sx + worldX).toFixed(1);
+      dLine += (sx === -96 ? "M" : "L") + sx + " " + y;
+      if(sloped) dFill += (sx === -96 ? "M" : "L") + sx + " " + y;
+    }
+    if(sloped) dFill += "L1536 241L-96 241Z";
+    terrainLine.setAttribute("d", dLine);
+    terrainFill.setAttribute("d", dFill);
+  }
+
+  function renderBiomeSky(mode){
+    if(!biomeSky) return;
+    var stars = '<g class="sky-stars" stroke="none">';
+    for(var i = 0; i < 30; i++){
+      var sx = 42 + (i * 49) % 1365;
+      var sy = 69 + (i * 29) % 82;
+      stars += '<circle fill="var(--illus-ink)" opacity="' + (0.35 + (i % 4) * 0.16).toFixed(2) + '" cx="' + sx + '" cy="' + sy + '" r="' + (i % 3 === 0 ? "1.15" : "0.7") + '"/>';
+    }
+    stars += '</g>';
+
+    if(mode === "lunar"){
+      biomeSky.innerHTML = stars +
+        '<g class="sky-orb" style="cursor:pointer"><circle class="illus-water" cx="235" cy="104" r="16.5" stroke-width="1.35"/><path class="illus-sage" stroke-width="1.15" d="M225 99q5-6 11-2t4 8q-4 5-10 2t-5-8Z"/><path class="illus-sage" stroke-width="1.05" d="M240 107q4-1 5 4t-5 4"/><path class="illus-ink" opacity="0.45" stroke-width="0.9" d="M224 92a17 17 0 0 1 22 22"/></g>' +
+        '<path id="meteor-hit" class="lunar-meteor illus-gold" stroke-width="1.2" d="M840 78l34 14"/>';
+    }else if(mode === "abyss"){
+      biomeSky.innerHTML = stars +
+        '<g class="sky-orb" style="cursor:pointer"><path class="illus-water" stroke-width="1.2" d="M222 104q13-14 26 0z"/><path class="illus-gold" stroke-width="0.95" opacity="0.7" d="M228 105q-2 10 1 16M235 105v18M242 105q2 10-1 16"/></g>' +
+        '<circle class="abyss-bubble illus-water" cx="480" cy="180" r="2.2" stroke-width="1"/>' +
+        '<circle class="abyss-bubble illus-gold" style="animation-delay:-2.1s" cx="920" cy="190" r="1.8" stroke-width="1"/>' +
+        '<circle class="abyss-bubble illus-water" style="animation-delay:-3.7s" cx="1180" cy="176" r="2.6" stroke-width="1"/>';
+    }else{
+      var birds = mode === "coast"
+        ? '<path class="illus-ink" opacity="0.65" stroke-width="1.15" d="M880 96q4-4 8 0 4-4 8 0M940 110q3-3 6 0 3-3 6 0M1080 90q4-4 8 0 4-4 8 0"/>'
+        : '<path class="illus-ink" opacity="0.52" stroke-width="1.15" d="M980 96q3-3 6 0 3-3 6 0M1050 112q2.5-2.5 5 0 2.5-2.5 5 0"/>';
+      biomeSky.innerHTML = stars +
+        '<g class="sky-orb" style="cursor:pointer"><circle class="illus-gold" cx="235" cy="104" r="13.5" stroke-width="1.4"/><circle class="illus-gold" cx="235" cy="104" r="24" stroke-width="0.85" stroke-dasharray="3 7" opacity="0.45"/></g>' +
+        birds;
+    }
+  }
+
+  function renderVehicle(type){
+    if(!vehicleBody) return;
+    propEl = null; legFront = null; legBack = null; wheelBack = null; wheelFront = null;
+    if(currentWorld === "delhi"){
+      vehicleBody.innerHTML = DELHI_VEHICLE_HTML;
+      wheelBack = document.getElementById("wheel-back");
+      wheelFront = document.getElementById("wheel-front");
+      legFront = document.getElementById("leg-front");
+      legBack = document.getElementById("leg-back");
+      return;
+    }
+    if(type === "rover"){
+      vehicleBody.innerHTML =
+        '<g id="wheel-back" transform="translate(-10 -5)"><circle class="illus-gold" cx="0" cy="0" r="5" stroke-width="1.35"/><path class="illus-amber" stroke-width="1" d="M-4 0h8M0-4v8"/></g>' +
+        '<g id="wheel-front" transform="translate(10 -5)"><circle class="illus-gold" cx="0" cy="0" r="5" stroke-width="1.35"/><path class="illus-amber" stroke-width="1" d="M-4 0h8M0-4v8"/></g>' +
+        '<path class="illus-ink" stroke-width="1.3" d="M-10-5l4-5h12l4 5"/>' +
+        '<path class="illus-red" fill="var(--paper)" stroke-width="1.4" d="M-11-10h22v-6h-22Z"/>' +
+        '<path class="illus-water" stroke-width="1.2" d="M4-16v-8l5-4"/>';
+      wheelBack = document.getElementById("wheel-back");
+      wheelFront = document.getElementById("wheel-front");
+    }else if(type === "shinkansen"){
+      vehicleBody.innerHTML =
+        '<g id="wheel-back" transform="translate(-11 -4)"><circle class="illus-gold" cx="0" cy="0" r="4" stroke-width="1.2"/><path class="illus-ink" stroke-width="0.7" d="M-3 0h6"/></g>' +
+        '<g id="wheel-front" transform="translate(10 -4)"><circle class="illus-gold" cx="0" cy="0" r="4" stroke-width="1.2"/><path class="illus-ink" stroke-width="0.7" d="M-3 0h6"/></g>' +
+        '<path class="illus-ink" fill="var(--paper)" stroke-width="1.4" d="M-16-6h26q9 0 11-5-4-4-11-4h-26z"/>' +
+        '<path class="illus-red" stroke-width="1.3" d="M-15-9h27"/>' +
+        '<path class="illus-water" stroke-width="1.15" d="M4-13h8l3 2"/>';
+      wheelBack = document.getElementById("wheel-back");
+      wheelFront = document.getElementById("wheel-front");
+    }else if(type === "buggy"){
+      vehicleBody.innerHTML =
+        '<g id="wheel-back" transform="translate(-10 -6.5)"><circle class="illus-ink" cx="0" cy="0" r="6.5" stroke-width="1.4"/><path class="illus-amber" stroke-width="0.9" d="M-5 0h10M0-5v10"/></g>' +
+        '<g id="wheel-front" transform="translate(11 -5.5)"><circle class="illus-ink" cx="0" cy="0" r="5.5" stroke-width="1.35"/><path class="illus-amber" stroke-width="0.9" d="M-4 0h8M0-4v8"/></g>' +
+        '<path class="illus-red" stroke-width="1.4" d="M-10-6.5l5-5h11l5 6"/>' +
+        '<path class="illus-gold" stroke-width="1.3" d="M-6-11.5l4-7h9l3 7"/>';
+      wheelBack = document.getElementById("wheel-back");
+      wheelFront = document.getElementById("wheel-front");
+    }else if(type === "sub"){
+      vehicleBody.innerHTML =
+        '<path class="illus-water" fill="var(--paper)" stroke-width="1.45" d="M-14-12q0-6 14-6t15 6q0 6-15 6t-14-6z"/>' +
+        '<path class="illus-gold" stroke-width="1.3" d="M-4-18v-5h8v5"/>' +
+        '<circle class="illus-gold" cx="6" cy="-12" r="2.6" stroke-width="1.15"/>' +
+        '<path id="sub-prop" class="illus-red" stroke-width="1.3" d="M-17-16v8M-15-12h-4"/>';
+      propEl = document.getElementById("sub-prop");
+    }else{
+      vehicleBody.innerHTML =
+        '<g id="wheel-back" transform="translate(-7 -6)"><circle class="illus-ink" cx="0" cy="0" r="6" stroke-width="1.3"/><path class="illus-ink" stroke-width="0.7" opacity="0.55" d="M-5.4 0h10.8M0-5.4v10.8"/></g>' +
+        '<g id="wheel-front" transform="translate(9 -6)"><circle class="illus-ink" cx="0" cy="0" r="6" stroke-width="1.3"/><path class="illus-ink" stroke-width="0.7" opacity="0.55" d="M-5.4 0h10.8M0-5.4v10.8"/></g>' +
+        '<path class="illus-red" stroke-width="1.4" d="M-7-6 0-6 5-15-4-15ZM-7-6-4-15M5-15 9-6M5-15 6-19 9-19"/>' +
+        '<path id="leg-back" class="illus-ink" stroke-width="1.2" opacity="0.65" d="M0-14 3-11 2-6"/>' +
+        '<path class="illus-ink" stroke-width="1.4" d="M-3-16 0-14 2-20 8-19"/><circle class="runner-head illus-ink" cx="2" cy="-24" r="3" stroke-width="1.3"/>' +
+        '<path class="illus-red" stroke-width="1.3" d="M2-23q-4-3-7-2"/>' +
+        '<path id="leg-front" class="illus-ink" stroke-width="1.35" d="M0-14-1-10 1-6"/>';
+      wheelBack = document.getElementById("wheel-back");
+      wheelFront = document.getElementById("wheel-front");
+      legFront = document.getElementById("leg-front");
+      legBack = document.getElementById("leg-back");
+    }
+  }
+
+  function initParticles(worldId){
+    if(!fxLayer) return;
+    fxLayer.innerHTML = "";
+    particles = [];
+    if(worldId === "delhi") return;
+    for(var i = 0; i < 14; i++){
+      var el = document.createElementNS(SVG_NS, "line");
+      var x = (i * 109 + 37) % 1440;
+      var y = 84 + (i * 43) % 126;
+      var len = worldId === "tokyo" ? 11 : (worldId === "mariana" || worldId === "moon") ? 1.6 : 6;
+      el.setAttribute("class", "fx-mote");
+      el.setAttribute("stroke-width", (worldId === "mariana" || worldId === "moon") ? "1.3" : "0.95");
+      fxLayer.appendChild(el);
+      particles.push({ el: el, x: x, y: y, len: len, spd: 18 + (i % 5) * 9 });
+    }
+    updateParticles(0);
+  }
+
+  function updateParticles(dt){
+    if(!particles.length || !activePack) return;
+    var isMariana = activePack.id === "mariana";
+    var isMoon = activePack.id === "moon";
+    var wind = isMoon ? (-vel * 0.28) : ((isMariana ? -8 : -22) - vel * 0.48);
+    for(var i = 0; i < particles.length; i++){
+      var p = particles[i];
+      if(dt > 0){
+        p.x = wrapMod(p.x + (wind - ((isMariana || isMoon) ? 0 : p.spd)) * dt, 1460);
+        if(isMariana) p.y = 84 + wrapMod(p.y - 84 - p.spd * 0.55 * dt, 132);
+      }
+      var len = isMoon ? (1.4 + Math.min(6, Math.abs(vel) * 0.015)) : (p.len + Math.min(18, Math.abs(vel) * 0.032));
+      p.el.setAttribute("x1", p.x.toFixed(1));
+      p.el.setAttribute("y1", p.y.toFixed(1));
+      p.el.setAttribute("x2", (isMariana ? p.x : p.x + len).toFixed(1));
+      p.el.setAttribute("y2", (isMariana ? p.y - 4.5 : p.y).toFixed(1));
+    }
+  }
+
+  function spawnLandPuff(sx, sy){
+    if(!fxLayer || reducedMotion) return;
+    for(var i = -1; i <= 1; i += 2){
+      var c = document.createElementNS(SVG_NS, "circle");
+      c.setAttribute("class", "dust-puff");
+      c.setAttribute("cx", (sx + i * 7).toFixed(1));
+      c.setAttribute("cy", (sy - 1.5).toFixed(1));
+      c.setAttribute("r", "1.4");
+      c.setAttribute("stroke-width", "1.05");
+      fxLayer.appendChild(c);
+      (function(node){ setTimeout(function(){ if(node.parentNode) node.parentNode.removeChild(node); }, 460); })(c);
+    }
+  }
 
   var ossPulse = document.getElementById("oss-pulse");
   if(ossPulse && window.fetch){
@@ -2164,10 +2646,10 @@
   }
 
   function setCycling(active){
-    document.documentElement.classList.toggle("is-cycling", !!(active && !reducedMotion));
+    rootEl.classList.toggle("is-cycling", !!(active && !reducedMotion));
   }
 
-  function legPath(angle){
+  function legPathDelhi(angle){
     var fx = -0.5 + 2.4 * Math.cos(angle);
     var fy = -7 + 2.4 * Math.sin(angle);
     var dx = fx;
@@ -2182,28 +2664,70 @@
     return "M0-14L" + kx.toFixed(1) + " " + ky.toFixed(1) + "L" + fx.toFixed(1) + " " + fy.toFixed(1);
   }
 
+  function syncRunnerPose(moving){
+    var bobScale = (!reducedMotion && jumpOffset === 0 && moving) ? Math.min(1, Math.abs(vel) / 80) : 0;
+    var bob = bobScale * Math.sin(crankAngle * 2) * 0.45;
+    var gy = terrainY(BASE_X + worldX);
+    if(runner){
+      runner.setAttribute("transform", "translate(" + BASE_X + " " + (gy + jumpOffset + bob).toFixed(2) + ")");
+    }
+    var slope = terrainSlopeDeg(BASE_X + worldX);
+    var targetLean = jumpOffset < 0
+      ? Math.max(-7, Math.min(6, jumpVel * 0.028))
+      : Math.max(-14, Math.min(14, slope + vel * (currentWorld === "delhi" ? 0.014 : 0.010)));
+    if(runnerTilt){
+      runnerTilt.setAttribute("transform", Math.abs(runnerLean) > 0.15 ? "rotate(" + runnerLean.toFixed(1) + " 0 -6)" : "");
+    }
+    return targetLean;
+  }
+
   function advanceWorld(dx){
     if(!dx) return;
     worldX += dx;
-    waterX = wrapMod(waterX + dx * 0.55, TILE_W);
+    var waterWrap = currentWorld === "delhi" ? TILE_W : BG_TILE_W;
+    waterX = wrapMod(waterX + dx * (currentWorld === "delhi" ? 0.55 : 0.34), waterWrap);
     skyX = wrapMod(skyX + dx * 0.18, TILE_W);
-    wheelAngle = wrapMod(wheelAngle + (dx / 9) * (180 / Math.PI), 360);
+    bgX = wrapMod(bgX + dx * 0.25, BG_TILE_W);
+    wheelAngle = wrapMod(wheelAngle + (dx / (currentWorld === "delhi" ? 9 : 6)) * (180 / Math.PI), 360);
     crankAngle = wrapMod(crankAngle + dx * 0.14, Math.PI * 2);
 
     renderWorldChunks();
+    if(activePack) updateTerrainPath();
     if(worldTrack) worldTrack.setAttribute("transform", "translate(" + (-worldX).toFixed(2) + " 0)");
     if(waterTrack) waterTrack.setAttribute("transform", "translate(" + (-waterX).toFixed(2) + " 0)");
-    if(skyTrack) skyTrack.setAttribute("transform", "translate(" + (-skyX).toFixed(2) + " 0)");
-    if(wheelBack) wheelBack.setAttribute("transform", "translate(-7 -6) rotate(" + wheelAngle.toFixed(1) + ")");
-    if(wheelFront) wheelFront.setAttribute("transform", "translate(9 -6) rotate(" + wheelAngle.toFixed(1) + ")");
-    if(legFront) legFront.setAttribute("d", legPath(crankAngle));
-    if(legBack) legBack.setAttribute("d", legPath(crankAngle + Math.PI));
+    if(skyTrack && currentWorld === "delhi") skyTrack.setAttribute("transform", "translate(" + (-skyX).toFixed(2) + " 0)");
+    if(bgParallax && activePack) bgParallax.setAttribute("transform", "translate(" + (-bgX).toFixed(2) + " 0)");
+
+    var vType = activePack ? activePack.vehicle : "delhi";
+    var wBackPos = vType === "rover" ? "translate(-10 -5)" : vType === "shinkansen" ? "translate(-11 -4)" : vType === "buggy" ? "translate(-10 -6.5)" : "translate(-7 -6)";
+    var wFrontPos = vType === "rover" ? "translate(10 -5)" : vType === "shinkansen" ? "translate(10 -4)" : vType === "buggy" ? "translate(11 -5.5)" : "translate(9 -6)";
+    if(wheelBack) wheelBack.setAttribute("transform", wBackPos + " rotate(" + wheelAngle.toFixed(1) + ")");
+    if(wheelFront) wheelFront.setAttribute("transform", wFrontPos + " rotate(" + wheelAngle.toFixed(1) + ")");
+    if(propEl){
+      var py = Math.sin(crankAngle * 1.4) * 2.5;
+      propEl.setAttribute("d", "M-17 " + (-16 + py).toFixed(1) + "v8M-15-12h-4");
+    }
+    if(legFront && legBack){
+      if(currentWorld === "delhi"){
+        legFront.setAttribute("d", legPathDelhi(crankAngle));
+        legBack.setAttribute("d", legPathDelhi(crankAngle + Math.PI));
+      }else{
+        var fkx = 1.5 + Math.cos(crankAngle) * 2.8, fky = -9.5 + Math.sin(crankAngle) * 2.2;
+        var ffx = Math.cos(crankAngle) * 3.4, ffy = -6 + Math.sin(crankAngle) * 2.0;
+        legFront.setAttribute("d", "M0-14 " + fkx.toFixed(1) + " " + fky.toFixed(1) + " " + ffx.toFixed(1) + " " + ffy.toFixed(1));
+        var bkx = 1.5 + Math.cos(crankAngle + Math.PI) * 2.8, bky = -9.5 + Math.sin(crankAngle + Math.PI) * 2.2;
+        var bfx = Math.cos(crankAngle + Math.PI) * 3.4, bfy = -6 + Math.sin(crankAngle + Math.PI) * 2.0;
+        legBack.setAttribute("d", "M0-14 " + bkx.toFixed(1) + " " + bky.toFixed(1) + " " + bfx.toFixed(1) + " " + bfy.toFixed(1));
+      }
+    }
 
     totalDist += Math.abs(dx);
-    pedalTickAccum += Math.abs(dx);
-    if(pedalTickAccum >= 46){
-      pedalTickAccum %= 46;
-      playSpokeTick();
+    if(vType !== "sub"){
+      pedalTickAccum += Math.abs(dx);
+      if(pedalTickAccum >= 46){
+        pedalTickAccum %= 46;
+        playSpokeTick();
+      }
     }
     if(totalDist > 75 && rideHint && !rideHint.classList.contains("faded")){
       rideHint.classList.add("faded");
@@ -2223,32 +2747,230 @@
     }
   }
 
-  renderWorldChunks();
+  function clearWorldLayers(){
+    if(biomeDefs) biomeDefs.innerHTML = "";
+    if(worldTrack) worldTrack.innerHTML = "";
+    if(bgParallax) bgParallax.innerHTML = "";
+    if(biomeSky) biomeSky.innerHTML = "";
+    if(fxLayer) fxLayer.innerHTML = "";
+    if(ripples) ripples.innerHTML = "";
+    activeChunkEls.clear();
+    posChunks = [];
+    negChunks = [];
+    posFrontier = 0;
+    negFrontier = 0;
+    posStepCount = 0;
+    negStepCount = 0;
+    biomeBoatXs = [];
+    particles = [];
+  }
 
+  function applyBiomePack(data){
+    if(!data) return;
+    activePack = data;
+    clearWorldLayers();
+
+    if(data.bgParallax && biomeDefs && bgParallax){
+      var bgG = document.createElementNS(SVG_NS, "g");
+      bgG.setAttribute("id", "bg-tile");
+      bgG.innerHTML = data.bgParallax;
+      biomeDefs.appendChild(bgG);
+      bgParallax.innerHTML = '<use href="#bg-tile"/><use href="#bg-tile" x="1440"/>';
+      bgParallax.setAttribute("transform", "translate(0 0)");
+    }
+
+    if(data.segments && biomeDefs){
+      Object.keys(data.segments).forEach(function(id){
+        var g = document.createElementNS(SVG_NS, "g");
+        g.setAttribute("id", "wseg-" + id);
+        g.innerHTML = data.segments[id].svg;
+        biomeDefs.appendChild(g);
+      });
+    }
+
+    if(data.boats && biomeDefs && waterTrack){
+      var wG = document.createElementNS(SVG_NS, "g");
+      wG.setAttribute("id", "biome-water-tile");
+      wG.innerHTML = data.boats;
+      biomeDefs.appendChild(wG);
+      waterTrack.innerHTML = '<use href="#biome-water-tile"/><use href="#biome-water-tile" x="1440"/>';
+      var m, re = /translate\((\d+(?:\.\d+)?)/g;
+      while((m = re.exec(data.boats)) !== null){
+        biomeBoatXs.push(parseFloat(m[1]));
+      }
+    }else if(waterTrack){
+      waterTrack.innerHTML = "";
+    }
+
+    renderBiomeSky(data.skyMode);
+    renderVehicle(data.vehicle);
+    initParticles(data.id);
+    renderWorldChunks();
+    updateTerrainPath();
+    if(worldTrack) worldTrack.setAttribute("transform", "translate(" + (-worldX).toFixed(2) + " 0)");
+    if(waterTrack) waterTrack.setAttribute("transform", "translate(0 0)");
+    runnerLean = terrainSlopeDeg(BASE_X + worldX);
+    syncRunnerPose(false);
+    var cueName = landmarkAtWorldX(BASE_X + worldX);
+    if(cueName !== rideCue){ rideCue = cueName; syncLandmarkCue(); }
+  }
+
+  function setWorld(id, manual){
+    var nextId = (id || "").toLowerCase();
+    if(WORLD_IDS.indexOf(nextId) < 0) return;
+    currentWorld = nextId;
+    rootEl.setAttribute("data-world", nextId);
+    if(manual){
+      try{ localStorage.setItem("world", nextId); }catch(e){}
+    }
+
+    var ws = WORLD_WEATHERS[nextId] || WORLD_WEATHERS.delhi;
+    var savedW = null;
+    var savedPin = false;
+    try{
+      savedW = localStorage.getItem("season_" + nextId) || (nextId === "delhi" ? localStorage.getItem("season") : null);
+      savedPin = (localStorage.getItem("season_pinned_" + nextId) || (nextId === "delhi" ? localStorage.getItem("season_pinned") : "")) === "1";
+    }catch(e){}
+    var sIdx = savedW ? ws.indexOf(savedW) : -1;
+    seasonPinned = (sIdx >= 0 && savedPin);
+    setSeason(sIdx >= 0 ? sIdx : (activeSecIdx % ws.length), false);
+    syncWorldUi();
+    if(window.SiteSound){
+      window.SiteSound.setBiome(nextId);
+      window.SiteSound.setSeason(activeWeatherName());
+    }
+
+    vel = 0;
+    autoActive = false;
+    jumpOffset = 0;
+    jumpVel = 0;
+    jumpBuffer = 0;
+    runnerLean = 0;
+    waterX = 0;
+    skyX = 0;
+    bgX = 0;
+    if(skyTrack) skyTrack.setAttribute("transform", "translate(0 0)");
+    worldX = activeSecIdx * STOP_STEP;
+    hoverCue = "";
+    rideCue = "";
+    clickCue = "";
+    syncLandmarkCue();
+
+    var seq = ++worldLoadSeq;
+    if(nextId === "delhi"){
+      activePack = null;
+      clearWorldLayers();
+      if(waterTrack){
+        waterTrack.innerHTML = '<use href="#water-tile"/><use href="#water-tile" x="2880"/>';
+        waterTrack.setAttribute("transform", "translate(0 0)");
+      }
+      updateTerrainPath();
+      renderVehicle("delhi");
+      renderWorldChunks();
+      if(worldTrack) worldTrack.setAttribute("transform", "translate(" + (-worldX).toFixed(2) + " 0)");
+      syncRunnerPose(false);
+      var dCue = landmarkAtWorldX(BASE_X + worldX);
+      if(dCue){ rideCue = dCue; syncLandmarkCue(); }
+      if(manual) flashLandmarkClick(WORLD_LABELS[nextId] || nextId, "");
+      return;
+    }
+
+    if(manual) flashLandmarkClick(WORLD_LABELS[nextId] || nextId, "");
+    if(packCache.has(nextId)){
+      applyBiomePack(packCache.get(nextId));
+      return;
+    }
+    var p = (window.__initWorldId === nextId && window.__initWorldPromise)
+      ? window.__initWorldPromise
+      : (window.fetch ? fetch("worlds/" + nextId + ".json").then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }) : Promise.resolve(null));
+    p.then(function(data){
+      if(data) packCache.set(nextId, data);
+      if(seq !== worldLoadSeq || currentWorld !== nextId) return;
+      if(data) applyBiomePack(data);
+    });
+  }
+
+  function nextWorld(){
+    var idx = (WORLD_IDS.indexOf(currentWorld) + 1) % WORLD_IDS.length;
+    setWorld(WORLD_IDS[idx], true);
+  }
+  function prevWorld(){
+    var idx = (WORLD_IDS.indexOf(currentWorld) - 1 + WORLD_IDS.length) % WORLD_IDS.length;
+    setWorld(WORLD_IDS[idx], true);
+  }
+
+  worldOpts.forEach(function(opt){
+    opt.addEventListener("click", function(e){
+      e.stopPropagation();
+      var wId = opt.getAttribute("data-home-world");
+      setWorldMenuOpen(false);
+      if(wId) setWorld(wId, true);
+    });
+  });
+
+  window.SiteWorld = {
+    getWorld: function(){ return currentWorld; },
+    setWorld: function(id){ setWorld(id, true); },
+    nextWorld: nextWorld,
+    prevWorld: prevWorld,
+    getWeather: activeWeatherName,
+    setWeather: function(name){
+      var list = WORLD_WEATHERS[currentWorld] || WORLD_WEATHERS.delhi;
+      var idx = list.indexOf(name);
+      if(idx >= 0) setSeason(idx, true);
+    },
+    nextWeather: nextSeason
+  };
+
+  // Initial state hydration
   var savedSeason = null;
   var savedPinned = false;
   try{
-    savedSeason = localStorage.getItem("season");
-    savedPinned = localStorage.getItem("season_pinned") === "1";
+    savedSeason = localStorage.getItem("season_" + currentWorld) || (currentWorld === "delhi" ? localStorage.getItem("season") : null);
+    savedPinned = (localStorage.getItem("season_pinned_" + currentWorld) || (currentWorld === "delhi" ? localStorage.getItem("season_pinned") : "")) === "1";
   }catch(e){}
-  var savedIdx = savedSeason ? SEASONS.indexOf(savedSeason) : -1;
+  var curWeathers = WORLD_WEATHERS[currentWorld] || WORLD_WEATHERS.delhi;
+  var savedIdx = savedSeason ? curWeathers.indexOf(savedSeason) : -1;
   if(savedPinned && savedIdx >= 0) seasonPinned = true;
 
   var initStop = hashToStop(location.hash);
   if(initStop > 0){
-    advanceWorld(initStop * STOP_STEP);
+    worldX = initStop * STOP_STEP;
     syncSectionState(initStop, 1, true);
-    if(savedPinned && savedIdx >= 0){
-      setSeason(savedIdx, false);
-    }else{
-      setSeason(initStop, false);
-    }
+    setSeason(savedPinned && savedIdx >= 0 ? savedIdx : (initStop % curWeathers.length), false);
     totalDist = 0;
-  }else if(savedIdx >= 0){
-    setSeason(savedIdx, false);
   }else{
-    setSeason(0, false);
+    setSeason(savedIdx >= 0 ? savedIdx : weatherIdx, false);
   }
+  syncWorldUi();
+
+  var WORLD_VEHICLES = { delhi: "delhi", himalayas: "bike", coast: "bike", nyc: "bike", moon: "rover", tokyo: "shinkansen", thar: "buggy", mariana: "sub" };
+  if(currentWorld === "delhi"){
+    renderWorldChunks();
+    if(worldTrack) worldTrack.setAttribute("transform", "translate(" + (-worldX).toFixed(2) + " 0)");
+    syncRunnerPose(false);
+  }else{
+    if(waterTrack) waterTrack.innerHTML = "";
+    renderVehicle(WORLD_VEHICLES[currentWorld] || "bike");
+    syncRunnerPose(false);
+    var initSeq = ++worldLoadSeq;
+    var initP = (window.__initWorldId === currentWorld && window.__initWorldPromise)
+      ? window.__initWorldPromise
+      : (window.fetch ? fetch("worlds/" + currentWorld + ".json").then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }) : Promise.resolve(null));
+    initP.then(function(data){
+      if(data) packCache.set(currentWorld, data);
+      if(initSeq !== worldLoadSeq || currentWorld !== (data && data.id)) return;
+      if(data) applyBiomePack(data);
+    });
+  }
+
+  window.addEventListener("DOMContentLoaded", function(){
+    if(window.SiteSound){
+      window.SiteSound.setBiome(currentWorld);
+      window.SiteSound.setSeason(activeWeatherName());
+    }
+  });
+
   window.addEventListener("hashchange", function(){
     var s = hashToStop(location.hash);
     if(s !== activeSecIdx) goToStop(s);
@@ -2288,11 +3010,25 @@
   });
 
   function hop(){
+    var jv = activeJumpVel();
+    if(activePack && activePack.vehicle === "sub"){
+      var gy = terrainY(worldX + BASE_X);
+      var minOff = 96 - gy;
+      if(jumpOffset <= minOff + 3){
+        jumpOffset = minOff;
+        if(jumpVel < 0) jumpVel = 0;
+        return;
+      }
+      jumpVel = jv * (jumpOffset < minOff * 0.55 ? 0.72 : 1);
+      playHopSfx();
+      ensureLoop();
+      return;
+    }
     if(jumpOffset >= -2 && jumpVel >= -20){
       jumpOffset = Math.min(0, jumpOffset);
-      jumpVel = -185;
+      jumpVel = jv;
       jumpBuffer = 0;
-      playBell();
+      playHopSfx();
       ensureLoop();
     }else{
       jumpBuffer = 0.18;
@@ -2301,7 +3037,7 @@
   }
 
   function tugKite(){
-    if(!kite) return;
+    if(!kite || currentWorld !== "delhi") return;
     kite.classList.remove("tug");
     void kite.offsetWidth;
     kite.classList.add("tug");
@@ -2312,7 +3048,7 @@
 
   function spawnRipple(x, y, quiet){
     if(!ripples) return;
-    var el = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+    var el = document.createElementNS(SVG_NS, "ellipse");
     el.setAttribute("cx", x.toFixed(1));
     el.setAttribute("cy", y.toFixed(1));
     el.setAttribute("rx", "2");
@@ -2324,10 +3060,16 @@
   }
 
   function renderFrame(dt){
+    var cruise = activeCruise();
+    var sprint = activeSprint();
+    var grav = activeGravity();
+    var jv = activeJumpVel();
+    var drag = activeDrag();
+
     if(!dragging){
       if(inputDir !== 0){
         autoActive = false;
-        var targetVel = inputDir * (shiftDown ? SPRINT_SPEED : CRUISE_SPEED);
+        var targetVel = inputDir * (shiftDown ? sprint : cruise);
         vel += (targetVel - vel) * Math.min(1, 10 * dt);
         if(vel !== 0) advanceWorld(vel * dt);
       }else if(autoActive){
@@ -2349,7 +3091,7 @@
           }
         }
       }else if(vel !== 0){
-        vel *= Math.exp(-4.2 * dt);
+        vel *= Math.exp(-drag * dt);
         if(Math.abs(vel) < 1.2) vel = 0;
         if(vel !== 0) advanceWorld(vel * dt);
       }
@@ -2357,9 +3099,11 @@
 
     var moving = dragging ? dragMoved : Math.abs(vel) > 4;
     setCycling(moving);
-    setSoundSpeed(moving ? Math.min(1, Math.abs(vel) / CRUISE_SPEED) : 0);
+    setSoundSpeed(moving ? Math.min(1, Math.abs(vel) / cruise) : 0);
+    updateParticles(dt);
 
-    if(moving && !reducedMotion && SEASONS[seasonIdx] === "monsoon"){
+    var wName = activeWeatherName();
+    if(moving && !reducedMotion && (wName === "monsoon" || wName === "rain") && currentWorld !== "moon" && currentWorld !== "thar"){
       rainRippleCooldown -= dt;
       if(rainRippleCooldown <= 0){
         rainRippleCooldown = 0.45 + Math.random() * 0.55;
@@ -2370,24 +3114,31 @@
     if(jumpBuffer > 0) jumpBuffer = Math.max(0, jumpBuffer - dt);
     if(jumpOffset < 0 || jumpVel !== 0){
       jumpOffset += jumpVel * dt;
-      jumpVel += 760 * dt;
+      jumpVel += grav * dt;
+      if(activePack && activePack.vehicle === "sub"){
+        var minSub = 96 - terrainY(worldX + BASE_X);
+        if(jumpOffset < minSub){
+          jumpOffset = minSub;
+          if(jumpVel < 0) jumpVel = 0;
+        }
+      }
       if(jumpOffset >= 0 && jumpVel > 0){
+        var impact = jumpVel;
         jumpOffset = 0;
         jumpVel = 0;
+        if(activePack){
+          spawnLandPuff(BASE_X, terrainY(BASE_X + worldX));
+          if(window.SiteSound && window.SiteSound.playLand) window.SiteSound.playLand(impact, currentWorld);
+        }
         if(jumpBuffer > 0){
           jumpBuffer = 0;
-          jumpVel = -185;
-          playBell();
+          jumpVel = jv;
+          playHopSfx();
         }
       }
     }
 
-    var bobScale = (!reducedMotion && jumpOffset === 0 && moving) ? Math.min(1, Math.abs(vel) / 80) : 0;
-    var bob = bobScale * Math.sin(crankAngle * 2) * 0.45;
-    if(runner){
-      runner.setAttribute("transform", "translate(" + BASE_X + " " + (BASE_Y + jumpOffset + bob).toFixed(2) + ")");
-    }
-    var targetLean = jumpOffset < 0 ? Math.max(-5.5, Math.min(4.5, jumpVel * 0.025)) : Math.max(-2.5, Math.min(2.5, vel * 0.014));
+    var targetLean = syncRunnerPose(moving);
     runnerLean += (targetLean - runnerLean) * Math.min(1, 14 * dt);
     if(Math.abs(runnerLean - targetLean) < 0.08) runnerLean = targetLean;
     leanPending = Math.abs(runnerLean - targetLean) > 0.08;
@@ -2456,7 +3207,8 @@
 
     horizon.addEventListener("pointerdown", function(e){
       if(e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
-      if((seasonPill && seasonPill.contains(e.target)) || (sectionNav && sectionNav.contains(e.target)) || (ridePrev && ridePrev.contains(e.target)) || (rideNext && rideNext.contains(e.target))) return;
+      if((worldPicker && worldPicker.contains(e.target)) || (seasonPill && seasonPill.contains(e.target)) || (sectionNav && sectionNav.contains(e.target)) || (ridePrev && ridePrev.contains(e.target)) || (rideNext && rideNext.contains(e.target))) return;
+      if(worldMenuOpen) setWorldMenuOpen(false);
       autoActive = false;
       dragging = true;
       dragMoved = false;
@@ -2477,11 +3229,21 @@
           var pt = svgCoords(e);
           var nextHover = "";
           if(pt && pt.sy >= 242){
-            nextHover = boatNearScreenX(pt.sx) !== null ? "yamuna sailboat" : "yamuna river";
+            if(currentWorld === "delhi"){
+              nextHover = boatNearScreenX(pt.sx) !== null ? "yamuna sailboat" : "yamuna river";
+            }else if(activePack){
+              nextHover = activePack.waterLabel || "";
+            }
           }else if(pt && pt.sy >= 66 && pt.sy <= 240){
-            if(pt.sx >= 100 && pt.sx <= 165 && pt.sy <= 132) nextHover = (effectiveTheme() === "dark" ? "moon" : "sun") + " · season";
-            else if(pt.sx >= 1250 && pt.sx <= 1340 && pt.sy <= 135) nextHover = "patang · tug";
-            else nextHover = landmarkAtWorldX(pt.sx + worldX);
+            if(currentWorld === "delhi"){
+              if(pt.sx >= 100 && pt.sx <= 165 && pt.sy <= 132) nextHover = (effectiveTheme() === "dark" ? "moon" : "sun") + " · weather";
+              else if(pt.sx >= 1250 && pt.sx <= 1340 && pt.sy <= 135) nextHover = "patang · tug";
+              else nextHover = landmarkAtWorldX(pt.sx + worldX);
+            }else if(activePack){
+              if(e.target && e.target.id === "meteor-hit") nextHover = "perseid bolide · lunar sky";
+              else if(pt.sx >= 195 && pt.sx <= 275 && pt.sy <= 135) nextHover = (activePack.skyCue || "sky") + " · " + activeWeatherName();
+              else nextHover = landmarkAtWorldX(pt.sx + worldX);
+            }
           }
           if(nextHover !== hoverCue){
             hoverCue = nextHover;
@@ -2536,27 +3298,49 @@
         suppressClick = false;
         return;
       }
+      if((worldPicker && worldPicker.contains(e.target)) || (seasonPill && seasonPill.contains(e.target)) || (sectionNav && sectionNav.contains(e.target)) || (ridePrev && ridePrev.contains(e.target)) || (rideNext && rideNext.contains(e.target))) return;
       var pt = svgCoords(e);
       if(!pt){ hop(); return; }
       var sx = pt.sx, sy = pt.sy;
 
       if(sy >= 242){
-        var ry = Math.min(273, Math.max(248, sy));
-        spawnRipple(sx, ry);
-        if(boatNearScreenX(sx) !== null){
-          setTimeout(function(){ spawnRipple(sx + 6, Math.min(274, ry + 2), true); }, 180);
-          flashLandmarkClick("yamuna boat · okhla", "Wooden skiff drifting along the Yamuna embankment.");
+        if(currentWorld === "moon" || currentWorld === "thar"){
+          spawnLandPuff(sx, Math.min(266, Math.max(246, sy)));
+          if(window.SiteSound && window.SiteSound.playLand) window.SiteSound.playLand(120, currentWorld);
+          if(activePack) flashLandmarkClick(activePack.waterLabel, activePack.waterFact);
+        }else{
+          var ry = Math.min(273, Math.max(248, sy));
+          spawnRipple(sx, ry);
+          if(currentWorld === "delhi" && boatNearScreenX(sx) !== null){
+            setTimeout(function(){ spawnRipple(sx + 6, Math.min(274, ry + 2), true); }, 180);
+            flashLandmarkClick("yamuna boat · okhla", "Wooden skiff drifting along the Yamuna embankment.");
+          }else if(activePack){
+            flashLandmarkClick(activePack.waterLabel, activePack.waterFact);
+          }
         }
-      }else if(sx >= 100 && sx <= 165 && sy >= 68 && sy <= 132){
+      }else if(currentWorld === "delhi" && sx >= 100 && sx <= 165 && sy >= 68 && sy <= 132){
         nextSeason();
-      }else if(sx >= 1250 && sx <= 1340 && sy <= 135){
+      }else if(currentWorld === "delhi" && sx >= 1250 && sx <= 1340 && sy <= 135){
         tugKite();
+      }else if(currentWorld !== "delhi" && e.target && e.target.id === "meteor-hit"){
+        flashLandmarkClick("perseid bolide · lunar sky", "Micrometeorite streak flashing unfiltered through lunar vacuum.");
+        if(window.SiteSound && window.SiteSound.playMilestone) window.SiteSound.playMilestone("moon");
+      }else if(currentWorld !== "delhi" && sx >= 195 && sx <= 275 && sy >= 68 && sy <= 135){
+        nextSeason();
+        if(activePack) flashLandmarkClick((activePack.skyCue || "sky") + " · " + activeWeatherName(), "");
       }else{
         var mon = Math.abs(sx - BASE_X) > 26 ? monumentAtWorldX(sx + worldX) : null;
-        if(mon && LANDMARK_FACTS[mon.id]){
-          var fact = LANDMARK_FACTS[mon.id];
-          playSpokeTick();
-          flashLandmarkClick(fact.tag, fact.note);
+        if(mon){
+          if(currentWorld === "delhi" && LANDMARK_FACTS[mon.id]){
+            var fact = LANDMARK_FACTS[mon.id];
+            playSpokeTick();
+            flashLandmarkClick(fact.tag, fact.note);
+          }else if(mon.meta){
+            playSpokeTick();
+            flashLandmarkClick(mon.meta.name, mon.meta.fact || "");
+          }else{
+            hop();
+          }
         }else{
           hop();
         }
@@ -2672,12 +3456,17 @@
       toggleTheme();
     }else if(e.key === "s" || e.key === "S"){
       nextSeason();
+    }else if(e.key === "["){
+      prevWorld();
+    }else if(e.key === "]"){
+      nextWorld();
     }else if(e.key === "w" || e.key === "W"){
-      window.location.href = "worlds.html";
+      window.location.href = "worlds.html#" + currentWorld;
     }else if(e.key === "?"){
       setKeysOpen(!keysOpen);
-    }else if(e.key === "Escape" && keysOpen){
-      setKeysOpen(false);
+    }else if(e.key === "Escape"){
+      if(worldMenuOpen) setWorldMenuOpen(false);
+      if(keysOpen) setKeysOpen(false);
     }else if(e.key >= "1" && e.key <= "4"){
       goToStop(parseInt(e.key, 10) - 1);
     }

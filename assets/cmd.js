@@ -51,36 +51,115 @@
     return rootPrefix === "/" ? "/" + rel : rootPrefix + rel;
   }
 
-  const ITEMS = [
-    { label: "Home — Portfolio & Delhi horizon", meta: "g h", action: () => location.href = buildUrl("index.html") },
-    { label: "Now & Stack — What I'm building", meta: "g n", action: () => location.href = buildUrl("now.html") },
-    { label: "Worlds Playground — Infinite horizons", meta: "g w · 8 biomes", action: () => location.href = buildUrl("worlds.html") },
-    { label: "Work Directory — All case studies", meta: "g k", action: () => location.href = buildUrl("work/index.html") },
-    { label: "Notes Index — All engineering notes", meta: "g t", action: () => location.href = buildUrl("notes/index.html") },
-    { label: "World: Himalayas", meta: "worlds#himalayas", action: () => location.href = buildUrl("worlds.html#himalayas") },
-    { label: "World: Tokyo (Shinkansen)", meta: "worlds#tokyo", action: () => location.href = buildUrl("worlds.html#tokyo") },
-    { label: "World: Thar Desert (Buggy)", meta: "worlds#thar", action: () => location.href = buildUrl("worlds.html#thar") },
-    { label: "World: Mariana Trench (Sub)", meta: "worlds#mariana", action: () => location.href = buildUrl("worlds.html#mariana") },
-    { label: "World: Moon (Rover · 0.165g)", meta: "worlds#moon", action: () => location.href = buildUrl("worlds.html#moon") },
-    { label: "World: Coast", meta: "worlds#coast", action: () => location.href = buildUrl("worlds.html#coast") },
-    { label: "World: NYC", meta: "worlds#nyc", action: () => location.href = buildUrl("worlds.html#nyc") },
-    { label: "World: New Delhi", meta: "worlds#delhi", action: () => location.href = buildUrl("worlds.html#delhi") },
-    { label: "Case study: Keel — Settlement & refunds", meta: "work", action: () => location.href = buildUrl("work/keel.html") },
-    { label: "Case study: LLM Gateway — Budgets & failover", meta: "work", action: () => location.href = buildUrl("work/llm-gateway.html") },
-    { label: "Case study: GateKeep — Zero-knowledge secrets", meta: "work", action: () => location.href = buildUrl("work/gatekeep.html") },
-    { label: "Case study: IdleForge — Authoritative economy", meta: "work", action: () => location.href = buildUrl("work/idleforge.html") },
-    { label: "Note: Plain-code reconciliation before the LLM", meta: "notes", action: () => location.href = buildUrl("notes/reconcile-before-llm.html") },
-    { label: "Note: Two-phase micro-USD reservations in SQL", meta: "notes", action: () => location.href = buildUrl("notes/micro-usd-reservations.html") },
-    { label: "Note: Verify passphrases before consuming a view", meta: "notes", action: () => location.href = buildUrl("notes/verify-before-consume.html") },
-    { label: "Note: Row locks, cursor outboxes, and Redis rebuilds", meta: "notes", action: () => location.href = buildUrl("notes/cursor-outbox-leaderboards.html") },
-    { label: "Action: Toggle theme (Light / Dark)", meta: "key D", action: () => document.getElementById("theme-toggle")?.click() },
-    { label: "Action: Toggle soundscape / music", meta: "key M", action: () => document.getElementById("sound-toggle")?.click() },
-    { label: "Action: Copy email (sinhaankit12jan@gmail.com)", meta: "clipboard", action: () => { navigator.clipboard?.writeText("sinhaankit12jan@gmail.com").catch(() => {}); } },
-    { label: "Resume (PDF)", meta: "external", action: () => window.open(buildUrl("resume.pdf?v=4"), "_blank", "noopener") },
-    { label: "GitHub (@itsgintoki)", meta: "external", action: () => window.open("https://github.com/itsgintoki", "_blank", "noopener") },
+  const WORLDS = [
+    { id: "delhi", label: "New Delhi", note: "cyclist · 1.00g" },
+    { id: "himalayas", label: "Himalayas", note: "alpine pass · 1.00g" },
+    { id: "coast", label: "Coast", note: "headlands · 1.00g" },
+    { id: "nyc", label: "NYC", note: "avenues · 1.00g" },
+    { id: "moon", label: "Moon", note: "rover · 0.165g" },
+    { id: "tokyo", label: "Tokyo", note: "shinkansen · rail" },
+    { id: "thar", label: "Thar Desert", note: "buggy · dunes" },
+    { id: "mariana", label: "Mariana Trench", note: "sub · 0.35g" },
   ];
 
-  let backdrop = null, input = null, list = null, activeIdx = 0, filtered = ITEMS;
+  function buildItems() {
+    const onHome = !!(window.SiteWorld && typeof window.SiteWorld.setWorld === "function");
+    const onWorlds = !!(window.WorldsApp && typeof window.WorldsApp.loadWorld === "function");
+    const activeWorld = onHome
+      ? window.SiteWorld.getWorld()
+      : (onWorlds ? window.WorldsApp.getWorld() : null);
+
+    const items = [
+      { label: "Home — Portfolio & horizon", meta: "g h", action: () => { location.href = buildUrl("index.html"); } },
+      { label: "Now & Stack — What I'm building", meta: "g n", action: () => { location.href = buildUrl("now.html"); } },
+      {
+        label: "Worlds Playground — Infinite horizons",
+        meta: activeWorld ? "g w · #" + activeWorld : "g w · 8 biomes",
+        action: () => { location.href = buildUrl(activeWorld ? "worlds.html#" + activeWorld : "worlds.html"); },
+      },
+      { label: "Work Directory — All case studies", meta: "g k", action: () => { location.href = buildUrl("work/index.html"); } },
+      { label: "Notes Index — All engineering notes", meta: "g t", action: () => { location.href = buildUrl("notes/index.html"); } },
+    ];
+
+    if (onHome) {
+      WORLDS.forEach((w) => {
+        const isActive = w.id === activeWorld;
+        items.push({
+          label: "Switch home world → " + w.label,
+          meta: isActive ? "active on /" : "home / · " + w.note,
+          action: () => window.SiteWorld.setWorld(w.id),
+        });
+      });
+      WORLDS.forEach((w) => {
+        items.push({
+          label: "Open in Worlds playground: " + w.label,
+          meta: "worlds.html#" + w.id,
+          action: () => { location.href = buildUrl("worlds.html#" + w.id); },
+        });
+      });
+      items.push({
+        label: "Action: Cycle weather / atmosphere",
+        meta: "key S",
+        action: () => document.getElementById("season-pill")?.click(),
+      });
+    } else if (onWorlds) {
+      WORLDS.forEach((w) => {
+        const isActive = w.id === activeWorld;
+        items.push({
+          label: "Playground world: " + w.label,
+          meta: isActive ? "active · #" + w.id : "worlds#" + w.id,
+          action: () => window.WorldsApp.loadWorld(w.id),
+        });
+      });
+      WORLDS.forEach((w) => {
+        items.push({
+          label: "Set home world on / → " + w.label,
+          meta: "open / · " + w.note,
+          action: () => {
+            try { localStorage.setItem("world", w.id); } catch (_) {}
+            location.href = buildUrl("index.html");
+          },
+        });
+      });
+    } else {
+      WORLDS.forEach((w) => {
+        items.push({
+          label: "Open in Worlds playground: " + w.label,
+          meta: "worlds.html#" + w.id,
+          action: () => { location.href = buildUrl("worlds.html#" + w.id); },
+        });
+      });
+      WORLDS.forEach((w) => {
+        items.push({
+          label: "Set home world on / → " + w.label,
+          meta: "open / · " + w.note,
+          action: () => {
+            try { localStorage.setItem("world", w.id); } catch (_) {}
+            location.href = buildUrl("index.html");
+          },
+        });
+      });
+    }
+
+    items.push(
+      { label: "Case study: Keel — Settlement & refunds", meta: "work", action: () => { location.href = buildUrl("work/keel.html"); } },
+      { label: "Case study: LLM Gateway — Budgets & failover", meta: "work", action: () => { location.href = buildUrl("work/llm-gateway.html"); } },
+      { label: "Case study: GateKeep — Zero-knowledge secrets", meta: "work", action: () => { location.href = buildUrl("work/gatekeep.html"); } },
+      { label: "Case study: IdleForge — Authoritative economy", meta: "work", action: () => { location.href = buildUrl("work/idleforge.html"); } },
+      { label: "Note: Plain-code reconciliation before the LLM", meta: "notes", action: () => { location.href = buildUrl("notes/reconcile-before-llm.html"); } },
+      { label: "Note: Two-phase micro-USD reservations in SQL", meta: "notes", action: () => { location.href = buildUrl("notes/micro-usd-reservations.html"); } },
+      { label: "Note: Verify passphrases before consuming a view", meta: "notes", action: () => { location.href = buildUrl("notes/verify-before-consume.html"); } },
+      { label: "Note: Row locks, cursor outboxes, and Redis rebuilds", meta: "notes", action: () => { location.href = buildUrl("notes/cursor-outbox-leaderboards.html"); } },
+      { label: "Action: Toggle theme (Light / Dark)", meta: "key D", action: () => document.getElementById("theme-toggle")?.click() },
+      { label: "Action: Toggle soundscape / music", meta: "key M", action: () => document.getElementById("sound-toggle")?.click() },
+      { label: "Action: Copy email (sinhaankit12jan@gmail.com)", meta: "clipboard", action: () => { navigator.clipboard?.writeText("sinhaankit12jan@gmail.com").catch(() => {}); } },
+      { label: "Resume (PDF)", meta: "external", action: () => window.open(buildUrl("resume.pdf?v=4"), "_blank", "noopener") },
+      { label: "GitHub (@itsgintoki)", meta: "external", action: () => window.open("https://github.com/itsgintoki", "_blank", "noopener") }
+    );
+    return items;
+  }
+
+  let backdrop = null, input = null, list = null, activeIdx = 0, currentItems = [], filtered = [];
 
   function ensureUI() {
     if (backdrop) return;
@@ -113,8 +192,8 @@
     input.addEventListener("input", () => {
       const q = input.value.trim().toLowerCase();
       filtered = q
-        ? ITEMS.filter((it) => (it.label + " " + it.meta).toLowerCase().includes(q))
-        : ITEMS;
+        ? currentItems.filter((it) => (it.label + " " + it.meta).toLowerCase().includes(q))
+        : currentItems;
       activeIdx = 0;
       render();
     });
@@ -160,7 +239,8 @@
 
   function open() {
     ensureUI();
-    filtered = ITEMS;
+    currentItems = buildItems();
+    filtered = currentItems;
     activeIdx = 0;
     input.value = "";
     render();

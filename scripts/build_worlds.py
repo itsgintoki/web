@@ -853,11 +853,11 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/base.css?v=5">
 <script>
-(function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var s=localStorage.getItem("season");if(s==="spring"||s==="summer"||s==="monsoon"||s==="autumn")document.documentElement.setAttribute("data-season",s);}catch(e){}})();
+(function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var s=localStorage.getItem("season");if(s==="spring"||s==="summer"||s==="monsoon"||s==="autumn")document.documentElement.setAttribute("data-season",s);var W=["delhi","himalayas","coast","nyc","moon","tokyo","thar","mariana"];var h=(location.hash||"").slice(1).toLowerCase();var w=W.indexOf(h)>=0?h:"";if(!w){try{w=(localStorage.getItem("world")||"").toLowerCase();}catch(_){}}if(W.indexOf(w)>=0)document.documentElement.setAttribute("data-world",w);}catch(e){}})();
 </script>
 <script src="assets/theme.js?v=6" defer></script>
-<script src="assets/sound.js?v=8" defer></script>
-<script src="assets/cmd.js?v=2" defer></script>
+<script src="assets/sound.js?v=9" defer></script>
+<script src="assets/cmd.js?v=3" defer></script>
 <style>
   :root{
     --paper:var(--bg);
@@ -1941,11 +1941,13 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
   });
 
   function loadWorld(id){
+    if(WORLD_IDS.indexOf(id) < 0) return;
     pills.forEach(function(p){
       var on = p.getAttribute("data-world-btn") === id;
       p.classList.toggle("is-active", on);
       p.setAttribute("aria-pressed", on ? "true" : "false");
     });
+    try{ localStorage.setItem("world", id); }catch(_){}
     if(location.hash !== "#" + id){
       try{ history.replaceState(null, "", "#" + id); }catch(_){}
     }
@@ -1960,6 +1962,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
       factEl.textContent = "Could not load landscape pack.";
     });
   }
+  window.WorldsApp = { loadWorld: loadWorld, getWorld: function(){ return pack ? pack.id : null; } };
   window.addEventListener("hashchange", function(){
     var h = (location.hash || "").slice(1).toLowerCase();
     if(WORLD_IDS.indexOf(h) >= 0) loadWorld(h);
@@ -1968,7 +1971,9 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
   pills.forEach(function(p){ p.addEventListener("click", function(){ loadWorld(p.getAttribute("data-world-btn")); }); });
 
   var initHash = (location.hash || "").slice(1).toLowerCase();
-  var initId = WORLD_IDS.indexOf(initHash) >= 0 ? initHash : "himalayas";
+  var savedWorld = "";
+  try{ savedWorld = (localStorage.getItem("world") || "").toLowerCase(); }catch(_){}
+  var initId = WORLD_IDS.indexOf(initHash) >= 0 ? initHash : (WORLD_IDS.indexOf(savedWorld) >= 0 ? savedWorld : "himalayas");
   setSky(0);
   loadWorld(initId);
 })();

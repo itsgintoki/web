@@ -225,9 +225,34 @@
     },
   };
 
-  let currentSeason = document.documentElement.getAttribute("data-season");
-  if (!SEASONS.includes(currentSeason)) currentSeason = "spring";
-  let currentBiome = null;
+  const WEATHER_MOOD = {
+    spring: { cutoffScale: 1.04, revAdd: 0.02 },
+    sakura: { cutoffScale: 1.06, revAdd: 0.04 },
+    breeze: { cutoffScale: 1.05, airScale: 1.12 },
+    clear: {},
+    summer: { cutoffScale: 1.24, bpmScale: 1.04, airScale: 1.15 },
+    sun: { cutoffScale: 1.24, bpmScale: 1.04, airScale: 1.15 },
+    mirage: { cutoffScale: 1.28, airScale: 1.10, padScale: 1.06 },
+    monsoon: { filterType: "bandpass", cutoff: 720, q: 0.6, airAdd: 0.032, revAdd: 0.06, bpmScale: 0.94 },
+    rain: { filterType: "bandpass", cutoff: 720, q: 0.6, airAdd: 0.026, revAdd: 0.06, bpmScale: 0.94 },
+    autumn: { cutoffScale: 0.88, revAdd: 0.04, bpmScale: 0.95 },
+    mist: { cutoffScale: 0.76, airScale: 1.45, revAdd: 0.08, bpmScale: 0.94 },
+    snow: { cutoffScale: 0.70, airScale: 0.55, revAdd: 0.10, bpmScale: 0.92 },
+    dust: { filterType: "bandpass", cutoff: 520, q: 1.05, airScale: 1.55, surfMin: 0.020, bpmScale: 0.96 },
+    "night-wind": { filterType: "bandpass", cutoff: 460, q: 0.95, airScale: 1.35, surfMin: 0.018, bpmScale: 0.92 },
+    earthshine: {},
+    solar: { cutoffScale: 1.30, padScale: 1.08 },
+    eclipse: { cutoffScale: 0.72, revAdd: 0.08, padScale: 1.15, bpmScale: 0.92 },
+    night: { cutoffScale: 0.78, revAdd: 0.06, bpmScale: 0.94 },
+    abyss: {},
+    vents: { cutoffScale: 1.32, surfMin: 0.020, airScale: 1.25 },
+    biolum: { revAdd: 0.08, delayAdd: 0.06 },
+    current: { surfMin: 0.028, airScale: 1.45 },
+  };
+
+  let currentSeason = document.documentElement.getAttribute("data-season") || "spring";
+  let currentBiome = document.documentElement.getAttribute("data-world");
+  if (currentBiome && !BIOME_AUDIO[currentBiome]) currentBiome = null;
 
   let soundOn = false;
   try { soundOn = localStorage.getItem("sound") === "on"; } catch (_) {}
@@ -243,7 +268,23 @@
   const btn = document.getElementById("sound-toggle");
 
   function activeProfile() {
-    if (currentBiome && BIOME_AUDIO[currentBiome]) return BIOME_AUDIO[currentBiome];
+    if (currentBiome && BIOME_AUDIO[currentBiome]) {
+      const base = BIOME_AUDIO[currentBiome];
+      const mood = WEATHER_MOOD[currentSeason];
+      if (!mood) return base;
+      const isMoon = currentBiome === "moon";
+      return Object.assign({}, base, {
+        bpm: Math.round((base.bpm || 72) * (mood.bpmScale || 1)),
+        filterType: mood.filterType || base.filterType,
+        cutoff: mood.cutoff !== undefined ? mood.cutoff : Math.round(base.cutoff * (mood.cutoffScale || 1)),
+        q: mood.q !== undefined ? mood.q : base.q,
+        airGain: isMoon ? base.airGain : Math.min(0.06, Math.max(0.0002, base.airGain * (mood.airScale || 1) + (mood.airAdd || 0))),
+        padGain: Math.min(0.03, base.padGain * (mood.padScale || 1)),
+        reverbMix: Math.min(0.55, (base.reverbMix || 0.30) + (mood.revAdd || 0)),
+        surfGain: isMoon ? 0 : (mood.surfMin !== undefined ? Math.max(base.surfGain || 0, mood.surfMin) : (base.surfGain || 0)),
+        delayFeedback: Math.min(0.28, (base.delayFeedback || 0.16) + (mood.delayAdd || 0)),
+      });
+    }
     return SEASON_AUDIO[currentSeason] || SEASON_AUDIO.spring;
   }
 
@@ -1447,13 +1488,20 @@
   }
 
   function setSeason(name) {
-    if (!SEASONS.includes(name)) return;
+    if (!name || typeof name !== "string") return;
+    if (!currentBiome && !SEASONS.includes(name)) return;
+    if (currentSeason === name) return;
     currentSeason = name;
-    if (!currentBiome) syncSoundProfile(false);
+    syncSoundProfile(false);
   }
 
   function setBiome(name) {
-    if (!BIOME_AUDIO[name]) { currentBiome = null; syncSoundProfile(false); return; }
+    if (!BIOME_AUDIO[name]) {
+      if (currentBiome === null) return;
+      currentBiome = null;
+      syncSoundProfile(false);
+      return;
+    }
     if (currentBiome === name) return;
     currentBiome = name;
     stepIdx = 0;
@@ -1509,6 +1557,7 @@
     toggle,
     isOn: () => soundOn,
     getBiome: () => currentBiome,
+    getSeason: () => currentSeason,
     getVoice: () => activeProfile().voice || "chime",
     getBpm: () => activeProfile().bpm || 72,
     setSeason,
