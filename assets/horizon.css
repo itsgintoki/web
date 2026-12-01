@@ -1,0 +1,153 @@
+.horizon{
+  position:relative;z-index:2;width:100%;margin:0;padding-top:0;overflow:visible;
+  user-select:none;-webkit-user-select:none;touch-action:none;cursor:grab;
+  -webkit-tap-highlight-color:transparent;
+}
+.horizon:active{cursor:grabbing;}
+.horizon svg{display:block;width:100%;height:clamp(155px,max(23svh,15vw),380px);overflow:hidden;}
+
+.illus-red{stroke:var(--illus-red);transition:stroke 3s ease;}
+.illus-gold{stroke:var(--illus-gold);transition:stroke 3s ease,fill 3s ease;}
+.illus-amber{stroke:var(--illus-amber);transition:stroke 3s ease,fill 3s ease;}
+.illus-sage{stroke:var(--illus-sage);transition:stroke 3s ease;}
+.illus-trunk{stroke:var(--illus-trunk);transition:stroke 3s ease;}
+.illus-water{stroke:var(--illus-water);transition:stroke 3s ease;}
+.illus-ink{stroke:var(--illus-ink);transition:stroke 1.2s ease;}
+.leaf-fill{fill:var(--illus-gold);fill-opacity:0.34;}
+.petal-fill{fill:var(--illus-amber);fill-opacity:0.32;}
+.runner-head{fill:var(--paper,var(--bg));transition:fill 1.4s ease;}
+.runner{cursor:pointer;}
+
+.sun-core{opacity:var(--sun-opacity,0.85);transition:opacity 1.8s ease,stroke 3s ease;}
+.sun-halo{opacity:calc(var(--sun-opacity,0.85) * 0.42);transition:opacity 1.8s ease,stroke 3s ease;}
+.night-sky,.fireflies{opacity:0;pointer-events:none;transition:opacity 1.8s ease;}
+.moon-crescent{fill:var(--illus-gold);fill-opacity:0.13;}
+.night-star{fill:var(--illus-ink);opacity:0.45;animation:star-twinkle 4.8s ease-in-out infinite;}
+.firefly{fill:var(--illus-gold);opacity:0.72;animation:firefly-bob 4.2s ease-in-out infinite;}
+@keyframes star-twinkle{0%,100%{opacity:0.25;}50%{opacity:0.75;}}
+@keyframes firefly-bob{0%,100%{transform:translate(0,0);opacity:0.35;}50%{transform:translate(2.5px,-3.5px);opacity:0.88;}}
+
+.headlamp-cone{opacity:0;pointer-events:none;transition:opacity 0.6s ease;}
+:root[data-sky="night"] .headlamp-cone,
+:root[data-world="moon"] .headlamp-cone,
+:root[data-world="mariana"] .headlamp-cone,
+:root[data-theme="dark"] .headlamp-cone{opacity:0.95;}
+:root[data-world="moon"] .sky-stars{opacity:0.78;}
+:root[data-world="moon"][data-season="solar"] .sky-stars{opacity:0.42;}
+:root[data-world="moon"][data-season="eclipse"] .sky-stars,
+:root[data-world="moon"][data-season="night"] .sky-stars{opacity:0.92;}
+:root[data-world="mariana"] .sky-stars{opacity:0.24;}
+:root[data-world="mariana"][data-season="biolum"] .sky-stars{opacity:0.56;}
+:root:not([data-world="moon"]):not([data-world="mariana"]) .sky-stars{opacity:var(--star-opacity,0);transition:opacity 1.4s ease;}
+
+:root:not([data-world="delhi"]) #delhi-sky{display:none;}
+:root[data-world="delhi"] #biome-sky,
+:root[data-world="delhi"] #bg-parallax,
+:root[data-world="delhi"] #terrain-fill,
+:root[data-world="delhi"] #terrain-line{display:none;}
+:root[data-world="delhi"] #biome-water-surface{opacity:0;}
+:root:not([data-world="delhi"]) #biome-water-surface{opacity:0.6;}
+:root[data-world="moon"] #biome-water-surface,
+:root[data-world="thar"] #biome-water-surface,
+:root[data-world="moon"] #water-band .water-surface,
+:root[data-world="thar"] #water-band .water-surface{stroke:var(--illus-amber);stroke-dasharray:4 7;opacity:0.35;}
+
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .headlamp-cone{opacity:0.95;}
+  :root:not([data-theme="light"]):not([data-world="moon"]):not([data-world="mariana"]) .sky-stars{opacity:0.72;}
+  :root:not([data-theme="light"]) .sky-orb{opacity:0.68;}
+  :root:not([data-theme="light"]) .sun-core,
+  :root:not([data-theme="light"]) .sun-halo,
+  :root:not([data-theme="light"]) .wx-summer.wx-summer-rays{opacity:0;}
+  :root:not([data-theme="light"]) .night-sky{opacity:0.92;}
+  :root:not([data-theme="light"]) .fireflies{opacity:0.82;}
+  :root:not([data-theme="light"])[data-season="summer"] .fireflies{opacity:0.90;}
+  :root:not([data-theme="light"])[data-season="autumn"] .fireflies{opacity:0.36;}
+  :root:not([data-theme="light"])[data-season="monsoon"] .fireflies{opacity:0;}
+}
+:root[data-theme="dark"]:not([data-world="moon"]):not([data-world="mariana"]) .sky-stars{opacity:0.72;}
+:root[data-theme="dark"] .sky-orb{opacity:0.68;}
+:root[data-theme="dark"] .sun-core,
+:root[data-theme="dark"] .sun-halo,
+:root[data-theme="dark"] .wx-summer.wx-summer-rays{opacity:0;}
+:root[data-theme="dark"] .night-sky{opacity:0.92;}
+:root[data-theme="dark"] .fireflies{opacity:0.82;}
+:root[data-theme="dark"][data-season="summer"] .fireflies{opacity:0.90;}
+:root[data-theme="dark"][data-season="autumn"] .fireflies{opacity:0.36;}
+:root[data-theme="dark"][data-season="monsoon"] .fireflies{opacity:0;}
+
+.wx{opacity:0;pointer-events:none;transition:opacity 0.65s ease;}
+:root[data-world="delhi"][data-season="spring"] .wx-spring,
+:root[data-world="nyc"][data-season="spring"] .wx-spring,
+:root[data-world="tokyo"][data-season="sakura"] .wx-spring{opacity:0.82;}
+:root[data-world="delhi"][data-season="summer"] .wx-summer,
+:root[data-world="tokyo"][data-season="summer"] .wx-summer,
+:root[data-world="nyc"][data-season="summer"] .wx-summer,
+:root[data-world="coast"][data-season="sun"] .wx-summer{opacity:0.74;}
+:root[data-world="thar"][data-season="mirage"] .wx-summer{opacity:0.86;}
+:root[data-world="delhi"][data-season="monsoon"] .wx-monsoon,
+:root[data-world="coast"][data-season="monsoon"] .wx-monsoon,
+:root[data-world="tokyo"][data-season="rain"] .wx-monsoon{opacity:0.65;}
+:root[data-world="delhi"][data-season="monsoon"].is-cycling .wx-monsoon,
+:root[data-world="coast"][data-season="monsoon"].is-cycling .wx-monsoon,
+:root[data-world="tokyo"][data-season="rain"].is-cycling .wx-monsoon{opacity:0.78;}
+:root[data-world="delhi"][data-season="autumn"] .wx-autumn,
+:root[data-world="himalayas"][data-season="autumn"] .wx-autumn,
+:root[data-world="nyc"][data-season="autumn"] .wx-autumn,
+:root[data-world="tokyo"][data-season="autumn"] .wx-autumn{opacity:0.76;}
+:root[data-world="delhi"][data-season="autumn"] .wx-mist{opacity:0.45;}
+:root[data-world="himalayas"][data-season="mist"] .wx-mist,
+:root[data-world="coast"][data-season="mist"] .wx-mist{opacity:0.72;}
+:root[data-world="nyc"][data-season="snow"] .wx-snow,
+:root[data-world="himalayas"][data-season="snow"] .wx-snow{opacity:0.82;}
+.wx-snow circle{fill:var(--illus-water);fill-opacity:0.58;}
+:root[data-world="thar"][data-season="dust"] .wx-dust{opacity:0.82;}
+:root[data-world="thar"][data-season="night-wind"] .wx-dust{opacity:0.46;}
+:root[data-world="mariana"][data-season="biolum"] .wx-biolum{opacity:0.90;}
+:root[data-world="mariana"][data-season="vents"] .wx-biolum{opacity:0.56;}
+
+.biolum-mote{animation:biolum-pulse 4.4s ease-in-out infinite;}
+.biolum-mote.illus-gold{fill:var(--illus-gold);}
+.biolum-mote.illus-water{fill:var(--illus-water);}
+@keyframes biolum-pulse{0%,100%{transform:translate(0,0) scale(0.85);opacity:0.25;}50%{transform:translate(3px,-5px) scale(1.25);opacity:0.92;}}
+.snow-a{animation:snow-fall 6.5s linear -1.4s infinite;}
+.snow-b{animation:snow-fall 8.2s linear -4.1s infinite;}
+@keyframes snow-fall{0%{transform:translate(12px,-32px);opacity:0;}15%,85%{opacity:0.85;}100%{transform:translate(-24px,72px);opacity:0;}}
+.dust-drift{animation:dust-sweep 4.2s linear infinite;}
+@keyframes dust-sweep{0%{transform:translate(60px,4px);opacity:0;}18%,82%{opacity:0.85;}100%{transform:translate(-90px,-6px);opacity:0;}}
+.fx-mote{stroke:var(--ink-muted,var(--dim));opacity:0.36;pointer-events:none;}
+.dust-puff{stroke:var(--illus-amber);fill:none;opacity:0.7;animation:puff-fade 0.45s ease-out forwards;pointer-events:none;}
+@keyframes puff-fade{0%{opacity:0.75;r:1.2;}100%{opacity:0;r:5.2;}}
+.beacon-dot{fill:var(--illus-red);animation:beacon-blink 2.2s ease-in-out infinite;}
+@keyframes beacon-blink{0%,100%{opacity:1;}50%{opacity:0.22;}}
+.train-pass{animation:train-zip 5.6s linear infinite;}
+@keyframes train-zip{0%{transform:translateX(-110px);opacity:0;}12%,88%{opacity:1;}100%{transform:translateX(260px);opacity:0;}}
+.lunar-meteor{animation:meteor-shoot 7.5s ease-out infinite;cursor:pointer;}
+@keyframes meteor-shoot{0%,72%{transform:translate(0,0);opacity:0;}76%{opacity:0.95;}88%{transform:translate(85px,36px);opacity:0;}100%{opacity:0;}}
+.abyss-bubble{animation:bubble-rise 5.4s linear infinite;}
+@keyframes bubble-rise{0%{transform:translateY(0);opacity:0;}20%{opacity:0.65;}85%{opacity:0.4;}100%{transform:translateY(-64px);opacity:0;}}
+.summer-rise{animation:summer-shimmer 7.5s ease-in-out -2.4s infinite;}
+@keyframes summer-shimmer{0%,100%{transform:translate(0,5px);opacity:0.55;}50%{transform:translate(0,-9px);opacity:1;}}
+.petal-drift{animation:petal-fall 9s linear -3.2s infinite;}
+@keyframes petal-fall{0%{transform:translate(24px,-28px);opacity:0;}12%,85%{opacity:1;}100%{transform:translate(-48px,68px);opacity:0;}}
+.leaf-drift{animation:leaf-fall 11s linear -4.1s infinite;}
+@keyframes leaf-fall{0%{transform:translate(18px,-24px);opacity:0;}15%,85%{opacity:1;}100%{transform:translate(-54px,74px);opacity:0;}}
+.rain-a{animation:rain-drop 0.75s linear -0.2s infinite;}
+.rain-b{animation:rain-drop 0.75s linear -0.57s infinite;}
+@keyframes rain-drop{0%{transform:translate(12px,-36px);opacity:0;}15%,85%{opacity:0.9;}100%{transform:translate(-18px,72px);opacity:0;}}
+.kite{transform-origin:1296px 104px;animation:kite-sway 7s ease-in-out infinite;transition:transform 0.28s cubic-bezier(0.22,1,0.36,1),opacity 0.65s ease;}
+:root[data-season="monsoon"] .kite{opacity:0.25;}
+.kite.tug{transform:translate(4px,-9px) rotate(-5deg);}
+@keyframes kite-sway{0%,100%{transform:translate(0,0) rotate(0deg);}50%{transform:translate(-2px,-3px) rotate(1.6deg);}}
+.yamuna-boat{animation:boat-bob 6.5s ease-in-out infinite;}
+@keyframes boat-bob{0%,100%{transform:translateY(0) rotate(0deg);}50%{transform:translateY(-1.2px) rotate(1.4deg);}}
+:root:not(.is-cycling) .yamuna-boat{animation-duration:9s;}
+.water-ripple{stroke:var(--illus-water);stroke-width:1;fill:none;animation:ripple-expand 0.95s ease-out forwards;pointer-events:none;}
+@keyframes ripple-expand{0%{opacity:0.85;rx:2;ry:0.8;}100%{opacity:0;rx:28;ry:4.5;}}
+
+@media (prefers-reduced-motion:reduce){
+  body,a,.theme-toggle,.sound-toggle,.keys-toggle,.world-pill,.season-pill,.world-menu,.headlamp-cone,.whisper,.section,#sky-layer,.kite,.wx,.summer-rise,.petal-drift,.leaf-drift,.rain-a,.rain-b,.snow-a,.snow-b,.dust-drift,.biolum-mote,.lunar-meteor,.abyss-bubble,.train-pass,.beacon-dot,.dust-puff,.night-star,.firefly,.yamuna-boat,.milestone-token{
+    transition:none !important;animation:none !important;
+  }
+  .water-ripple,.token-pop{animation:none !important;opacity:0;}
+}

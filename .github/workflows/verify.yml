@@ -19,3 +19,10 @@ jobs:
 
       - name: Check index generation, links, anchors, JSON-LD, RSS, and sitemap
         run: python3 scripts/check_site.py
+
+      - name: Run formal invariant proofs
+        run: python3 tests/prove_invariants.py
+
+      - name: Run property tests
+        run: node tests/test_properties.mjs
+

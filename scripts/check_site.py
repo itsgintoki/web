@@ -2,7 +2,6 @@
 from html.parser import HTMLParser
 import json
 from pathlib import Path
-import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
@@ -66,9 +65,31 @@ def resolve_local(ref: str, page: Path) -> tuple[Path, str] | None:
     return target, frag
 
 
+def check_generated_parity(errors: list[str]) -> None:
+    scripts_dir = str(Path(__file__).resolve().parent)
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    import build_index
+    import build_worlds
+
+    idx_path = ROOT / "index.html"
+    if not idx_path.exists() or idx_path.read_text(encoding="utf-8") != build_index.render_html():
+        errors.append("Drift detected in index.html; run python3 scripts/build_index.py")
+
+    packs, worlds_html = build_worlds.render_worlds_data()
+    w_html_path = ROOT / "worlds.html"
+    if not w_html_path.exists() or w_html_path.read_text(encoding="utf-8") != worlds_html:
+        errors.append("Drift detected in worlds.html; run python3 scripts/build_worlds.py")
+    for p_data in packs:
+        p = ROOT / "worlds" / f"{p_data['id']}.json"
+        txt = json.dumps(p_data, separators=(",", ":"), ensure_ascii=False)
+        if not p.exists() or p.read_text(encoding="utf-8") != txt:
+            errors.append(f"Drift detected in {p.relative_to(ROOT)}; run python3 scripts/build_worlds.py")
+
+
 def main() -> None:
-    subprocess.run([sys.executable, str(ROOT / "scripts/build_index.py"), "--check"], check=True)
-    subprocess.run([sys.executable, str(ROOT / "scripts/build_worlds.py"), "--check"], check=True)
+    errors: list[str] = []
+    check_generated_parity(errors)
 
     html_files = sorted([
         ROOT / "index.html",
@@ -80,7 +101,6 @@ def main() -> None:
     ])
 
     parsed: dict[Path, DocInspector] = {}
-    errors: list[str] = []
 
     for extra in ("llms.txt", "robots.txt"):
         if not (ROOT / extra).exists():
