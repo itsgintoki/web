@@ -1,6 +1,6 @@
 # Ankit Sinha
 
-> Backend and AI infrastructure engineer (New Delhi, India · IT @ MAIT). Building deterministic settlement systems, transactional state machines, micro-USD LLM gateways, and high-reliability services.
+> Backend and AI infrastructure engineer (New Delhi, India · IT @ MAIT). Building multi-agent concurrency control, transactional state machines, micro-USD LLM gateways, and high-reliability services.
 
 ## Core Pages
 - [Portfolio Home](https://anki.site/): 4-section overview, live procedural New Delhi skyline, and seasonal Web Audio synthesizer.

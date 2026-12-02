@@ -24,7 +24,7 @@ work/
 └── case-study.css                      shared case-study & note typography/diagrams/simulator/print styles
 notes/
 ├── index.html                          engineering notes archive
-├── reconcile-before-llm.html           engineering note 01 (Keel)
+├── reconcile-before-llm.html           engineering note 01 (plain code before LLM)
 ├── micro-usd-reservations.html         engineering note 02 (LLM Gateway)
 ├── verify-before-consume.html          engineering note 03 (GateKeep)
 └── cursor-outbox-leaderboards.html     engineering note 04 (IdleForge)
