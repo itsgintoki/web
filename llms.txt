@@ -10,7 +10,7 @@
 
 ## Case Studies
 - [All Case Studies](https://anki.site/work/index.html)
-- [Keel](https://anki.site/work/keel.html): Deterministic settlement reconciliation, daily spend caps, and idempotent refund execution.
+- [Keel](https://anki.site/work/keel.html): Multi-agent concurrency on shared Postgres state — comparing no-control, leases with fencing tokens, optimistic retry, optimistic LLM repair, and a priority referee.
 - [LLM Gateway](https://anki.site/work/llm-gateway.html): Two-phase micro-USD credit holds, virtual API keys, and automatic provider failover.
 - [GateKeep](https://anki.site/work/gatekeep.html): Burn-on-read encrypted secret sharing with passphrase verification before counter consumption.
 - [IdleForge](https://anki.site/work/idleforge.html): Authoritative game economy with PostgreSQL `SELECT FOR UPDATE`, append-only ledger, and cursor outbox.

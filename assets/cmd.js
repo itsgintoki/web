@@ -27,7 +27,7 @@
   const PAGES = [
     ["Home — Portfolio & horizon", "g h", "index.html"], ["Now & Stack — What I'm building", "g n", "now.html"],
     ["Work Directory — All case studies", "g k", "work/index.html"], ["Notes Index — All engineering notes", "g t", "notes/index.html"],
-    ["Case study: Keel — Settlement & refunds", "work", "work/keel.html"], ["Case study: LLM Gateway — Budgets & failover", "work", "work/llm-gateway.html"],
+    ["Case study: Keel — Agent concurrency on Postgres", "work", "work/keel.html"], ["Case study: LLM Gateway — Budgets & failover", "work", "work/llm-gateway.html"],
     ["Case study: GateKeep — Zero-knowledge secrets", "work", "work/gatekeep.html"], ["Case study: IdleForge — Authoritative economy", "work", "work/idleforge.html"],
     ["Note: Plain-code reconciliation before the LLM", "notes", "notes/reconcile-before-llm.html"], ["Note: Two-phase micro-USD reservations in SQL", "notes", "notes/micro-usd-reservations.html"],
     ["Note: Verify passphrases before consuming a view", "notes", "notes/verify-before-consume.html"], ["Note: Row locks, cursor outboxes, and Redis rebuilds", "notes", "notes/cursor-outbox-leaderboards.html"],

@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Keel — Case study — Ankit Sinha</title>
-<meta name="description" content="Keel is an operations agent for a small online store: reconciliation in plain code, a model that only sees the exceptions it cannot resolve, and a refund path where every action is validated, idempotent, and auditable.">
+<title>Keel — Agent concurrency on shared Postgres state — Ankit Sinha</title>
+<meta name="description" content="Keel compares five concurrency strategies for LLM agents acting on shared PostgreSQL records: none, leases with fencing tokens, optimistic retry, optimistic LLM repair, and a priority referee.">
 <meta name="author" content="Ankit Sinha">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d0d0c" media="(prefers-color-scheme: dark)">
-<meta property="og:type" content="article">
-<meta property="og:title" content="Keel — Case study">
-<meta property="og:description" content="Reconciliation in plain code, a model that sees only the exceptions, and a refund path that moves money exactly once. A design study.">
 <link rel="canonical" href="https://anki.site/work/keel.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Keel — Agent concurrency on shared Postgres state">
+<meta property="og:description" content="Comparing five concurrency strategies for LLM agents sharing a PostgreSQL store under stalls, crashes, and duplicate writes.">
 <meta property="og:url" content="https://anki.site/work/keel.html">
 <meta property="og:site_name" content="Ankit Sinha">
 <meta property="og:image" content="https://anki.site/og-card.png">
@@ -24,12 +24,42 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/base.css?v=5">
 <link rel="stylesheet" href="case-study.css?v=6">
+<style>
+  .two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px;}
+  .plan-card{border:1px solid var(--line);border-radius:4px;background:var(--bg-soft);padding:14px 16px;}
+  .plan-card h3{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:8px;font-weight:500;}
+  .plan-card li{font-size:15px;line-height:1.62;margin-top:6px;}
+  .tw{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:4px;background:var(--bg-soft);}
+  .tw table{border-collapse:collapse;width:100%;min-width:480px;}
+  .tw th,.tw td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14.5px;line-height:1.58;}
+  .tw tr:last-child td{border-bottom:0;}
+  .tw th{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);background:var(--surface);}
+  .tw td{color:var(--muted);}
+  .tw td:first-child{color:var(--text);font-weight:600;white-space:nowrap;}
+  .diagram .k{color:var(--accent);}.diagram .s{color:var(--green);}.diagram .c{color:var(--dim);}
+  .wk-list{margin-top:8px;border-left:1.5px solid var(--line-strong);padding-left:20px;margin-left:6px;}
+  .wk{position:relative;padding:0 0 22px;}
+  .wk:last-child{padding-bottom:0;}
+  .wk::before{content:"";position:absolute;left:-25px;top:7px;width:8px;height:8px;border-radius:50%;background:var(--accent);}
+  .wk-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+  .wk-tag{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.04em;text-transform:uppercase;}
+  .wk-box{margin-top:8px;padding:12px 14px;border:1px solid var(--line);border-radius:4px;background:var(--bg-soft);}
+  .wk-label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-top:8px;}
+  .wk-label:first-child{margin-top:0;}
+  .wk-box li{font-size:15px;line-height:1.62;margin-top:5px;}
+  .wk-done{margin-top:8px;font-family:var(--mono);font-size:11.5px;line-height:1.55;color:var(--green);}
+  .case-section a{color:var(--text);text-decoration-line:underline;text-decoration-color:var(--rule);text-underline-offset:.25em;transition:color .16s ease,text-decoration-color .16s ease;}
+  .case-section a:hover{color:var(--accent);text-decoration-color:var(--accent);}
+  .case-section h2 a.h-anchor{color:var(--dim);text-decoration:none;}
+  .case-section h2 a.h-anchor:hover{color:var(--accent);}
+  @media(max-width:600px){.two-col{grid-template-columns:1fr;}.tw td:first-child{white-space:normal;}}
+</style>
 <script>
 (function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var s=localStorage.getItem("season");if(s==="spring"||s==="summer"||s==="monsoon"||s==="autumn")document.documentElement.setAttribute("data-season",s);}catch(e){}})();
 </script>
 <script src="../assets/theme.js?v=6" defer></script>
-<script src="../assets/sound.js?v=8" defer></script>
-<script src="../assets/cmd.js?v=2" defer></script>
+<script src="../assets/sound.js?v=9" defer></script>
+<script src="../assets/cmd.js?v=3" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -38,6 +68,7 @@
   <div class="topbar">
     <a class="back" href="../index.html#work"><span aria-hidden="true">&larr;</span> Ankit Sinha</a>
     <div class="top-actions">
+      <button class="cmd-btn" type="button" data-cmd-open aria-label="Open quick jump palette" title="Quick jump (/ or Cmd+K)">&#x2318;K</button>
       <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Toggle ambient sound" aria-pressed="false" title="Play seasonal soundscape (M)">
         <svg class="icon-sound-off" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
@@ -63,156 +94,322 @@
   </div>
 
   <header class="case-header">
-    <p class="eyebrow">Design study</p>
+    <p class="eyebrow">Design study · 8-week plan</p>
     <h1>Keel</h1>
-    <p class="summary">An operations agent for an online store: deterministic settlement reconciliation in plain code, and an LLM restricted to unresolved exceptions.</p>
-    <p class="stack-line">TypeScript · Node 22 · PostgreSQL · Drizzle · pgvector · Zod · Vitest · Docker</p>
+    <p class="summary">Agent concurrency on shared Postgres state: implementing and benchmarking five coordination strategies under model latency, crashes, stalls, and duplicate writes.</p>
+    <p class="stack-line">TypeScript · Node 22 · PostgreSQL · Drizzle · Zod · Vitest · Multi-model LLM evals</p>
     <div class="links">
-      <a href="../notes/reconcile-before-llm.html">Field note: reconcile before the LLM <span aria-hidden="true">&rarr;</span></a>
+      <a href="#roadmap">8-week plan <span aria-hidden="true">&darr;</span></a>
+      <a href="../notes/reconcile-before-llm.html">Earlier note <span aria-hidden="true">&rarr;</span></a>
     </div>
   </header>
 
   <section class="case-section">
-    <h2 id="problem">The problem <a class="h-anchor" href="#problem" aria-label="Link to section">#</a></h2>
-    <p>Payment settlements arrive batched, late, fee-adjusted, or duplicated. Plain code should handle the clear matches; the model is only useful for reading messy exceptions—and should never be trusted to move money directly or guarantee once-only execution.</p>
+    <h2 id="question">The question <a class="h-anchor" href="#question" aria-label="Link to section">#</a></h2>
+    <p class="callout">When several LLM agents act on the same record, which concurrency strategy gives correct outcomes with the least wasted work?</p>
+    <p>A support agent approves a refund while a fraud agent freezes the same order. Each read the order, thought for a few seconds, then wrote. This is a classic database problem, but long model inference and a model's ability to judge &ldquo;does that change affect my plan?&rdquo; break the old assumptions.</p>
+    <p>Keel builds a concurrency layer between agents and a Postgres store, implements five strategies, and measures them with real models under injected faults. The schedule assumes 25 to 30 hours a week.</p>
   </section>
 
   <section class="case-section">
-    <h2 id="architecture">Architecture <a class="h-anchor" href="#architecture" aria-label="Link to section">#</a></h2>
-    <pre class="diagram" aria-label="Keel architecture">settlement files
-      │
-      ▼
-reconcile (plain code) ────▶ matched rows, closed
-      │
-      ▼
-typed exceptions
-      │
-      ▼
-agent loop ◀──▶ read tools · skills · policy chunks
-      │
-      │  proposes: refund + amount + citation
-      ▼
-guardrails      cap · allow-list · dry-run
-      │
-      ▼
-approval        auto under cap · human above cap
-      │
-      ▼
-executor        intent key · row lock · ledger
-      │
-      ▼
-fake PSP        flaky: delays · 5xx · duplicates
+    <h2 id="context">What's new and what isn't <a class="h-anchor" href="#context" aria-label="Link to section">#</a></h2>
+    <div class="two-col">
+      <div class="plan-card">
+        <h3>Already exists</h3>
+        <ul>
+          <li><a href="https://arxiv.org/pdf/2606.15376" target="_blank" rel="noopener">CoAgent</a> proposes optimistic control where the model repairs only the steps a conflict affects.</li>
+          <li>Referee-with-leases patterns are described in industry write-ups.</li>
+        </ul>
+      </div>
+      <div class="plan-card">
+        <h3>Keel's contribution</h3>
+        <ul>
+          <li>A measured comparison of all five strategies on a business-style domain.</li>
+          <li>Behavior under crashes, stalls, and duplicate deliveries.</li>
+          <li>Differences between models in judging conflicts.</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top:14px">Baseline reading before week 1: <a href="https://arxiv.org/pdf/2606.15376" target="_blank" rel="noopener">CoAgent</a>, <a href="https://aaif.io/blog/when-good-agents-make-bad-systems" target="_blank" rel="noopener">&ldquo;When good agents make bad systems&rdquo;</a>, and the <a href="https://proceedings.mlr.press/v306/yang26dy.html" target="_blank" rel="noopener">position paper on concurrency control</a>.</p>
+  </section>
 
-side path       agent parser ──▶ sealed container
-                no net · ro root · mem cap · timeout</pre>
+  <section class="case-section">
+    <h2 id="strategies">The five strategies <a class="h-anchor" href="#strategies" aria-label="Link to section">#</a></h2>
+    <div class="tw">
+      <table>
+        <thead>
+          <tr><th>Strategy</th><th>How it works</th><th>Risk with LLM agents</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1. None</td><td>Writes apply as they arrive</td><td>Lost updates, invariant violations (the baseline)</td></tr>
+          <tr><td>2. Leases</td><td>Agent holds a time-limited lock on the order, with a fencing token</td><td>Blocks during long inference; a stalled holder delays everyone</td></tr>
+          <tr><td>3. Optimistic + retry</td><td>Commit only if the version is unchanged, else replan from scratch</td><td>Throws away minutes of work per conflict</td></tr>
+          <tr><td>4. Optimistic + LLM repair</td><td>On conflict the model judges which steps are affected and redoes only those</td><td>Depends on the model judging correctly</td></tr>
+          <tr><td>5. Referee</td><td>Agents submit proposals with priority; stale ones are rejected, ties go to a human</td><td>A bottleneck; priority rules can be wrong</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="case-section">
+    <h2 id="architecture">The core commit path <a class="h-anchor" href="#architecture" aria-label="Link to section">#</a></h2>
+    <pre class="diagram" aria-label="Keel shared commit transaction"><span class="k">async function</span> commit(p: Proposal) {
+  <span class="k">return</span> db.transaction(<span class="k">async</span> (tx) =&gt; {
+    <span class="k">const</span> o = <span class="k">await</span> tx.getOrder(p.orderId, { forUpdate: true });
+    <span class="k">if</span> (o.version !== p.seenVersion) {
+      <span class="k">return</span> { status: <span class="s">'stale'</span>, current: o };   <span class="c">// replan, repair or escalate</span>
+    }
+    <span class="k">if</span> (!invariants.allow(o, p.action)) <span class="k">return</span> { status: <span class="s">'denied'</span> };
+    <span class="k">await</span> tx.apply(p.action, { idempotencyKey: p.key });
+    <span class="k">await</span> tx.bumpVersion(o.id);
+    <span class="k">return</span> { status: <span class="s">'committed'</span> };
+  });
+}</pre>
+    <p>Every write from every strategy routes through this commit contract, so the invariants and the idempotency log stay identical across experiments.</p>
 
     <div class="state-diagram">
-      <svg viewBox="0 0 560 202" role="img" aria-labelledby="refund-state-title">
-        <title id="refund-state-title">Refund intent states: proposed, then approved or rejected; approved becomes executed, then confirmed, or unknown on a provider timeout</title>
+      <svg viewBox="0 0 560 206" role="img" aria-labelledby="keel-state-title">
+        <title id="keel-state-title">Proposal commit lifecycle: planned proposal checks Postgres version and fencing token, leading to committed, denied, stale repair, or human escalation</title>
         <defs>
-          <marker id="refund-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <marker id="keel-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M0 0 10 5 0 10Z" class="diagram-edge-head"/>
           </marker>
         </defs>
         <g font-family="IBM Plex Mono, monospace" font-size="13" text-anchor="middle">
-          <g class="diagram-step" data-node="proposed" data-note="proposed: agent cites a policy chunk and computes refund:<exception_id>; awaits deterministic guardrails and cap approval." tabindex="0" role="button" aria-pressed="false">
+          <g class="diagram-step" data-node="planned" data-note="planned: agent reads order@v1, thinks under model latency, and emits Proposal(seenVersion, fenceToken, key)." tabindex="0" role="button" aria-pressed="false">
             <rect x="8" y="28" width="106" height="44" rx="4" class="diagram-node"/>
-            <text x="61" y="55" class="diagram-label">proposed</text>
+            <text x="61" y="55" class="diagram-label">planned</text>
           </g>
 
-          <g class="diagram-step" data-node="approved" data-note="approved: daily cap passed atomic UPDATE ... WHERE total + amount <= cap inside the same Postgres transaction." tabindex="0" role="button" aria-pressed="false">
+          <g class="diagram-step" data-node="commit-tx" data-note="commit tx: Postgres acquires FOR UPDATE row lock, verifies seenVersion + fenceToken, and runs invariants." tabindex="0" role="button" aria-pressed="false">
             <rect x="152" y="28" width="106" height="44" rx="4" class="diagram-node-active"/>
-            <text x="205" y="55" class="diagram-label-strong">approved</text>
+            <text x="205" y="55" class="diagram-label-strong">commit tx</text>
           </g>
 
-          <g class="diagram-step" data-node="executed" data-note="executed: derived idempotency key + payload hash locked; external PSP refund request sent outside long DB locks." tabindex="0" role="button" aria-pressed="false">
+          <g class="diagram-step" data-node="committed" data-note="committed: idempotency key logged (done), action applied atomically, and order.version bumped." tabindex="0" role="button" aria-pressed="false">
             <rect x="296" y="28" width="106" height="44" rx="4" class="diagram-node-active"/>
-            <text x="349" y="55" class="diagram-label-strong">executed</text>
+            <text x="349" y="55" class="diagram-label-strong">committed</text>
           </g>
 
-          <g class="diagram-step" data-node="confirmed" data-note="confirmed: PSP acknowledged the refund and an INSERT-only ledger row closed the exception." tabindex="0" role="button" aria-pressed="false">
-            <rect x="440" y="28" width="112" height="44" rx="4" class="diagram-node"/>
-            <text x="496" y="55" class="diagram-label">confirmed</text>
-          </g>
-
-          <g class="diagram-step" data-node="rejected" data-note="rejected: guardrails blocked or human reviewer denied the refund — terminal state, zero money moved." tabindex="0" role="button" aria-pressed="false">
+          <g class="diagram-step" data-node="stale" data-note="stale: concurrent write bumped version — strategy either replans from scratch, runs LLM repair, or drops late lease." tabindex="0" role="button" aria-pressed="false">
             <rect x="152" y="124" width="106" height="44" rx="4" class="diagram-node"/>
-            <text x="205" y="151" class="diagram-label">rejected</text>
+            <text x="205" y="151" class="diagram-label">stale</text>
           </g>
 
-          <g class="diagram-step" data-node="unknown" data-note="unknown: PSP timed out or 5xx'd — never blindly retry or mark failed until executor reconciles by idempotency key." tabindex="0" role="button" aria-pressed="false">
+          <g class="diagram-step" data-node="denied" data-note="denied: invariant checker blocked invalid write (e.g. refund on frozen order) or stale fencing token." tabindex="0" role="button" aria-pressed="false">
+            <rect x="440" y="28" width="112" height="44" rx="4" class="diagram-node"/>
+            <text x="496" y="55" class="diagram-label">denied</text>
+          </g>
+
+          <g class="diagram-step" data-node="escalated" data-note="escalated: equal-priority referee tie parked in human review queue; zero mutation applied meanwhile." tabindex="0" role="button" aria-pressed="false">
             <rect x="296" y="124" width="106" height="44" rx="4" class="diagram-node"/>
-            <text x="349" y="151" class="diagram-label">unknown</text>
+            <text x="349" y="151" class="diagram-label">escalated</text>
           </g>
 
-          <g class="diagram-edge" fill="none" marker-end="url(#refund-arrow)">
-            <line data-nodes="proposed approved" x1="114" y1="50" x2="146" y2="50"/>
-            <line data-nodes="approved executed" x1="258" y1="50" x2="290" y2="50"/>
-            <line data-nodes="executed confirmed" x1="402" y1="50" x2="434" y2="50"/>
-            <line data-nodes="approved rejected" x1="205" y1="72" x2="205" y2="118"/>
-            <line data-nodes="executed unknown" x1="349" y1="72" x2="349" y2="118"/>
+          <g class="diagram-edge" fill="none" marker-end="url(#keel-arrow)">
+            <line data-nodes="planned commit-tx" x1="114" y1="50" x2="146" y2="50"/>
+            <line data-nodes="commit-tx committed" x1="258" y1="50" x2="290" y2="50"/>
+            <line data-nodes="commit-tx denied" x1="205" y1="28" x2="205" y2="12"/>
+            <path data-nodes="commit-tx denied" d="M205 12H496V22"/>
+            <line data-nodes="commit-tx stale" x1="205" y1="72" x2="205" y2="118"/>
+            <line data-nodes="stale escalated" x1="258" y1="146" x2="290" y2="146"/>
           </g>
 
           <g class="diagram-callout" font-size="9.5" letter-spacing=".06em">
-            <text x="133" y="20">GUARDS</text>
-            <text x="277" y="20">PSP CALL</text>
-            <text x="421" y="20">ACK</text>
-            <text x="213" y="102" text-anchor="start">LIMIT/HUMAN</text>
-            <text x="357" y="102" text-anchor="start">TIMEOUT</text>
+            <text x="133" y="42">PROPOSE</text>
+            <text x="277" y="42">OK</text>
+            <text x="350" y="9">INVARIANT / FENCE</text>
+            <text x="213" y="102" text-anchor="start">VERSION !=</text>
+            <text x="274" y="138">TIE</text>
           </g>
 
-          <text x="280" y="190" class="diagram-edge-head" font-size="9.5" letter-spacing=".06em">EVERY TRANSITION PERSISTED · NO MONEY MOVES WITHOUT A KEY</text>
+          <text x="280" y="192" class="diagram-edge-head" font-size="9.5" letter-spacing=".06em">ALL 5 STRATEGIES SHARE ONE COMMIT GATE &amp; ACTION LOG</text>
         </g>
       </svg>
-      <p class="diagram-caption">A timeout lands in <code>unknown</code>—not failed—until the executor queries the provider by its own idempotency key.</p>
+      <p class="diagram-caption">Click any state or step through a conflict trace below to inspect how Keel resolves overlapping agent runs.</p>
       <div class="sim-bar" data-sim="keel">
-        <button class="sim-btn" type="button" data-trace='[{"node":"proposed","log":"t+0ms · INSERT refund_intents (key=refund:ex_92, state=proposed)"},{"node":"approved","log":"t+12ms · TX: daily_cap 4200 <= 5000 limit -> state=approved"},{"node":"executed","log":"t+28ms · HTTP POST /psp/refund (Idempotency-Key: keel_92) -> executed"},{"node":"unknown","log":"t+2030ms · PSP 504 timeout -> state=unknown (retry blocked until reconcile)"},{"node":"confirmed","log":"t+5400ms · GET /psp/refund/keel_92 == settled -> INSERT ledger_row -> confirmed"}]'>Simulate: PSP 504 &rarr; Reconcile</button>
-        <button class="sim-btn" type="button" data-trace='[{"node":"proposed","log":"t+0ms · INSERT refund_intents (amount=1800, state=proposed)"},{"node":"rejected","log":"t+9ms · TX check: daily_cap + 1800 > 5000 -> rolled back -> state=rejected"}]'>Simulate: Daily Cap Exceeded</button>
+        <button class="sim-btn" type="button" data-trace='[{"node":"planned","log":"t+0ms · support reads order#42@v1 and prepares refund($45) while thinking (3.2s)"},{"node":"commit-tx","log":"t+3200ms · support calls commit(seenVersion=1); fraud already froze order#42@v2"},{"node":"stale","log":"t+3205ms · TX returns stale(current={status:\"frozen\", version:2})"},{"node":"denied","log":"t+3650ms · LLM repair checks delta -> plan invalidated -> aborted/denied (0 double spend)"}]'>Support vs Fraud (Repair)</button>
+        <button class="sim-btn" type="button" data-trace='[{"node":"planned","log":"t+0ms · agent A holds lease token=7 (TTL 2s), stalls 4s on slow model inference"},{"node":"commit-tx","log":"t+4100ms · agent A resumes; lease manager issued token=8 to agent B in interim"},{"node":"denied","log":"t+4105ms · commit validates token 7 < current 8 -> fenced out before write"}]'>Stalled Lease (Fencing)</button>
+        <button class="sim-btn" type="button" data-trace='[{"node":"planned","log":"t+0ms · support &amp; billing both submit equal-priority proposals on order#99@v1"},{"node":"commit-tx","log":"t+45ms · first commits or detects semantic conflict under referee policy"},{"node":"stale","log":"t+48ms · referee flags version/priority tie with no clear winner"},{"node":"escalated","log":"t+52ms · queued for human decision; order state frozen against partial writes"}]'>Referee Tie &rarr; Human</button>
         <button class="sim-reset" type="button">reset</button>
       </div>
-      <div class="sim-trace" aria-live="polite">Select a scenario above to step through live state transitions.</div>
+      <div class="sim-trace" aria-live="polite">Select a scenario above to step through live concurrency transitions.</div>
     </div>
   </section>
 
   <section class="case-section">
-    <h2 id="decisions">Key decisions <a class="h-anchor" href="#decisions" aria-label="Link to section">#</a></h2>
+    <h2 id="roadmap">The 8-week plan <a class="h-anchor" href="#roadmap" aria-label="Link to section">#</a></h2>
+    <div class="wk-list">
+      <div class="wk" id="w1">
+        <div class="wk-head"><h3>Store, agents and invariants</h3><span class="wk-tag">Week 1</span></div>
+        <div class="wk-box">
+          <span class="wk-label">Learn first</span>
+          <ul>
+            <li>Postgres isolation levels, lost updates, and write skew</li>
+            <li>Drizzle transactions; Vitest against a real Postgres instance</li>
+            <li>Zod for structured agent actions</li>
+          </ul>
+          <span class="wk-label">Build</span>
+          <ul>
+            <li>Orders table with a <code>version</code> column</li>
+            <li>Three scripted agents (support, fraud, billing) with an artificial thinking delay</li>
+            <li>Invariant checker: frozen orders are never refunded; no order is refunded twice</li>
+          </ul>
+        </div>
+        <div class="wk-done">Done when the no-control baseline reproducibly violates an invariant.</div>
+      </div>
 
-    <div class="decision">
-      <h3>Code reconciles; the model sees leftovers</h3>
-      <p>Deterministic matchers close clean rows first. Ambiguous pairs (<code>same amount, same day</code>) and mismatches escalate once per exception, keeping cost proportional to problems rather than volume.</p>
-    </div>
+      <div class="wk" id="w2">
+        <div class="wk-head"><h3>Idempotent commit layer</h3><span class="wk-tag">Week 2</span></div>
+        <div class="wk-box">
+          <span class="wk-label">Learn first</span>
+          <ul>
+            <li>Idempotency keys and canonical JSON hashing</li>
+            <li>Action log state design: <code>pending</code>, <code>done</code>, <code>failed</code>, <code>unknown</code></li>
+          </ul>
+          <span class="wk-label">Build</span>
+          <ul>
+            <li>The shared <code>commit(p)</code> API with a durable action log in Postgres</li>
+            <li>All agent writes routed exclusively through it</li>
+          </ul>
+        </div>
+        <div class="wk-done">Done when a duplicate commit applies exactly once.</div>
+      </div>
 
-    <div class="decision">
-      <h3>Derived idempotency keys + payload hashes</h3>
-      <p>Keys come from <code>refund:&lt;exception_id&gt;</code>, not the model. Matching payloads replay; changed amounts reject; expired locks reconcile with the PSP before retrying.</p>
-    </div>
+      <div class="wk" id="w3">
+        <div class="wk-head"><h3>Leases</h3><span class="wk-tag">Week 3</span></div>
+        <div class="wk-box">
+          <span class="wk-label">Learn first</span>
+          <ul>
+            <li>Pessimistic locking and <code>SELECT ... FOR UPDATE</code></li>
+            <li>Leases with expiry and monotonic fencing tokens</li>
+          </ul>
+          <span class="wk-label">Build</span>
+          <ul>
+            <li>Lease manager per order</li>
+            <li>Fencing token validated inside commit transactions</li>
+          </ul>
+        </div>
+        <div class="wk-done">Done when a stalled agent loses its lease and its late write is rejected.</div>
+      </div>
 
-    <div class="decision">
-      <h3>Caps enforced inside the write</h3>
-      <p>Daily limits use an atomic <code>UPDATE ... WHERE total + amount &lt;= cap</code> in the same transaction as the refund. Over-cap intents pause in <code>proposed</code> until human approval.</p>
-    </div>
+      <div class="wk" id="w4">
+        <div class="wk-head"><h3>Optimistic control and referee</h3><span class="wk-tag">Week 4</span></div>
+        <div class="wk-box">
+          <span class="wk-label">Learn first</span>
+          <ul>
+            <li>Optimistic concurrency control and MVCC</li>
+            <li>Priority rules and human escalation queues</li>
+          </ul>
+          <span class="wk-label">Build</span>
+          <ul>
+            <li>Version check with full replan on stale</li>
+            <li>Referee accepting proposals with priority and seen version, plus an escalation queue</li>
+          </ul>
+        </div>
+        <div class="wk-done">Done when strategies 1, 2, 3, and 5 each behave as designed on scripted conflicts.</div>
+      </div>
 
-    <div class="decision">
-      <h3>Grant-enforced ledger + cited policy</h3>
-      <p>The app DB role has only <code>SELECT</code> and <code>INSERT</code> on the ledger. Proposals must cite real pgvector + full-text policy chunks, while skills load on demand to keep prompts flat.</p>
-    </div>
+      <div class="wk" id="w5">
+        <div class="wk-head"><h3>Real LLM agents</h3><span class="wk-tag">Week 5</span></div>
+        <div class="wk-box">
+          <span class="wk-label">Learn first</span>
+          <ul>
+            <li>Tool-calling APIs and a swappable <code>ModelProvider</code></li>
+            <li>Prompting a model to judge whether a state delta invalidates its plan</li>
+            <li>Close reading of the CoAgent method section</li>
+          </ul>
+          <span class="wk-label">Build</span>
+          <ul>
+            <li>Agents backed by Gemini 4 Hydrogen and two comparison models</li>
+            <li>Strategy 4: LLM-judged selective repair</li>
+          </ul>
+        </div>
+        <div class="wk-done">Done when all five strategies run end to end with a real model.</div>
+      </div>
 
-    <div class="decision">
-      <h3>Sealed parser sandbox + flaky PSP</h3>
-      <p>Agent-written CSV parsers run in a read-only, networkless container with memory, PID, and timeout caps. A chaos fake PSP injects latency, 5xx errors, and duplicate acks alongside the executor.</p>
+      <div class="wk" id="w6">
+        <div class="wk-head"><h3>Fault injection</h3><span class="wk-tag">Week 6</span></div>
+        <div class="wk-box">
+          <span class="wk-label">Learn first</span>
+          <ul>
+            <li>Chaos testing and deterministic crash points</li>
+            <li>Why fencing tokens still matter after a process pause</li>
+          </ul>
+          <span class="wk-label">Build</span>
+          <ul>
+            <li>Faults: agent dies holding a lease, DB timeout after commit, duplicate delivery, long model stall</li>
+            <li>Reconcile <code>unknown</code> actions by inspecting the Postgres log</li>
+          </ul>
+        </div>
+        <div class="wk-done">Done when each fault runs against each strategy and violations are counted.</div>
+      </div>
+
+      <div class="wk" id="w7">
+        <div class="wk-head"><h3>Experiments</h3><span class="wk-tag">Week 7</span></div>
+        <div class="wk-box">
+          <span class="wk-label">Learn first</span>
+          <ul>
+            <li>Why repeated trials matter when model outputs vary</li>
+            <li>Wilson confidence intervals for violation rates</li>
+            <li>Token and latency waste accounting</li>
+          </ul>
+          <span class="wk-label">Build</span>
+          <ul>
+            <li>Harness: scenarios &times; strategies &times; models &times; ~30 trials stored in Postgres</li>
+            <li>Results summary table with confidence intervals</li>
+          </ul>
+        </div>
+        <div class="wk-done">Done when the table shows violations, wasted tokens, latency, and escalations per strategy.</div>
+      </div>
+
+      <div class="wk" id="w8">
+        <div class="wk-head"><h3>Analysis and write-up</h3><span class="wk-tag">Week 8</span></div>
+        <div class="wk-box">
+          <span class="wk-label">Learn first</span>
+          <ul>
+            <li>Reporting mixed or negative results honestly</li>
+          </ul>
+          <span class="wk-label">Build</span>
+          <ul>
+            <li>README and benchmark write-up: which strategy wins when, and failure boundaries</li>
+            <li>Record exact model IDs, versions, and dates (noting Hydrogen's short-term 45-day release window)</li>
+            <li>Share findings with authors of the cited prior work</li>
+          </ul>
+        </div>
+        <div class="wk-done">Done when a single command reproduces every result.</div>
+      </div>
     </div>
   </section>
 
   <section class="case-section">
-    <h2 id="status">Status <a class="h-anchor" href="#status" aria-label="Link to section">#</a></h2>
+    <h2 id="scenarios">Conflict scenarios <a class="h-anchor" href="#scenarios" aria-label="Link to section">#</a></h2>
+    <div class="tw">
+      <table>
+        <thead>
+          <tr><th>Scenario</th><th>Invariant at risk</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Support refunds while fraud freezes the same order</td><td>Frozen orders are never refunded</td></tr>
+          <tr><td>Two agents each decide to refund the same order</td><td>No double refund</td></tr>
+          <tr><td>Agent plans from a stale read; another changes the amount</td><td>Refund never exceeds the paid amount</td></tr>
+          <tr><td>Lease holder crashes or stalls mid-run</td><td>No late write after the lease expires</td></tr>
+          <tr><td>Equal-priority agents disagree</td><td>A human decides; nothing is applied meanwhile</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="case-section">
+    <h2 id="status">Status &amp; scope <a class="h-anchor" href="#status" aria-label="Link to section">#</a></h2>
     <div class="metrics">
-      <div class="metric"><strong>6</strong><span>exception<br>classes</span></div>
-      <div class="metric"><strong>1</strong><span>path that<br>moves money</span></div>
-      <div class="metric"><strong>0</strong><span>floats in<br>money columns</span></div>
-      <div class="metric"><strong>4</strong><span>loop stop<br>conditions</span></div>
+      <div class="metric"><strong>5</strong><span>concurrency<br>strategies</span></div>
+      <div class="metric"><strong>5</strong><span>conflict<br>scenarios</span></div>
+      <div class="metric"><strong>~30</strong><span>trials per<br>eval cell</span></div>
+      <div class="metric"><strong>8</strong><span>weeks at<br>25&ndash;30h/wk</span></div>
     </div>
-    <p class="callout">The model proposes; policy, row locks, and idempotency keys decide.</p>
-    <p>Written design—no implementation or evals yet. Build order starts with the deterministic reconciler against planted-mistake fixtures, followed by executor concurrency and timeout tests.</p>
+    <p class="callout">The model proposes or repairs; version checks, fencing tokens, and Postgres row locks decide.</p>
+    <p>Active 8-week engineering &amp; benchmark plan. Stretch extensions if schedule permits: a live run viewer inspecting per-agent proposals and outcomes, a second domain (such as inventory allocation), and scaling beyond three concurrent agents.</p>
   </section>
 
   <footer class="case-footer">
