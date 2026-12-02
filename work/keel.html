@@ -25,10 +25,6 @@
 <link rel="stylesheet" href="../assets/base.css?v=5">
 <link rel="stylesheet" href="case-study.css?v=6">
 <style>
-  .two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px;}
-  .plan-card{border:1px solid var(--line);border-radius:4px;background:var(--bg-soft);padding:14px 16px;}
-  .plan-card h3{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:8px;font-weight:500;}
-  .plan-card li{font-size:15px;line-height:1.62;margin-top:6px;}
   .tw{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:4px;background:var(--bg-soft);}
   .tw table{border-collapse:collapse;width:100%;min-width:480px;}
   .tw th,.tw td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14.5px;line-height:1.58;}
@@ -37,22 +33,11 @@
   .tw td{color:var(--muted);}
   .tw td:first-child{color:var(--text);font-weight:600;white-space:nowrap;}
   .diagram .k{color:var(--accent);}.diagram .s{color:var(--green);}.diagram .c{color:var(--dim);}
-  .wk-list{margin-top:8px;border-left:1.5px solid var(--line-strong);padding-left:20px;margin-left:6px;}
-  .wk{position:relative;padding:0 0 22px;}
-  .wk:last-child{padding-bottom:0;}
-  .wk::before{content:"";position:absolute;left:-25px;top:7px;width:8px;height:8px;border-radius:50%;background:var(--accent);}
-  .wk-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;}
-  .wk-tag{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.04em;text-transform:uppercase;}
-  .wk-box{margin-top:8px;padding:12px 14px;border:1px solid var(--line);border-radius:4px;background:var(--bg-soft);}
-  .wk-label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-top:8px;}
-  .wk-label:first-child{margin-top:0;}
-  .wk-box li{font-size:15px;line-height:1.62;margin-top:5px;}
-  .wk-done{margin-top:8px;font-family:var(--mono);font-size:11.5px;line-height:1.55;color:var(--green);}
   .case-section a{color:var(--text);text-decoration-line:underline;text-decoration-color:var(--rule);text-underline-offset:.25em;transition:color .16s ease,text-decoration-color .16s ease;}
   .case-section a:hover{color:var(--accent);text-decoration-color:var(--accent);}
   .case-section h2 a.h-anchor{color:var(--dim);text-decoration:none;}
   .case-section h2 a.h-anchor:hover{color:var(--accent);}
-  @media(max-width:600px){.two-col{grid-template-columns:1fr;}.tw td:first-child{white-space:normal;}}
+  @media(max-width:600px){.tw td:first-child{white-space:normal;}}
 </style>
 <script>
 (function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var s=localStorage.getItem("season");if(s==="spring"||s==="summer"||s==="monsoon"||s==="autumn")document.documentElement.setAttribute("data-season",s);}catch(e){}})();
@@ -94,65 +79,43 @@
   </div>
 
   <header class="case-header">
-    <p class="eyebrow">Design study · 8-week plan</p>
+    <p class="eyebrow">Design study</p>
     <h1>Keel</h1>
-    <p class="summary">Agent concurrency on shared Postgres state: implementing and benchmarking five coordination strategies under model latency, crashes, stalls, and duplicate writes.</p>
-    <p class="stack-line">TypeScript · Node 22 · PostgreSQL · Drizzle · Zod · Vitest · Multi-model LLM evals</p>
+    <p class="summary">Agent concurrency on shared Postgres state: comparing five coordination strategies under model latency, crashes, stalls, and duplicate writes.</p>
+    <p class="stack-line">TypeScript · Node 22 · PostgreSQL · Drizzle · Zod · Vitest</p>
     <div class="links">
-      <a href="#roadmap">8-week plan <span aria-hidden="true">&darr;</span></a>
-      <a href="../notes/reconcile-before-llm.html">Earlier note <span aria-hidden="true">&rarr;</span></a>
+      <a href="#strategies">Five strategies <span aria-hidden="true">&darr;</span></a>
+      <a href="../notes/reconcile-before-llm.html">Earlier note: reconcile before the LLM <span aria-hidden="true">&rarr;</span></a>
     </div>
   </header>
 
   <section class="case-section">
-    <h2 id="question">The question <a class="h-anchor" href="#question" aria-label="Link to section">#</a></h2>
+    <h2 id="problem">The problem <a class="h-anchor" href="#problem" aria-label="Link to section">#</a></h2>
     <p class="callout">When several LLM agents act on the same record, which concurrency strategy gives correct outcomes with the least wasted work?</p>
-    <p>A support agent approves a refund while a fraud agent freezes the same order. Each read the order, thought for a few seconds, then wrote. This is a classic database problem, but long model inference and a model's ability to judge &ldquo;does that change affect my plan?&rdquo; break the old assumptions.</p>
-    <p>Keel builds a concurrency layer between agents and a Postgres store, implements five strategies, and measures them with real models under injected faults. The schedule assumes 25 to 30 hours a week.</p>
+    <p>A support agent approves a refund while a fraud agent freezes the same order. Each reads the order, thinks for a few seconds, and writes back. Classic database locking solves short-lived mutations, but multi-second model inference and an agent's ability to judge whether a concurrent delta invalidates its plan change the tradeoff surface.</p>
+    <p>Keel places a single coordination and commit layer between concurrent agents (support, fraud, billing) and a PostgreSQL store, then measures violation rates, wasted tokens, latency, and human escalations across models and injected faults—building on <a href="https://arxiv.org/pdf/2606.15376" target="_blank" rel="noopener">CoAgent</a>, <a href="https://aaif.io/blog/when-good-agents-make-bad-systems" target="_blank" rel="noopener">&ldquo;When good agents make bad systems&rdquo;</a>, and the <a href="https://proceedings.mlr.press/v306/yang26dy.html" target="_blank" rel="noopener">MLR concurrency position paper</a>.</p>
   </section>
 
   <section class="case-section">
-    <h2 id="context">What's new and what isn't <a class="h-anchor" href="#context" aria-label="Link to section">#</a></h2>
-    <div class="two-col">
-      <div class="plan-card">
-        <h3>Already exists</h3>
-        <ul>
-          <li><a href="https://arxiv.org/pdf/2606.15376" target="_blank" rel="noopener">CoAgent</a> proposes optimistic control where the model repairs only the steps a conflict affects.</li>
-          <li>Referee-with-leases patterns are described in industry write-ups.</li>
-        </ul>
-      </div>
-      <div class="plan-card">
-        <h3>Keel's contribution</h3>
-        <ul>
-          <li>A measured comparison of all five strategies on a business-style domain.</li>
-          <li>Behavior under crashes, stalls, and duplicate deliveries.</li>
-          <li>Differences between models in judging conflicts.</li>
-        </ul>
-      </div>
-    </div>
-    <p style="margin-top:14px">Baseline reading before week 1: <a href="https://arxiv.org/pdf/2606.15376" target="_blank" rel="noopener">CoAgent</a>, <a href="https://aaif.io/blog/when-good-agents-make-bad-systems" target="_blank" rel="noopener">&ldquo;When good agents make bad systems&rdquo;</a>, and the <a href="https://proceedings.mlr.press/v306/yang26dy.html" target="_blank" rel="noopener">position paper on concurrency control</a>.</p>
-  </section>
-
-  <section class="case-section">
-    <h2 id="strategies">The five strategies <a class="h-anchor" href="#strategies" aria-label="Link to section">#</a></h2>
+    <h2 id="strategies">Five strategies <a class="h-anchor" href="#strategies" aria-label="Link to section">#</a></h2>
     <div class="tw">
       <table>
         <thead>
           <tr><th>Strategy</th><th>How it works</th><th>Risk with LLM agents</th></tr>
         </thead>
         <tbody>
-          <tr><td>1. None</td><td>Writes apply as they arrive</td><td>Lost updates, invariant violations (the baseline)</td></tr>
-          <tr><td>2. Leases</td><td>Agent holds a time-limited lock on the order, with a fencing token</td><td>Blocks during long inference; a stalled holder delays everyone</td></tr>
-          <tr><td>3. Optimistic + retry</td><td>Commit only if the version is unchanged, else replan from scratch</td><td>Throws away minutes of work per conflict</td></tr>
-          <tr><td>4. Optimistic + LLM repair</td><td>On conflict the model judges which steps are affected and redoes only those</td><td>Depends on the model judging correctly</td></tr>
-          <tr><td>5. Referee</td><td>Agents submit proposals with priority; stale ones are rejected, ties go to a human</td><td>A bottleneck; priority rules can be wrong</td></tr>
+          <tr><td>1. None</td><td>Writes apply as they arrive</td><td>Lost updates and invariant violations (baseline)</td></tr>
+          <tr><td>2. Leases</td><td>Agent holds a time-limited lock on the order with a monotonic fencing token</td><td>Blocks during long inference; a stalled holder delays everyone</td></tr>
+          <tr><td>3. Optimistic + retry</td><td>Commit only if <code>orders.version</code> is unchanged; otherwise replan from scratch</td><td>Discards seconds of token spend and latency per conflict</td></tr>
+          <tr><td>4. Optimistic + LLM repair</td><td>On version conflict, the model inspects the delta and redoes only affected steps</td><td>Correctness depends on the model judging deltas accurately</td></tr>
+          <tr><td>5. Referee</td><td>Agents submit proposals with priority; stale writes are rejected and ties escalate to a human</td><td>Becomes a central bottleneck; static priority rules can misroute</td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
   <section class="case-section">
-    <h2 id="architecture">The core commit path <a class="h-anchor" href="#architecture" aria-label="Link to section">#</a></h2>
+    <h2 id="architecture">Architecture &amp; commit gate <a class="h-anchor" href="#architecture" aria-label="Link to section">#</a></h2>
     <pre class="diagram" aria-label="Keel shared commit transaction"><span class="k">async function</span> commit(p: Proposal) {
   <span class="k">return</span> db.transaction(<span class="k">async</span> (tx) =&gt; {
     <span class="k">const</span> o = <span class="k">await</span> tx.getOrder(p.orderId, { forUpdate: true });
@@ -165,7 +128,7 @@
     <span class="k">return</span> { status: <span class="s">'committed'</span> };
   });
 }</pre>
-    <p>Every write from every strategy routes through this commit contract, so the invariants and the idempotency log stay identical across experiments.</p>
+    <p>Every strategy routes writes exclusively through this transaction contract so invariants, row locks, fencing tokens, and the Postgres action log stay identical across comparisons.</p>
 
     <div class="state-diagram">
       <svg viewBox="0 0 560 206" role="img" aria-labelledby="keel-state-title">
@@ -238,147 +201,31 @@
   </section>
 
   <section class="case-section">
-    <h2 id="roadmap">The 8-week plan <a class="h-anchor" href="#roadmap" aria-label="Link to section">#</a></h2>
-    <div class="wk-list">
-      <div class="wk" id="w1">
-        <div class="wk-head"><h3>Store, agents and invariants</h3><span class="wk-tag">Week 1</span></div>
-        <div class="wk-box">
-          <span class="wk-label">Learn first</span>
-          <ul>
-            <li>Postgres isolation levels, lost updates, and write skew</li>
-            <li>Drizzle transactions; Vitest against a real Postgres instance</li>
-            <li>Zod for structured agent actions</li>
-          </ul>
-          <span class="wk-label">Build</span>
-          <ul>
-            <li>Orders table with a <code>version</code> column</li>
-            <li>Three scripted agents (support, fraud, billing) with an artificial thinking delay</li>
-            <li>Invariant checker: frozen orders are never refunded; no order is refunded twice</li>
-          </ul>
-        </div>
-        <div class="wk-done">Done when the no-control baseline reproducibly violates an invariant.</div>
-      </div>
+    <h2 id="decisions">Key decisions <a class="h-anchor" href="#decisions" aria-label="Link to section">#</a></h2>
 
-      <div class="wk" id="w2">
-        <div class="wk-head"><h3>Idempotent commit layer</h3><span class="wk-tag">Week 2</span></div>
-        <div class="wk-box">
-          <span class="wk-label">Learn first</span>
-          <ul>
-            <li>Idempotency keys and canonical JSON hashing</li>
-            <li>Action log state design: <code>pending</code>, <code>done</code>, <code>failed</code>, <code>unknown</code></li>
-          </ul>
-          <span class="wk-label">Build</span>
-          <ul>
-            <li>The shared <code>commit(p)</code> API with a durable action log in Postgres</li>
-            <li>All agent writes routed exclusively through it</li>
-          </ul>
-        </div>
-        <div class="wk-done">Done when a duplicate commit applies exactly once.</div>
-      </div>
+    <div class="decision">
+      <h3>Idempotent commit gate &amp; action log</h3>
+      <p>Proposals carry deterministic idempotency keys and canonical JSON payload hashes into a durable Postgres action log (<code>pending</code>, <code>done</code>, <code>failed</code>, <code>unknown</code>). Duplicate deliveries replay once; ambiguous post-commit DB timeouts settle in <code>unknown</code> until reconciled from the log.</p>
+    </div>
 
-      <div class="wk" id="w3">
-        <div class="wk-head"><h3>Leases</h3><span class="wk-tag">Week 3</span></div>
-        <div class="wk-box">
-          <span class="wk-label">Learn first</span>
-          <ul>
-            <li>Pessimistic locking and <code>SELECT ... FOR UPDATE</code></li>
-            <li>Leases with expiry and monotonic fencing tokens</li>
-          </ul>
-          <span class="wk-label">Build</span>
-          <ul>
-            <li>Lease manager per order</li>
-            <li>Fencing token validated inside commit transactions</li>
-          </ul>
-        </div>
-        <div class="wk-done">Done when a stalled agent loses its lease and its late write is rejected.</div>
-      </div>
+    <div class="decision">
+      <h3>Leases with monotonic fencing tokens</h3>
+      <p>Order locks issue an expiry timestamp alongside a strictly increasing fencing token. If an agent crashes or stalls through a slow LLM call past TTL expiry, its late write is rejected inside <code>commit()</code> before touching the row.</p>
+    </div>
 
-      <div class="wk" id="w4">
-        <div class="wk-head"><h3>Optimistic control and referee</h3><span class="wk-tag">Week 4</span></div>
-        <div class="wk-box">
-          <span class="wk-label">Learn first</span>
-          <ul>
-            <li>Optimistic concurrency control and MVCC</li>
-            <li>Priority rules and human escalation queues</li>
-          </ul>
-          <span class="wk-label">Build</span>
-          <ul>
-            <li>Version check with full replan on stale</li>
-            <li>Referee accepting proposals with priority and seen version, plus an escalation queue</li>
-          </ul>
-        </div>
-        <div class="wk-done">Done when strategies 1, 2, 3, and 5 each behave as designed on scripted conflicts.</div>
-      </div>
+    <div class="decision">
+      <h3>Optimistic versioning &amp; LLM-judged repair</h3>
+      <p>Version checks on <code>orders.version</code> catch stale reads via <code>SELECT ... FOR UPDATE</code>. Under pure optimistic control, agents replan from scratch; under LLM repair, a swappable <code>ModelProvider</code> inspects whether the state delta invalidates only part of its plan.</p>
+    </div>
 
-      <div class="wk" id="w5">
-        <div class="wk-head"><h3>Real LLM agents</h3><span class="wk-tag">Week 5</span></div>
-        <div class="wk-box">
-          <span class="wk-label">Learn first</span>
-          <ul>
-            <li>Tool-calling APIs and a swappable <code>ModelProvider</code></li>
-            <li>Prompting a model to judge whether a state delta invalidates its plan</li>
-            <li>Close reading of the CoAgent method section</li>
-          </ul>
-          <span class="wk-label">Build</span>
-          <ul>
-            <li>Agents backed by Gemini 4 Hydrogen and two comparison models</li>
-            <li>Strategy 4: LLM-judged selective repair</li>
-          </ul>
-        </div>
-        <div class="wk-done">Done when all five strategies run end to end with a real model.</div>
-      </div>
+    <div class="decision">
+      <h3>Priority referee &amp; human escalation</h3>
+      <p>Concurrent proposals route through an explicit referee carrying agent priority and <code>seenVersion</code>. Higher-priority freezes preempt lower-priority refunds; equal-priority disagreements park cleanly in an escalation queue.</p>
+    </div>
 
-      <div class="wk" id="w6">
-        <div class="wk-head"><h3>Fault injection</h3><span class="wk-tag">Week 6</span></div>
-        <div class="wk-box">
-          <span class="wk-label">Learn first</span>
-          <ul>
-            <li>Chaos testing and deterministic crash points</li>
-            <li>Why fencing tokens still matter after a process pause</li>
-          </ul>
-          <span class="wk-label">Build</span>
-          <ul>
-            <li>Faults: agent dies holding a lease, DB timeout after commit, duplicate delivery, long model stall</li>
-            <li>Reconcile <code>unknown</code> actions by inspecting the Postgres log</li>
-          </ul>
-        </div>
-        <div class="wk-done">Done when each fault runs against each strategy and violations are counted.</div>
-      </div>
-
-      <div class="wk" id="w7">
-        <div class="wk-head"><h3>Experiments</h3><span class="wk-tag">Week 7</span></div>
-        <div class="wk-box">
-          <span class="wk-label">Learn first</span>
-          <ul>
-            <li>Why repeated trials matter when model outputs vary</li>
-            <li>Wilson confidence intervals for violation rates</li>
-            <li>Token and latency waste accounting</li>
-          </ul>
-          <span class="wk-label">Build</span>
-          <ul>
-            <li>Harness: scenarios &times; strategies &times; models &times; ~30 trials stored in Postgres</li>
-            <li>Results summary table with confidence intervals</li>
-          </ul>
-        </div>
-        <div class="wk-done">Done when the table shows violations, wasted tokens, latency, and escalations per strategy.</div>
-      </div>
-
-      <div class="wk" id="w8">
-        <div class="wk-head"><h3>Analysis and write-up</h3><span class="wk-tag">Week 8</span></div>
-        <div class="wk-box">
-          <span class="wk-label">Learn first</span>
-          <ul>
-            <li>Reporting mixed or negative results honestly</li>
-          </ul>
-          <span class="wk-label">Build</span>
-          <ul>
-            <li>README and benchmark write-up: which strategy wins when, and failure boundaries</li>
-            <li>Record exact model IDs, versions, and dates (noting Hydrogen's short-term 45-day release window)</li>
-            <li>Share findings with authors of the cited prior work</li>
-          </ul>
-        </div>
-        <div class="wk-done">Done when a single command reproduces every result.</div>
-      </div>
+    <div class="decision">
+      <h3>Deterministic fault injection &amp; multi-model evals</h3>
+      <p>A chaos harness injects four faults—lease-holder crash, DB timeout after commit, duplicate delivery, and long model stall—across scenarios, strategies, and models (~30 trials per cell in Postgres), scoring violation rates with Wilson confidence intervals plus wasted tokens and latency.</p>
     </div>
   </section>
 
@@ -401,15 +248,15 @@
   </section>
 
   <section class="case-section">
-    <h2 id="status">Status &amp; scope <a class="h-anchor" href="#status" aria-label="Link to section">#</a></h2>
+    <h2 id="status">Status <a class="h-anchor" href="#status" aria-label="Link to section">#</a></h2>
     <div class="metrics">
       <div class="metric"><strong>5</strong><span>concurrency<br>strategies</span></div>
       <div class="metric"><strong>5</strong><span>conflict<br>scenarios</span></div>
+      <div class="metric"><strong>4</strong><span>injected<br>fault classes</span></div>
       <div class="metric"><strong>~30</strong><span>trials per<br>eval cell</span></div>
-      <div class="metric"><strong>8</strong><span>weeks at<br>25&ndash;30h/wk</span></div>
     </div>
     <p class="callout">The model proposes or repairs; version checks, fencing tokens, and Postgres row locks decide.</p>
-    <p>Active 8-week engineering &amp; benchmark plan. Stretch extensions if schedule permits: a live run viewer inspecting per-agent proposals and outcomes, a second domain (such as inventory allocation), and scaling beyond three concurrent agents.</p>
+    <p>Active design study &amp; benchmark architecture—built to isolate how multi-agent coordination strategies behave under crashes, stalls, duplicate deliveries, and multi-model conflict judgment.</p>
   </section>
 
   <footer class="case-footer">
