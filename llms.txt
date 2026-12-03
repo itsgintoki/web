@@ -1,6 +1,6 @@
 # Ankit Sinha
 
-> Backend and AI infrastructure engineer (New Delhi, India · IT @ MAIT). Building multi-agent concurrency control, transactional state machines, micro-USD LLM gateways, and high-reliability services.
+> Backend and AI infrastructure engineer (New Delhi, India · IT @ MAIT). Building drop-in agent proxies & control planes, transactional state machines, micro-USD LLM gateways, and high-reliability services.
 
 ## Core Pages
 - [Portfolio Home](https://anki.site/): 4-section overview, live procedural New Delhi skyline, and seasonal Web Audio synthesizer.
@@ -10,7 +10,7 @@
 
 ## Case Studies
 - [All Case Studies](https://anki.site/work/index.html)
-- [Keel](https://anki.site/work/keel.html): Multi-agent concurrency on shared Postgres state — comparing no-control, leases with fencing tokens, optimistic retry, optimistic LLM repair, and a priority referee.
+- [Relay](https://anki.site/work/relay.html): Drop-in HTTP/SSE and MCP agent control plane — artifact offloading, Redis loop breakers, Docker sandboxing, step fork/replay, and Postgres fencing/leases (Keel core).
 - [LLM Gateway](https://anki.site/work/llm-gateway.html): Two-phase micro-USD credit holds, virtual API keys, and automatic provider failover.
 - [GateKeep](https://anki.site/work/gatekeep.html): Burn-on-read encrypted secret sharing with passphrase verification before counter consumption.
 - [IdleForge](https://anki.site/work/idleforge.html): Authoritative game economy with PostgreSQL `SELECT FOR UPDATE`, append-only ledger, and cursor outbox.

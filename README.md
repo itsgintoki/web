@@ -17,7 +17,7 @@ scripts/update_activity.py              GitHub activity snapshot generator (run 
 activity.json                           GitHub contribution snapshot fetched on Section 03 (Open source)
 work/
 ├── index.html                          selected case studies landing index
-├── keel.html                           case study / interactive state simulator
+├── relay.html                          case study / interactive pipeline simulator
 ├── llm-gateway.html                    case study / interactive state simulator
 ├── gatekeep.html                       case study / interactive state simulator
 ├── idleforge.html                      case study / interactive state simulator
